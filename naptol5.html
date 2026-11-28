@@ -31,6 +31,10 @@ button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface
 .tab{white-space:nowrap;border-radius:20px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:.95rem}
 .tab.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .tt .tab.on{background:var(--pro);border-color:var(--pro)}
+.r1{display:flex;align-items:center;gap:6px;margin-bottom:6px}.r1 input{margin:0}.ic{font-size:1.05rem}
+.vi{display:flex;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:6px}.vi.pro{background:var(--pro-bg)}.vi.con{background:var(--con-bg)}
+.vi .t{flex:1;min-width:0;overflow-wrap:anywhere}.vi small{display:block;color:var(--muted)}
+.addf{margin-bottom:10px}.addf .row{margin-bottom:6px}.addf button{width:100%}
 .tblk{margin-top:28px;padding-top:6px;border-top:3px solid var(--accent);scroll-margin-top:64px}
 .thead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.thead h2{margin:0;font-size:1.2rem}.thead button{padding:6px 10px;font-size:.9rem}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
@@ -157,6 +161,7 @@ function drawAn(t){
   const b=app.querySelector('[data-tid="'+t.id+'"]');if(!b)return;
   const s=st(t),v=verdict(s);
   b.querySelector(".av").innerHTML=AF[anT[t.id]||0](s)+`<div class="verdict" style="color:${v[1]}">${v[0]}</div><div class="nums"><span class="pn">Fayde: <b>${s.ps}</b> · ${R(s.pa)}</span><span class="cn">Nuksan: <b>${s.cs}</b> · ${R(s.ca)}</span></div>`;
+  b.querySelector(".vp").innerHTML=s.P.map(viewItem).join("")||'<p class="empty">Kuch nahi.</p>';b.querySelector(".vc").innerHTML=s.Q.map(viewItem).join("")||'<p class="empty">Kuch nahi.</p>';
   b.querySelector(".ph").textContent=s.ps+" · "+R(s.pa);b.querySelector(".ch").textContent=s.cs+" · "+R(s.ca);
 }
 function autoReport(t){
@@ -170,23 +175,31 @@ function readImg(f){return new Promise(r=>{if(!f)return r("");const fr=new FileR
  fr.onerror=()=>r("");fr.readAsDataURL(f)})}
 
 /* ---------- single page ---------- */
-const itemHTML=i=>`<div class="item ${i.type}" data-id="${i.id}"><input type="text" data-f="text" value="${esc(i.text)}" maxlength="140" aria-label="Point"><div class="r2"><select data-f="cat" aria-label="Category">${C.map((c,k)=>`<option value="${k}"${k===i.cat?" selected":""}>${c}</option>`).join("")}</select><label>V<input type="number" data-f="value" min="1" max="10" value="${i.value}" aria-label="Value"></label><label>₹<input type="number" data-f="amount" min="0" value="${i.amount}" aria-label="Amount"></label><button class="x" data-d="${i.id}" aria-label="Hatao">×</button></div></div>`;
+const itemHTML=i=>`<div class="item ${i.type}" data-id="${i.id}"><div class="r1"><span class="ic">${i.type==="pro"?"✅":"❌"}</span><input type="text" data-f="text" value="${esc(i.text)}" maxlength="140" aria-label="Point"></div><div class="r2"><select data-f="cat" aria-label="Category">${C.map((c,k)=>`<option value="${k}"${k===i.cat?" selected":""}>${c}</option>`).join("")}</select><label>V<input type="number" data-f="value" min="1" max="10" value="${i.value}" aria-label="Value"></label><label>₹<input type="number" data-f="amount" min="0" value="${i.amount}" aria-label="Amount"></label><button class="x" data-d="${i.id}" aria-label="Hatao">×</button></div></div>`;
 
+const fcm={pro:0,con:0};
+const ICON={pro:"✅",con:"❌"};
+const viewItem=i=>`<div class="vi ${i.type}"><span class="ic">${ICON[i.type]}</span><span class="t">${esc(i.text)}<small>${C[i.cat]} · V${i.value} · ${R(i.amount)}</small></span></div>`;
+const addForm=k=>`<div class="addf" data-k="${k}"><select class="ct" aria-label="Category">${C.map((c,n)=>`<option value="${n}">${c}</option>`).join("")}</select>
+  <input type="text" class="tx" placeholder="${k==="pro"?"Fayda":"Nuksan"} likho" maxlength="140">
+  <div class="row"><label class="lab">Value (1-10)<input type="number" class="va" min="1" max="10" value="5"></label><label class="lab">Amount (₹)<input type="number" class="am" min="0" value="0"></label></div>
+  <button class="primary" data-a="add">${ICON[k]} ${k==="pro"?"Fayda":"Nuksan"} jodo</button></div>`;
 const topicHTML=t=>{
-  const s=st(t),a=anT[t.id]||0;
+  const s=st(t),a=anT[t.id]||0,none='<p class="empty">Kuch nahi.</p>';
   return `<section class="tblk" id="t-${t.id}" data-tid="${t.id}">
   <div class="card"><div class="thead"><h2>${esc(t.name)}</h2><span><button data-a="rnt" aria-label="Topic edit">✏️ Edit</button> <button data-a="dt" aria-label="Topic delete">🗑 Delete</button></span></div>
   ${t.img?`<img class="hero" src="${t.img}" alt="">`:""}
   <div class="row"><label class="btn">${t.img?"Image badlo":"Image jodo"}<input type="file" data-a="ci" accept="image/*" hidden></label>${t.img?'<button data-a="ri">Image hatao</button>':""}</div></div>
+  <div class="card"><h2>Points add / edit</h2><div class="cols">
+    <section class="col pro"><h2>✅ Fayde</h2>${addForm("pro")}${s.P.map(itemHTML).join("")||none}</section>
+    <section class="col con"><h2>❌ Nuksan</h2>${addForm("con")}${s.Q.map(itemHTML).join("")||none}</section></div></div>
   <div class="chips">${AN.map((n,i)=>`<button class="chip ${i==a?"on":""}" data-i="${i}">${i+1}. ${n}</button>`).join("")}</div>
   <div class="card av"></div>
   <div class="card"><h2>Report (edit kar sakte ho)</h2><textarea data-f="report" placeholder="Apni report yahan likho...">${esc(t.report)}</textarea><button data-a="ar">Auto report banao</button></div>
-  <div class="card"><h2>Naya point</h2><div class="row"><select class="ty"><option value="pro">Fayda</option><option value="con">Nuksan</option></select><select class="ct">${C.map((c,k)=>`<option value="${k}">${c}</option>`).join("")}</select></div>
-  <input type="text" class="tx" placeholder="Point likho" maxlength="140">
-  <div class="row"><label class="lab">Value point (1-10)<input type="number" class="va" min="1" max="10" value="5"></label><label class="lab">Amount point (₹)<input type="number" class="am" min="0" value="0"></label></div>
-  <button class="primary" data-a="ad">Point jodo</button></div>
-  <div class="cols"><section class="col pro"><h2>Fayde — <span class="ph"></span></h2>${s.P.map(itemHTML).join("")||'<p class="empty">Kuch nahi.</p>'}</section>
-  <section class="col con"><h2>Nuksan — <span class="ch"></span></h2>${s.Q.map(itemHTML).join("")||'<p class="empty">Kuch nahi.</p>'}</section></div></section>`;
+  <div class="card"><h2>Fayde aur Nuksan</h2><div class="cols">
+    <section class="col pro"><h2>✅ Fayde — <span class="ph"></span></h2><div class="vp"></div></section>
+    <section class="col con"><h2>❌ Nuksan — <span class="ch"></span></h2><div class="vc"></div></section></div></div>
+  </section>`;
 };
 
 function render(){
@@ -222,10 +235,12 @@ function bind(){
     if(W('[data-a="ri"]'))W('[data-a="ri"]').onclick=()=>{if(!confirm("Topic ki image hata dein?"))return;t.img="";save(t);render()};
     b.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{anT[t.id]=+c.dataset.i;b.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));drawAn(t)});
     W('[data-a="ar"]').onclick=()=>{const r=W('textarea[data-f="report"]');if(r.value.trim()&&!confirm("Purani report badal kar nayi auto report likh dein?"))return;t.report=autoReport(t);save(t);r.value=t.report};
-    W(".ty").value=ft;W(".ct").value=fc;
-    const add=()=>{const x=W(".tx").value.trim();if(!x)return;ft=W(".ty").value;fc=+W(".ct").value;
-      t.items.push({id:rid(),type:ft,text:x,cat:fc,value:clamp(+W(".va").value||5,1,10),amount:Math.max(0,+W(".am").value||0)});save(t);render();const n=$("#t-"+t.id+" .tx");if(n)n.focus()};
-    W('[data-a="ad"]').onclick=add;W(".tx").onkeydown=e=>{if(e.key=="Enter")add()};
+    b.querySelectorAll(".addf").forEach(f=>{const k=f.dataset.k,X=z=>f.querySelector(z);
+      X(".ct").value=fcm[k];
+      const add=()=>{const x=X(".tx").value.trim();if(!x)return;fcm[k]=+X(".ct").value;
+        t.items.push({id:rid(),type:k,text:x,cat:fcm[k],value:clamp(+X(".va").value||5,1,10),amount:Math.max(0,+X(".am").value||0)});save(t);render();
+        const n=$('#t-'+t.id+' .addf[data-k="'+k+'"] .tx');if(n)n.focus()};
+      X('[data-a="add"]').onclick=add;X(".tx").onkeydown=e=>{if(e.key=="Enter")add()}});
     b.querySelectorAll("[data-d]").forEach(x=>x.onclick=()=>{const it=t.items.find(i=>String(i.id)===x.dataset.d);if(!confirm("Ye point hata dein?\n\n“"+(it?it.text:"")+"”"))return;t.items=t.items.filter(i=>String(i.id)!==x.dataset.d);save(t);render()});
   });
   /* backup */
