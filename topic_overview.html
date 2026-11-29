@@ -18,7 +18,7 @@ h2{font-size:1.05rem;margin:0 0 10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
 input,select,button,textarea{font:inherit;color:inherit}
 input[type=text],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
-textarea{min-height:150px;font-size:.92rem;resize:vertical}
+textarea{min-height:150px;font-size:1.05rem;resize:vertical}
 button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;display:inline-block;text-decoration:none}
 .primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
 #sv{border-radius:20px;padding:8px 16px;white-space:nowrap}
@@ -32,7 +32,7 @@ button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface
 .tab.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .tt .tab.on{background:var(--pro);border-color:var(--pro)}
 .tblk{margin-top:28px;padding-top:6px;border-top:3px solid var(--accent);scroll-margin-top:64px}
-.thead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.thead h2{margin:0;font-size:1.2rem}.thead button{padding:6px 10px;font-size:.9rem}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.thead h2{margin:0;font-size:1.8rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.thead button{padding:6px 10px;font-size:.9rem}
 .itl{display:flex;align-items:center;gap:6px}.itl input{flex:1;min-width:0}
 .rit{display:flex;align-items:flex-start;gap:8px}.rit .t{flex:1;overflow-wrap:anywhere}.rit small{display:block;color:var(--muted)}
 .addf{margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)}.addf .row>*{min-width:70px}.addf button{width:100%}
@@ -79,7 +79,7 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-rad
 .ro .col{padding:8px 6px}
 .ro .col h2{font-size:.95rem;line-height:1.25}
 .ro .col h2 span{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
-.rit{gap:4px;padding:6px;font-size:.92rem;flex-wrap:wrap}
+.rit{gap:4px;padding:6px;font-size:1rem;flex-wrap:wrap}
 .rit .t{flex:1 1 55%;min-width:0;line-height:1.3}
 .rit small{font-size:.76rem}
 .rit .x{padding:2px 5px;font-size:1.05rem}
@@ -89,6 +89,11 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-rad
 details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-weight:600}
 .steps{padding-left:20px;font-size:.92rem}.steps li{margin-bottom:6px}
 #fq{margin-bottom:8px}
+.note{background:var(--bg);border:1px solid var(--line);border-left:4px solid #d9a21b;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:.92rem}
+.note ul{margin:6px 0 0;padding-left:20px}.note li{margin-bottom:6px}
+.tt .tab{font-size:1.05rem}
+.rit .t{font-size:1.08rem}.itl input{font-size:1.05rem}
+@media(max-width:620px){.thead h2{font-size:1.5rem}}
 </style>
 </head>
 <body>
@@ -564,13 +569,16 @@ function syncHTML(){
   <label class="lab"><input type="checkbox" id="ga" ${LS.get("fn-auto")==="1"?"checked":""}> 💾 Save dabane par apne aap Sheet mein bhi bhejo</label>
   <div class="row" style="margin-top:8px"><button class="primary" id="gp">⬆ Sheet mein bhejo (Push)</button><button id="gl">⬇ Sheet se lao (Pull)</button></div>
   <p id="gm" class="hint">${last?"Last sync: "+esc(new Date(last).toLocaleString()):"Abhi tak sync nahi hua."}</p>
+  <div class="note"><b>⚠️ Teen baatein dhyan rakhna:</b><ul>
+  <li><b>Merge nahi hota:</b> jo aakhir mein Push karega wahi Sheet mein rahega. Dusre device par kaam shuru karne se pehle Pull kar lena.</li>
+  <li><b>Images ki privacy:</b> Images Drive mein "link wale sab ko dikh sakti hain" ke roop mein jati hain, taaki Sheet mein dikhein. Link kisi ke paas na ho to koi nahi dekh sakta.</li>
+  <li><b>Secret key:</b> Ye sirf aap aur script ke beech ki suraksha hai. Use kisi ko mat batana.</li></ul></div>
   <details><summary>Setup kaise karein (sirf ek baar)</summary><ol class="steps">
   <li>Naya Google Sheet banao, phir upar <b>Extensions → Apps Script</b> kholo.</li>
   <li>Neeche wala script poora copy karke wahan paste karo. Upar <b>SECRET</b> mein apni koi gupt key likho.</li>
   <li><b>Deploy → New deployment → Web app</b> chuno. <i>Execute as: Me</i> aur <i>Who has access: Anyone</i> rakho, phir Deploy dabao. Google Sheet aur Drive ki permission maange to Allow karo.</li>
   <li>Jo Web app URL (aakhir mein <b>/exec</b>) mile use upar URL box mein paste karo, aur wahi SECRET key box mein.</li>
   <li>⬆ Push dabao. Sheet mein <b>Topics</b> aur <b>Points</b> tab banenge, aur images Drive ke <b>FaydeNuksan Images</b> folder mein jayengi.</li></ol>
-  <p class="hint">Dhyan: Topic ki images Drive mein "link wale sab ko dikh sakti hain" ke roop mein save hoti hain, taaki Sheet mein dikhein.</p>
   <textarea id="gc" readonly style="min-height:160px"></textarea><button id="gcp">Script copy karo</button></details></div>`;
 }
 function bindSync(){
