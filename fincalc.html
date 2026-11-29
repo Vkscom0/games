@@ -3,16 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>फाइनेंशियल कैलकुलेटर – EMI, SIP, FD</title>
+<title>Financial Calculator – EMI, SIP, FD, Insurance</title>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#16225E; --bg:#EEF2FA; --card:#fff; --accent:#E5195E; --mint:#0FA37F; --muted:#5B6794; --line:#D9E0F2;
+  --ink:#16225E; --bg:#EEF2FA; --card:#fff; --accent:#E5195E; --muted:#5B6794; --line:#D9E0F2;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Mukta',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px;line-height:1.45}
 .wrap{max-width:960px;margin:0 auto}
-h1{font-size:1.6rem;font-weight:800;margin-bottom:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+h1{font-size:1.6rem;font-weight:800}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 .95rem 'Mukta',sans-serif;padding:5px 14px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .sub{color:var(--muted);margin-bottom:16px}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tab{border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 1rem 'Mukta',sans-serif;padding:8px 18px;border-radius:999px;cursor:pointer}
@@ -24,25 +28,25 @@ h1{font-size:1.6rem;font-weight:800;margin-bottom:4px}
 .field{margin-bottom:18px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .row label{font-weight:600}
-.num{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;background:#F8FAFF}
+.num{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;background:#F8FAFF;flex:none}
 .num span{color:var(--muted);font-size:.9rem}
 .num input{border:0;background:transparent;width:110px;text-align:right;font:800 1.05rem 'Mukta',sans-serif;color:var(--ink)}
 .num input:focus{outline:none}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .brandbox{border-top:1px dashed var(--line);padding-top:14px;margin-top:6px}
-.brandbox input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:400 1rem 'Mukta',sans-serif;margin-top:6px;color:var(--ink)}
+.brandbox input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:400 1rem 'Mukta',sans-serif;margin-top:6px;color:var(--ink)}
 .brandbox small{color:var(--muted)}
+.logoctl{margin-top:12px}
+.logoctl input[type=file]{border:0;padding:6px 0;margin-top:4px;width:100%}
+.logoctl button{border:1.5px solid var(--accent);color:var(--accent);background:transparent;font:600 .9rem 'Mukta',sans-serif;padding:4px 12px;border-radius:999px;cursor:pointer}
+.logoctl button[hidden]{display:none}
 
 /* Poster card – screenshot-friendly */
 .poster{background:var(--ink);color:#fff;border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;gap:16px;min-height:100%}
-.brand{font-weight:800;font-size:1.15rem}
 .brandhead{display:flex;align-items:center;gap:12px}
 .logo{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#fff;flex:none}
 .logo[hidden]{display:none}
-.logoctl{margin-top:12px}
-.logoctl input[type=file]{border:0;padding:6px 0;margin-top:4px}
-.logoctl button{border:1.5px solid var(--accent);color:var(--accent);background:transparent;font:600 .9rem 'Mukta',sans-serif;padding:4px 12px;border-radius:999px;cursor:pointer}
-.logoctl button[hidden]{display:none}
+.brand{font-weight:800;font-size:1.15rem}
 .tag{opacity:.8;font-size:.95rem;margin-top:-10px}
 .mainlbl{opacity:.8}
 .mainval{font-size:clamp(2.4rem,9vw,3.6rem);font-weight:800;line-height:1.05;color:#FFD23F;word-break:break-word}
@@ -58,8 +62,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </head>
 <body>
 <div class="wrap">
-  <h1>फाइनेंशियल कैलकुलेटर</h1>
-  <p class="sub">लोन EMI, SIP और FD – अपना नाम डालें और रिज़ल्ट कार्ड का स्क्रीनशॉट पोस्टर/रील में इस्तेमाल करें।</p>
+  <div class="top">
+    <h1 data-i18n="title"></h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="btnHi" aria-pressed="true">हिंदी</button>
+      <button type="button" id="btnEn" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <p class="sub" data-i18n="sub"></p>
 
   <div class="tabs" role="tablist" id="tabs"></div>
 
@@ -67,20 +77,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="panel">
       <div id="fields"></div>
       <div class="brandbox">
-        <label for="brand"><b>आपका ब्रांड / नाम</b></label>
-        <input id="brand" value="आपका ब्रांड नाम" maxlength="40">
-        <input id="tagline" value="आसान लोन, तुरंत मंज़ूरी" maxlength="60" aria-label="टैगलाइन">
+        <label for="brand"><b data-i18n="brandLbl"></b></label>
+        <input id="brand" type="text" maxlength="40">
+        <input id="tagline" type="text" maxlength="60">
         <div class="logoctl">
-          <label for="logo"><b>लोगो / ब्रांड इमेज (वैकल्पिक)</b></label><br>
+          <label for="logo"><b data-i18n="logoLbl"></b></label><br>
           <input id="logo" type="file" accept="image/*">
-          <button type="button" id="logoClear" hidden>इमेज हटाएं</button>
+          <button type="button" id="logoClear" hidden data-i18n="logoClear"></button>
         </div>
-        <small>ये सब दाईं ओर के कार्ड पर दिखेंगे।</small>
+        <small data-i18n="brandNote"></small>
       </div>
     </div>
 
     <div class="poster" id="poster" aria-live="polite">
-      <div class="brandhead"><img id="pLogo" class="logo" alt="ब्रांड लोगो" hidden><div class="brand" id="pBrand"></div></div>
+      <div class="brandhead"><img id="pLogo" class="logo" alt="" hidden><div class="brand" id="pBrand"></div></div>
       <div class="tag" id="pTag"></div>
       <div>
         <div class="mainlbl" id="mainLbl"></div>
@@ -94,74 +104,98 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div><span id="l3"></span><b id="v3"></b></div>
         </div>
       </div>
-      <div class="foot">* अनुमानित गणना। वास्तविक ब्याज दर व शर्तें संस्था के अनुसार बदल सकती हैं।</div>
+      <div class="foot" data-i18n="foot"></div>
     </div>
   </div>
-  <p class="hint">टिप: रील के लिए कार्ड का स्क्रीनशॉट लेकर Canva/CapCut में डालें।</p>
+  <p class="hint" data-i18n="hint"></p>
 </div>
 
 <script>
+let lang = 'hi';
+const L = o => (o && typeof o === 'object') ? o[lang] : o;
 const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+const STR = {
+  title:{hi:'फाइनेंशियल कैलकुलेटर', en:'Financial Calculator'},
+  sub:{hi:'लोन EMI, SIP, FD और इंश्योरेंस – अपना नाम डालें और रिज़ल्ट कार्ड का स्क्रीनशॉट पोस्टर/रील में इस्तेमाल करें।',
+       en:'Loan EMI, SIP, FD and insurance – add your brand and screenshot the result card for posters and reels.'},
+  brandLbl:{hi:'आपका ब्रांड / नाम', en:'Your brand / name'},
+  logoLbl:{hi:'लोगो / ब्रांड इमेज (वैकल्पिक)', en:'Logo / brand image (optional)'},
+  logoClear:{hi:'इमेज हटाएं', en:'Remove image'},
+  brandNote:{hi:'ये सब दाईं ओर के कार्ड पर दिखेंगे।', en:'These appear on the card on the right.'},
+  foot:{hi:'* अनुमानित गणना। वास्तविक ब्याज दर व शर्तें संस्था के अनुसार बदल सकती हैं।',
+        en:'* Estimates only. Actual rates and terms may vary by provider.'},
+  hint:{hi:'टिप: रील के लिए कार्ड का स्क्रीनशॉट लेकर Canva/CapCut में डालें।',
+        en:'Tip: For reels, screenshot the card and use it in Canva/CapCut.'},
+  brandDef:{hi:'आपका ब्रांड नाम', en:'Your Brand Name'},
+  tagDef:{hi:'आसान लोन, तुरंत मंज़ूरी', en:'Easy loans, quick approval'},
+  logoAlt:{hi:'ब्रांड लोगो', en:'Brand logo'},
+  tagAria:{hi:'टैगलाइन', en:'Tagline'}
+};
+const YRS = {hi:'साल', en:'yrs'};
 
 const CALCS = {
   emi: {
-    name: 'लोन EMI',
+    name:{hi:'लोन EMI', en:'Loan EMI'},
     fields: [
-      {id:'amt', label:'लोन राशि', min:10000, max:10000000, step:10000, val:500000, pre:'₹'},
-      {id:'rate', label:'ब्याज दर (% सालाना)', min:1, max:30, step:0.1, val:10.5, suf:'%'},
-      {id:'yrs', label:'अवधि (साल)', min:1, max:30, step:1, val:5, suf:'साल'}
+      {id:'amt', label:{hi:'लोन राशि', en:'Loan amount'}, min:10000, max:10000000, step:10000, val:500000, pre:'₹'},
+      {id:'rate', label:{hi:'ब्याज दर (% सालाना)', en:'Interest rate (% p.a.)'}, min:1, max:30, step:0.1, val:10.5, suf:'%'},
+      {id:'yrs', label:{hi:'अवधि (साल)', en:'Tenure (years)'}, min:1, max:30, step:1, val:5, suf:YRS}
     ],
     calc(v){
       const r=v.rate/1200, n=v.yrs*12;
       const emi = r===0 ? v.amt/n : v.amt*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
       const total=emi*n;
-      return {mainLbl:'आपकी मासिक किस्त (EMI)', main:emi,
-        a:{lbl:'मूलधन', val:v.amt, col:'#FFD23F'}, b:{lbl:'कुल ब्याज', val:total-v.amt, col:'#FF5C8A'},
-        c:{lbl:'कुल भुगतान', val:total}};
+      return {mainLbl:{hi:'आपकी मासिक किस्त (EMI)', en:'Your monthly EMI'}, main:emi,
+        a:{lbl:{hi:'मूलधन', en:'Principal'}, val:v.amt, col:'#FFD23F'},
+        b:{lbl:{hi:'कुल ब्याज', en:'Total interest'}, val:total-v.amt, col:'#FF5C8A'},
+        c:{lbl:{hi:'कुल भुगतान', en:'Total payment'}, val:total}};
     }
   },
   sip: {
-    name: 'SIP',
+    name:{hi:'SIP', en:'SIP'},
     fields: [
-      {id:'amt', label:'मासिक निवेश', min:500, max:200000, step:500, val:10000, pre:'₹'},
-      {id:'rate', label:'अपेक्षित रिटर्न (% सालाना)', min:1, max:30, step:0.5, val:12, suf:'%'},
-      {id:'yrs', label:'अवधि (साल)', min:1, max:40, step:1, val:10, suf:'साल'}
+      {id:'amt', label:{hi:'मासिक निवेश', en:'Monthly investment'}, min:500, max:200000, step:500, val:10000, pre:'₹'},
+      {id:'rate', label:{hi:'अपेक्षित रिटर्न (% सालाना)', en:'Expected return (% p.a.)'}, min:1, max:30, step:0.5, val:12, suf:'%'},
+      {id:'yrs', label:{hi:'अवधि (साल)', en:'Tenure (years)'}, min:1, max:40, step:1, val:10, suf:YRS}
     ],
     calc(v){
       const r=v.rate/1200, n=v.yrs*12;
       const fv = r===0 ? v.amt*n : v.amt*((Math.pow(1+r,n)-1)/r)*(1+r);
       const inv=v.amt*n;
-      return {mainLbl:'आपका अनुमानित फंड', main:fv,
-        a:{lbl:'कुल निवेश', val:inv, col:'#FFD23F'}, b:{lbl:'अनुमानित लाभ', val:fv-inv, col:'#3DDBB0'},
-        c:{lbl:'कुल वैल्यू', val:fv}};
+      return {mainLbl:{hi:'आपका अनुमानित फंड', en:'Your estimated corpus'}, main:fv,
+        a:{lbl:{hi:'कुल निवेश', en:'Total invested'}, val:inv, col:'#FFD23F'},
+        b:{lbl:{hi:'अनुमानित लाभ', en:'Estimated gains'}, val:fv-inv, col:'#3DDBB0'},
+        c:{lbl:{hi:'कुल वैल्यू', en:'Total value'}, val:fv}};
     }
   },
   ins: {
-    name: 'लाइफ इंश्योरेंस',
+    name:{hi:'लाइफ इंश्योरेंस', en:'Life Insurance'},
     fields: [
-      {id:'inc', label:'सालाना आय', min:100000, max:20000000, step:50000, val:600000, pre:'₹'},
-      {id:'age', label:'आपकी उम्र', min:18, max:59, step:1, val:30, suf:'साल'},
-      {id:'loan', label:'मौजूदा लोन', min:0, max:20000000, step:50000, val:0, pre:'₹'},
-      {id:'sav', label:'मौजूदा बचत / कवर', min:0, max:20000000, step:50000, val:0, pre:'₹'}
+      {id:'inc', label:{hi:'सालाना आय', en:'Annual income'}, min:100000, max:20000000, step:50000, val:600000, pre:'₹'},
+      {id:'age', label:{hi:'आपकी उम्र', en:'Your age'}, min:18, max:59, step:1, val:30, suf:YRS},
+      {id:'loan', label:{hi:'मौजूदा लोन', en:'Existing loans'}, min:0, max:20000000, step:50000, val:0, pre:'₹'},
+      {id:'sav', label:{hi:'मौजूदा बचत / कवर', en:'Existing savings / cover'}, min:0, max:20000000, step:50000, val:0, pre:'₹'}
     ],
     calc(v){
       const mult=Math.min(60-v.age,20);
       const income=v.inc*mult;
       const cover=Math.max(0,income+v.loan-v.sav);
-      return {mainLbl:'ज़रूरी टर्म इंश्योरेंस कवर', main:cover,
-        a:{lbl:'आय सुरक्षा ('+mult+' गुना)', val:income, col:'#FFD23F'}, b:{lbl:'लोन चुकाने के लिए', val:v.loan, col:'#FF5C8A'},
-        c:{lbl:'घटाई गई बचत', val:v.sav}};
+      return {mainLbl:{hi:'ज़रूरी टर्म इंश्योरेंस कवर', en:'Term insurance cover needed'}, main:cover,
+        a:{lbl:{hi:'आय सुरक्षा ('+mult+' गुना)', en:'Income cover ('+mult+'x)'}, val:income, col:'#FFD23F'},
+        b:{lbl:{hi:'लोन चुकाने के लिए', en:'To clear loans'}, val:v.loan, col:'#FF5C8A'},
+        c:{lbl:{hi:'घटाई गई बचत', en:'Savings deducted'}, val:v.sav}};
     }
   },
   motor: {
-    name: 'मोटर इंश्योरेंस',
+    name:{hi:'मोटर इंश्योरेंस', en:'Motor Insurance'},
     fields: [
-      {id:'val', label:'वाहन की एक्स-शोरूम कीमत', min:30000, max:5000000, step:10000, val:800000, pre:'₹'},
-      {id:'age', label:'वाहन की उम्र (साल)', min:0, max:5, step:1, val:1, suf:'साल'},
-      {id:'rate', label:'OD प्रीमियम दर (% IDV का)', min:1, max:6, step:0.1, val:2.8, suf:'%'},
-      {id:'ncb', label:'NCB छूट', min:0, max:50, step:5, val:0, suf:'%'},
-      {id:'tp', label:'थर्ड-पार्टी प्रीमियम (अपने वाहन के अनुसार)', min:500, max:30000, step:100, val:3416, pre:'₹'},
-      {id:'addon', label:'ऐड-ऑन (ज़ीरो डेप आदि)', min:0, max:30000, step:100, val:0, pre:'₹'}
+      {id:'val', label:{hi:'वाहन की एक्स-शोरूम कीमत', en:'Vehicle ex-showroom price'}, min:30000, max:5000000, step:10000, val:800000, pre:'₹'},
+      {id:'age', label:{hi:'वाहन की उम्र (साल)', en:'Vehicle age (years)'}, min:0, max:5, step:1, val:1, suf:YRS},
+      {id:'rate', label:{hi:'OD प्रीमियम दर (% IDV का)', en:'OD premium rate (% of IDV)'}, min:1, max:6, step:0.1, val:2.8, suf:'%'},
+      {id:'ncb', label:{hi:'NCB छूट', en:'NCB discount'}, min:0, max:50, step:5, val:0, suf:'%'},
+      {id:'tp', label:{hi:'थर्ड-पार्टी प्रीमियम (अपने वाहन के अनुसार)', en:'Third-party premium (as per your vehicle)'}, min:500, max:30000, step:100, val:3416, pre:'₹'},
+      {id:'addon', label:{hi:'ऐड-ऑन (ज़ीरो डेप आदि)', en:'Add-ons (zero dep etc.)'}, min:0, max:30000, step:100, val:0, pre:'₹'}
     ],
     calc(v){
       const dep=[0.05,0.20,0.30,0.40,0.50,0.50][v.age];
@@ -169,23 +203,25 @@ const CALCS = {
       const od=idv*v.rate/100*(1-v.ncb/100);
       const gst=1.18;
       const a=(od+v.addon)*gst, b=v.tp*gst;
-      return {mainLbl:'अनुमानित सालाना प्रीमियम (GST समेत)', main:a+b,
-        a:{lbl:'OD + ऐड-ऑन (GST समेत)', val:a, col:'#FFD23F'}, b:{lbl:'थर्ड-पार्टी (GST समेत)', val:b, col:'#FF5C8A'},
-        c:{lbl:'आपका IDV (बीमित वैल्यू)', val:idv}};
+      return {mainLbl:{hi:'अनुमानित सालाना प्रीमियम (GST समेत)', en:'Estimated annual premium (incl. GST)'}, main:a+b,
+        a:{lbl:{hi:'OD + ऐड-ऑन (GST समेत)', en:'OD + add-ons (incl. GST)'}, val:a, col:'#FFD23F'},
+        b:{lbl:{hi:'थर्ड-पार्टी (GST समेत)', en:'Third-party (incl. GST)'}, val:b, col:'#FF5C8A'},
+        c:{lbl:{hi:'आपका IDV (बीमित वैल्यू)', en:'Your IDV (insured value)'}, val:idv}};
     }
   },
   fd: {
-    name: 'FD',
+    name:{hi:'FD', en:'FD'},
     fields: [
-      {id:'amt', label:'जमा राशि', min:5000, max:10000000, step:5000, val:100000, pre:'₹'},
-      {id:'rate', label:'ब्याज दर (% सालाना)', min:1, max:15, step:0.1, val:7, suf:'%'},
-      {id:'yrs', label:'अवधि (साल)', min:1, max:20, step:1, val:5, suf:'साल'}
+      {id:'amt', label:{hi:'जमा राशि', en:'Deposit amount'}, min:5000, max:10000000, step:5000, val:100000, pre:'₹'},
+      {id:'rate', label:{hi:'ब्याज दर (% सालाना)', en:'Interest rate (% p.a.)'}, min:1, max:15, step:0.1, val:7, suf:'%'},
+      {id:'yrs', label:{hi:'अवधि (साल)', en:'Tenure (years)'}, min:1, max:20, step:1, val:5, suf:YRS}
     ],
     calc(v){
       const A = v.amt*Math.pow(1+v.rate/400, 4*v.yrs);
-      return {mainLbl:'मैच्योरिटी पर मिलेगा', main:A,
-        a:{lbl:'जमा राशि', val:v.amt, col:'#FFD23F'}, b:{lbl:'कुल ब्याज', val:A-v.amt, col:'#3DDBB0'},
-        c:{lbl:'मैच्योरिटी राशि', val:A}};
+      return {mainLbl:{hi:'मैच्योरिटी पर मिलेगा', en:'You get at maturity'}, main:A,
+        a:{lbl:{hi:'जमा राशि', en:'Deposit'}, val:v.amt, col:'#FFD23F'},
+        b:{lbl:{hi:'कुल ब्याज', en:'Total interest'}, val:A-v.amt, col:'#3DDBB0'},
+        c:{lbl:{hi:'मैच्योरिटी राशि', en:'Maturity amount'}, val:A}};
     }
   }
 };
@@ -200,7 +236,7 @@ function buildTabs(){
   const t=$('tabs'); t.innerHTML='';
   Object.entries(CALCS).forEach(([k,c])=>{
     const b=document.createElement('button');
-    b.className='tab'; b.textContent=c.name; b.setAttribute('role','tab');
+    b.className='tab'; b.textContent=L(c.name); b.setAttribute('role','tab');
     b.setAttribute('aria-selected', k===current);
     b.onclick=()=>{current=k;buildTabs();buildFields();render()};
     t.appendChild(b);
@@ -211,9 +247,10 @@ function buildFields(){
   const box=$('fields'); box.innerHTML='';
   CALCS[current].fields.forEach(f=>{
     const d=document.createElement('div'); d.className='field';
-    d.innerHTML=`<div class="row"><label for="n_${f.id}">${f.label}</label>
-      <div class="num">${f.pre?`<span>${f.pre}</span>`:''}<input id="n_${f.id}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${vals[current][f.id]}">${f.suf?`<span>${f.suf}</span>`:''}</div></div>
-      <input id="r_${f.id}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${vals[current][f.id]}" aria-label="${f.label}">`;
+    const lbl=L(f.label), suf=L(f.suf);
+    d.innerHTML=`<div class="row"><label for="n_${f.id}">${lbl}</label>
+      <div class="num">${f.pre?`<span>${f.pre}</span>`:''}<input id="n_${f.id}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${vals[current][f.id]}">${suf?`<span>${suf}</span>`:''}</div></div>
+      <input id="r_${f.id}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${vals[current][f.id]}" aria-label="${lbl}">`;
     box.appendChild(d);
     const num=d.querySelector('#n_'+f.id), rng=d.querySelector('#r_'+f.id);
     const set=(x,fromNum)=>{
@@ -229,19 +266,43 @@ function buildFields(){
 
 function render(){
   const res=CALCS[current].calc(vals[current]);
-  $('mainLbl').textContent=res.mainLbl;
+  $('mainLbl').textContent=L(res.mainLbl);
   $('mainVal').textContent=inr(res.main);
-  $('l1').textContent=res.a.lbl; $('v1').textContent=inr(res.a.val); $('d1').style.background=res.a.col;
-  $('l2').textContent=res.b.lbl; $('v2').textContent=inr(res.b.val); $('d2').style.background=res.b.col;
-  $('l3').textContent=res.c.lbl; $('v3').textContent=inr(res.c.val);
+  $('l1').textContent=L(res.a.lbl); $('v1').textContent=inr(res.a.val); $('d1').style.background=res.a.col;
+  $('l2').textContent=L(res.b.lbl); $('v2').textContent=inr(res.b.val); $('d2').style.background=res.b.col;
+  $('l3').textContent=L(res.c.lbl); $('v3').textContent=inr(res.c.val);
   const total=res.a.val+res.b.val, pct=total? res.a.val/total*100 : 100;
   $('donut').style.background=`conic-gradient(${res.a.col} 0 ${pct}%, ${res.b.col} ${pct}% 100%)`;
 }
 
+// Brand fields: swap defaults on language change only if the user has not edited them
+function syncBrandDefaults(prev){
+  const swap=(inp,key)=>{ if(!inp.value || (prev && inp.value===STR[key][prev])) inp.value=STR[key][lang]; };
+  swap($('brand'),'brandDef'); swap($('tagline'),'tagDef');
+  $('pBrand').textContent=$('brand').value;
+  $('pTag').textContent=$('tagline').value;
+}
+
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = STR[el.dataset.i18n][lang]; });
+  $('tagline').setAttribute('aria-label', STR.tagAria[lang]);
+  $('pLogo').alt = STR.logoAlt[lang];
+  $('btnHi').setAttribute('aria-pressed', lang==='hi');
+  $('btnEn').setAttribute('aria-pressed', lang==='en');
+}
+
+function setLang(l){
+  if(l===lang) return;
+  const prev=lang; lang=l;
+  applyStatic(); syncBrandDefaults(prev);
+  buildTabs(); buildFields(); render();
+}
+
+$('btnHi').onclick=()=>setLang('hi');
+$('btnEn').onclick=()=>setLang('en');
 $('brand').oninput=()=>$('pBrand').textContent=$('brand').value;
 $('tagline').oninput=()=>$('pTag').textContent=$('tagline').value;
-$('pBrand').textContent=$('brand').value;
-$('pTag').textContent=$('tagline').value;
 
 $('logo').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -254,6 +315,7 @@ $('logoClear').onclick=()=>{
   $('logo').value='';$('logoClear').hidden=true;
 };
 
+applyStatic(); syncBrandDefaults(null);
 buildTabs(); buildFields(); render();
 </script>
 </body>
