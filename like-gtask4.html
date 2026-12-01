@@ -82,9 +82,29 @@ dialog p{color:var(--sub);margin:0 0 4px;font-size:13px}
 .tot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border-radius:8px;background:var(--sel);color:var(--fg);font-size:13px}
 .tabs small{margin-left:6px;color:var(--sub);font-weight:400}
 .chip{margin-right:4px}
+
+/* ---------- Login / Signup ---------- */
+#auth{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px}
+#auth[hidden]{display:none}
+#auth form{width:min(360px,100%);display:grid;gap:10px}
+#auth h2{font:500 24px 'Google Sans',Roboto,sans-serif;margin:0 0 4px}
+#auth input{padding:12px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--fg);font:inherit}
+#auth .big{background:var(--blue);color:var(--bg);padding:12px}
+#auth .err{color:#d93025;min-height:18px;font-size:13px}
 </style>
 </head>
 <body>
+<div id="auth" hidden>
+  <form id="af">
+    <h2 id="at">Login</h2>
+    <input id="au" placeholder="Username" autocomplete="username">
+    <input id="ap" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="ae"></div>
+    <button class="btn big" id="ago" type="submit">Login</button>
+    <button class="btn" id="asw" type="button">Naya account banayein</button>
+  </form>
+</div>
+
 <div class="app">
   <header>
     <h1>Tasks</h1>
@@ -92,6 +112,7 @@ dialog p{color:var(--sub);margin:0 0 4px;font-size:13px}
     <span id="sync"></span>
     <button class="ic" id="refresh" title="Sync now" aria-label="Sync now">&#8635;</button>
     <button class="ic" id="gear" title="Settings" aria-label="Settings">&#9881;</button>
+    <button class="ic" id="logout" title="Logout" aria-label="Logout">&#9211;</button>
   </header>
   <div class="tabs" id="tabs"></div>
   <div id="main"></div>
@@ -107,6 +128,11 @@ dialog p{color:var(--sub);margin:0 0 4px;font-size:13px}
   <input id="defdays" type="number" min="0" placeholder="e.g. 1">
   <p style="margin-top:12px">Default task value (for new tasks)</p>
   <input id="defval" type="number" step="any" placeholder="e.g. 0">
+  <p style="margin-top:12px">Password badlein</p>
+  <input id="oldp" type="password" placeholder="Purana password" autocomplete="current-password">
+  <input id="newp" type="password" placeholder="Naya password (4+ characters)" autocomplete="new-password">
+  <button class="btn" id="chpw" type="button">Password update karein</button>
+  <p id="pwmsg"></p>
   <div class="row"><span class="sp"></span><button class="btn" id="cancel">Cancel</button><button class="btn" id="save">Save</button></div>
 </dialog>
 
@@ -117,18 +143,22 @@ dialog p{color:var(--sub);margin:0 0 4px;font-size:13px}
 </dialog>
 
 <script>
+function startApp(){
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const PX = () => 'u:' + window.GT_USER + ':';
 const store = {
-  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  get(k){ try { return localStorage.getItem(PX()+k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(PX()+k,v); } catch(e){} }
 };
+
+$('#logout').onclick = () => { try { localStorage.removeItem('gt-session'); } catch(e){} location.reload(); };
 
 let state = { lists: ['My Tasks'], tasks: [] };
 try { const s = JSON.parse(store.get('gt-state')); if (s && s.lists) state = s; } catch(e){}
 let cur = store.get('gt-cur') || 'My Tasks';
-let showDone = false, editing = null, adding = false, timer = null, query = '', draft = null, dirty = false;
+let showDone = false, editing = null, adding = false, timer = null, query = '', draft = null, dirty = false, reorder = null;
 let SCRIPT_URL = store.get('gt-url') || '';
 
 /* ---------- Sync with Google Sheets (Apps Script) ---------- */
@@ -157,7 +187,14 @@ async function pull(){
         t.subs = d.subs ? d.subs.filter(x => String(x.taskId) === String(t.id)).map(x => ({ id: x.id || uid(), title: x.title, done: !!x.done })) : ((local[t.id] && local[t.id].subs) || []);
         if (!d.lists.includes(t.list)) d.lists.push(t.list);
       });
+      const pending = reorder ? state.lists.slice() : null;   // order being edited: keep it during sync
       state = { lists: d.lists, tasks: d.tasks };
+      if (pending) {
+        const keep = pending.filter(l => d.lists.includes(l));
+        d.lists.forEach(l => { if (!keep.includes(l)) keep.push(l); });
+        reorder = d.lists.slice();
+        state.lists = keep;
+      }
       if (!state.lists.includes(cur) && cur !== '★') cur = state.lists[0];
       store.set('gt-state', JSON.stringify(state));
       render();
@@ -299,8 +336,9 @@ function render(){
     if (showDone) h += done.map(t => taskHTML(t)).join('');
   }
   if (cur !== '★' && lists.length) {
-    h += `<div class="row" style="margin-top:24px"><button class="btn" data-a="rename">Rename list</button><button class="btn red" data-a="dellist">Delete list</button>${done.length ? '<button class="btn" data-a="clear">Clear completed</button>' : ''}</div>`;
+    h += `<div class="row" style="margin-top:24px"><button class="btn" data-a="editorder">Edit tab order</button><button class="btn" data-a="rename">Rename list</button><button class="btn red" data-a="dellist">Delete list</button>${done.length ? '<button class="btn" data-a="clear">Clear completed</button>' : ''}</div>`;
   }
+  if (reorder) h = `<div class="row" style="padding:8px 12px;margin:8px 0;border-radius:8px;background:var(--sel)"><span style="font-size:13px">Tab order: <b>${cur === '★' ? 'pehle koi list chunein' : esc(cur)}</b></span><span class="sp"></span><button class="btn" data-a="tabl">&#9664;</button><button class="btn" data-a="tabr">&#9654;</button><button class="btn red" data-a="cancelorder">Cancel</button><button class="btn" data-a="saveorder">Save</button></div>` + h;
   $('#main').innerHTML = h;
   const f = $('#form input[name=title]'); if (f) f.focus();
 }
@@ -320,7 +358,7 @@ function readForm(keepEmpty){
 function syncDraft(){ draft = { ...draft, ...readForm(true) }; }
 function moveTask(id, dir){
   const t = state.tasks.find(x => x.id === id); if (!t) return;
-  const same = state.tasks.filter(x => x.list === t.list && x.done === t.done);
+  const same = state.tasks.filter(x => (cur === '★' && !query.trim() ? x.starred : x.list === t.list) && x.done === t.done);
   const o = same[same.indexOf(t) + dir]; if (!o) return;
   const i = state.tasks.indexOf(t), j = state.tasks.indexOf(o);
   [state.tasks[i], state.tasks[j]] = [state.tasks[j], state.tasks[i]];
@@ -375,6 +413,14 @@ document.addEventListener('click', e => {
     const n = (prompt('New list name') || '').trim();
     if (n && !state.lists.includes(n)) { state.lists.push(n); cur = n; changed(); }
   }
+  else if (a === 'editorder') { reorder = state.lists.slice(); render(); }
+  else if (a === 'cancelorder') { if (reorder) state.lists = reorder; reorder = null; render(); }
+  else if (a === 'saveorder') { reorder = null; changed(); }
+  else if (a === 'tabl' || a === 'tabr') {
+    if (!reorder) return;
+    const i = state.lists.indexOf(cur), j = i + (a === 'tabl' ? -1 : 1);
+    if (i >= 0 && j >= 0 && j < state.lists.length) { [state.lists[i], state.lists[j]] = [state.lists[j], state.lists[i]]; render(); }
+  }
   else if (a === 'rename') {
     const n = (prompt('Rename list', cur) || '').trim();
     if (n && n !== cur && !state.lists.includes(n)) {
@@ -420,7 +466,7 @@ function showDuePopup(){
 }
 
 /* ---------- Settings ---------- */
-$('#gear').onclick = () => { $('#url').value = SCRIPT_URL; $('#auto').value = String(AUTO); $('#defdays').value = String(DEFDAYS); $('#defval').value = String(DEFVAL); $('#dlg').showModal(); };
+$('#gear').onclick = () => { $('#url').value = SCRIPT_URL; $('#auto').value = String(AUTO); $('#defdays').value = String(DEFDAYS); $('#defval').value = String(DEFVAL); $('#pwmsg').textContent = ''; $('#dlg').showModal(); };
 $('#cancel').onclick = () => $('#dlg').close();
 $('#save').onclick = async () => {
   SCRIPT_URL = $('#url').value.trim(); store.set('gt-url', SCRIPT_URL);
@@ -437,8 +483,70 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
 
 render();
 pull().then(() => { autoReschedule(); showDuePopup(); });
+}
+</script>
+
+<script>
+/* ---------- Auth (login / signup) ---------- */
+(function(){
+const USERS='gt-users', SESS='gt-session';
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const A=id=>document.getElementById(id);
+let mode='login';
+
+async function hash(u,p){
+  const str=u+'::'+p;
+  if(window.crypto&&crypto.subtle){
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  // fallback (http / file://): simple hash
+  let h1=5381,h2=52711;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=(h1*33)^c;h2=(h2*33)^c;}
+  return 'f'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
+}
+function setMode(m){
+  mode=m;
+  A('at').textContent=A('ago').textContent=m==='login'?'Login':'Sign up';
+  A('asw').textContent=m==='login'?'Naya account banayein':'Account hai? Login karein';
+  A('ap').autocomplete=m==='login'?'current-password':'new-password';
+  A('ae').textContent='';
+}
+function enter(u){ window.GT_USER=u; s(SESS,u); A('auth').hidden=true; startApp(); }
+
+A('asw').onclick=()=>setMode(mode==='login'?'signup':'login');
+A('af').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const u=A('au').value.trim().toLowerCase(), p=A('ap').value;
+  if(u.length<3||p.length<4) return A('ae').textContent='Username 3+ aur password 4+ characters ka rakhein';
+  let users={}; try{users=JSON.parse(g(USERS))||{}}catch(e){}
+  const h=await hash(u,p);
+  if(mode==='signup'){
+    if(users[u]) return A('ae').textContent='Ye username pehle se hai';
+    if(!Object.keys(users).length)   // pehla user: purana data migrate
+      ['gt-state','gt-cur','gt-url','gt-auto','gt-defval','gt-defdays'].forEach(k=>{const v=g(k); if(v!==null) s('u:'+u+':'+k,v);});
+    users[u]=h; s(USERS,JSON.stringify(users)); enter(u);
+  } else {
+    if(users[u]!==h) return A('ae').textContent='Username ya password galat hai';
+    enter(u);
+  }
+});
+
+/* ---------- Password change ---------- */
+A('chpw').onclick=async()=>{
+  const u=window.GT_USER, o=A('oldp').value, n=A('newp').value, m=A('pwmsg');
+  let users={}; try{users=JSON.parse(g(USERS))||{}}catch(e){}
+  if(users[u]!==await hash(u,o)) return m.textContent='Purana password galat hai';
+  if(n.length<4) return m.textContent='Naya password 4+ characters ka rakhein';
+  users[u]=await hash(u,n); s(USERS,JSON.stringify(users));
+  A('oldp').value=A('newp').value=''; m.textContent='Password badal gaya ✓';
+};
+
+const su=g(SESS);
+let known={}; try{known=JSON.parse(g(USERS))||{}}catch(e){}
+if(su&&known[su]) enter(su); else A('auth').hidden=false;
+})();
 </script>
 </body>
 </html>
-<p>without value google task = https://vkscom0.github.io/games/like-gtask3.html</p> <p>similar(+search) to google task = https://vkscom0.github.io/games/like-gtask2.html</p><p> fallow google task = https://vkscom0.github.io/games/like-gtask2.html</p>
-<div style="text-align: left;"><a href="https://vkscom0.github.io/games/wellet_expense_voicenote.html?m=1" target="_blank">task memory</a>
