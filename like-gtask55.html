@@ -160,6 +160,11 @@ try { const s = JSON.parse(store.get('gt-state')); if (s && s.lists) state = s; 
 let cur = store.get('gt-cur') || 'My Tasks';
 let showDone = false, editing = null, adding = false, timer = null, query = '', draft = null, dirty = false, reorder = null;
 let SCRIPT_URL = store.get('gt-url') || '';
+let STAR = []; try { STAR = JSON.parse(store.get('gt-star') || '[]') || []; } catch(e){}   // Starred tab ka alag order (original list ko nahi chhuta)
+function starSorted(){
+  const r = id => { const i = STAR.indexOf(id); return i < 0 ? 1e9 : i; };
+  return state.tasks.filter(t => t.starred).map((t, k) => [t, k]).sort((a, b) => r(a[0].id) - r(b[0].id) || a[1] - b[1]).map(x => x[0]);
+}
 
 /* ---------- Sync with Google Sheets (Apps Script) ---------- */
 function status(t){ $('#sync').textContent = t; }
@@ -324,7 +329,7 @@ function render(){
       : '<div class="empty">No matching tasks</div>';
     return;
   }
-  const all = state.tasks.filter(t => cur === '★' ? t.starred : t.list === cur);
+  const all = cur === '★' ? starSorted() : state.tasks.filter(t => t.list === cur);
   const open = all.filter(t => !t.done), done = all.filter(t => t.done);
   let h = totalsBar(cur === '★' ? 'Starred total' : esc(cur) + ' total', all);
   if (cur !== '★') h += adding ? formHTML(draft) : `<button class="add" data-a="add"><span>+</span>Add a task</button>`;
@@ -358,7 +363,15 @@ function readForm(keepEmpty){
 function syncDraft(){ draft = { ...draft, ...readForm(true) }; }
 function moveTask(id, dir){
   const t = state.tasks.find(x => x.id === id); if (!t) return;
-  const same = state.tasks.filter(x => (cur === '★' && !query.trim() ? x.starred : x.list === t.list) && x.done === t.done);
+  if (cur === '★' && !query.trim()) {   // Starred view: sirf Starred ka order badle, original list ka nahi
+    const full = starSorted(), same = full.filter(x => x.done === t.done);
+    const o = same[same.indexOf(t) + dir]; if (!o) return;
+    const i = full.indexOf(t), j = full.indexOf(o);
+    [full[i], full[j]] = [full[j], full[i]];
+    STAR = full.map(x => x.id); store.set('gt-star', JSON.stringify(STAR));
+    return;
+  }
+  const same = state.tasks.filter(x => x.list === t.list && x.done === t.done);
   const o = same[same.indexOf(t) + dir]; if (!o) return;
   const i = state.tasks.indexOf(t), j = state.tasks.indexOf(o);
   [state.tasks[i], state.tasks[j]] = [state.tasks[j], state.tasks[i]];
