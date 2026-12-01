@@ -158,7 +158,7 @@ $('#logout').onclick = () => { try { localStorage.removeItem('gt-session'); } ca
 let state = { lists: ['My Tasks'], tasks: [] };
 try { const s = JSON.parse(store.get('gt-state')); if (s && s.lists) state = s; } catch(e){}
 let cur = store.get('gt-cur') || 'My Tasks';
-let showDone = false, editing = null, adding = false, timer = null, query = '', draft = null, dirty = false;
+let showDone = false, editing = null, adding = false, timer = null, query = '', draft = null, dirty = false, reorder = null;
 let SCRIPT_URL = store.get('gt-url') || '';
 
 /* ---------- Sync with Google Sheets (Apps Script) ---------- */
@@ -187,7 +187,14 @@ async function pull(){
         t.subs = d.subs ? d.subs.filter(x => String(x.taskId) === String(t.id)).map(x => ({ id: x.id || uid(), title: x.title, done: !!x.done })) : ((local[t.id] && local[t.id].subs) || []);
         if (!d.lists.includes(t.list)) d.lists.push(t.list);
       });
+      const pending = reorder ? state.lists.slice() : null;   // order being edited: keep it during sync
       state = { lists: d.lists, tasks: d.tasks };
+      if (pending) {
+        const keep = pending.filter(l => d.lists.includes(l));
+        d.lists.forEach(l => { if (!keep.includes(l)) keep.push(l); });
+        reorder = d.lists.slice();
+        state.lists = keep;
+      }
       if (!state.lists.includes(cur) && cur !== '★') cur = state.lists[0];
       store.set('gt-state', JSON.stringify(state));
       render();
@@ -329,8 +336,9 @@ function render(){
     if (showDone) h += done.map(t => taskHTML(t)).join('');
   }
   if (cur !== '★' && lists.length) {
-    h += `<div class="row" style="margin-top:24px"><button class="btn" data-a="tabl">&#9664; Tab</button><button class="btn" data-a="tabr">Tab &#9654;</button><button class="btn" data-a="rename">Rename list</button><button class="btn red" data-a="dellist">Delete list</button>${done.length ? '<button class="btn" data-a="clear">Clear completed</button>' : ''}</div>`;
+    h += `<div class="row" style="margin-top:24px"><button class="btn" data-a="editorder">Edit tab order</button><button class="btn" data-a="rename">Rename list</button><button class="btn red" data-a="dellist">Delete list</button>${done.length ? '<button class="btn" data-a="clear">Clear completed</button>' : ''}</div>`;
   }
+  if (reorder) h = `<div class="row" style="padding:8px 12px;margin:8px 0;border-radius:8px;background:var(--sel)"><span style="font-size:13px">Tab order: <b>${cur === '★' ? 'pehle koi list chunein' : esc(cur)}</b></span><span class="sp"></span><button class="btn" data-a="tabl">&#9664;</button><button class="btn" data-a="tabr">&#9654;</button><button class="btn red" data-a="cancelorder">Cancel</button><button class="btn" data-a="saveorder">Save</button></div>` + h;
   $('#main').innerHTML = h;
   const f = $('#form input[name=title]'); if (f) f.focus();
 }
@@ -405,9 +413,13 @@ document.addEventListener('click', e => {
     const n = (prompt('New list name') || '').trim();
     if (n && !state.lists.includes(n)) { state.lists.push(n); cur = n; changed(); }
   }
+  else if (a === 'editorder') { reorder = state.lists.slice(); render(); }
+  else if (a === 'cancelorder') { if (reorder) state.lists = reorder; reorder = null; render(); }
+  else if (a === 'saveorder') { reorder = null; changed(); }
   else if (a === 'tabl' || a === 'tabr') {
+    if (!reorder) return;
     const i = state.lists.indexOf(cur), j = i + (a === 'tabl' ? -1 : 1);
-    if (i >= 0 && j >= 0 && j < state.lists.length) { [state.lists[i], state.lists[j]] = [state.lists[j], state.lists[i]]; changed(); }
+    if (i >= 0 && j >= 0 && j < state.lists.length) { [state.lists[i], state.lists[j]] = [state.lists[j], state.lists[i]]; render(); }
   }
   else if (a === 'rename') {
     const n = (prompt('Rename list', cur) || '').trim();
