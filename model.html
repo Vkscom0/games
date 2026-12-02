@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>साइंस मॉडल बिल्डर</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style type="text/tailwindcss">
+@layer components{
+.b{@apply px-2.5 py-1.5 text-xs font-medium bg-white hover:bg-slate-100 text-black border border-slate-300 rounded-lg transition whitespace-nowrap}
+.tool-btn{@apply flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-black hover:bg-slate-100 whitespace-nowrap}
+.tool-btn.active{@apply bg-blue-100 border-blue-500}
+}
+</style>
+</head>
+<body class="h-[100dvh] flex flex-col bg-slate-50 overflow-hidden" style="font-family:'Noto Sans Devanagari',system-ui,sans-serif">
+
+<header id="topbar" class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm z-20">
+  <div class="flex items-center gap-2">
+    <button onclick="toggleSidebar('leftSidebar')" class="b" title="टूल्स पैनल"><i class="fa-solid fa-bars"></i> टूल्स</button>
+    <div class="bg-blue-600 text-white p-2 rounded-lg"><i class="fa-solid fa-atom"></i></div>
+    <div><h1 class="text-base font-bold leading-tight">साइंस मॉडल बिल्डर</h1>
+    <p class="text-xs text-slate-600 hidden sm:block">विशाल कैनवास व ज़ूम आरेख निर्माण</p></div>
+  </div>
+  <div class="flex items-center gap-1.5 overflow-x-auto py-1">
+    <span class="text-xs font-semibold whitespace-nowrap">सैंपल:</span>
+    <button onclick="loadTemplate('atom')" class="b">⚛️ परमाणु</button>
+    <button onclick="loadTemplate('water')" class="b">🌧️ जल चक्र</button>
+    <button onclick="loadTemplate('solar')" class="b">🪐 सौर मंडल</button>
+  </div>
+  <div class="flex items-center gap-1.5">
+    <button onclick="undo()" class="b" title="अनडू"><i class="fa-solid fa-rotate-left"></i> अनडू</button>
+    <button onclick="saveToBrowser()" class="b" title="सेव"><i class="fa-solid fa-floppy-disk text-blue-600"></i> सेव</button>
+    <button onclick="loadFromBrowser()" class="b" title="लोड"><i class="fa-solid fa-folder-open text-amber-600"></i> लोड</button>
+    <button onclick="downloadPNG()" class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg"><i class="fa-solid fa-download"></i> PNG डाउनलोड</button>
+    <button onclick="exportJSON()" class="b"><i class="fa-solid fa-file-code"></i> JSON एक्सपोर्ट</button>
+    <label class="b cursor-pointer"><i class="fa-solid fa-file-import"></i> JSON इम्पोर्ट<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label>
+    <button onclick="clearCanvas()" class="b text-red-700" title="साफ़ करें"><i class="fa-solid fa-trash-can"></i> साफ़ करें</button>
+    <button onclick="toggleSidebar('propertiesPanel')" class="b" title="प्रॉपर्टीज़"><i class="fa-solid fa-sliders"></i> गुण</button>
+  </div>
+</header>
+
+<div class="flex flex-1 overflow-hidden flex-col md:flex-row min-h-0">
+  <aside id="leftSidebar" class="bg-white border-b md:border-b-0 md:border-r border-slate-200 p-2 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto md:w-48 shrink-0 z-10">
+    <div id="toolList" class="flex md:flex-col gap-1.5"></div>
+    <div class="hidden md:block pt-2 mt-auto border-t border-slate-200">
+      <label class="flex items-center gap-2 text-xs p-1"><input type="checkbox" id="gridToggle" checked onchange="render()"> ग्रिड दिखाएं</label>
+      <label class="flex items-center gap-2 text-xs p-1"><input type="checkbox" id="snapToggle"> ग्रिड स्नैप</label>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
+    <div class="bg-slate-100 border-b border-slate-200 px-3 py-1 text-xs flex items-center justify-between gap-2">
+      <span class="truncate"><i class="fa-solid fa-circle-info text-blue-600"></i> <b>सुझाव:</b> व्हील/पिंच से ज़ूम, Space+Drag से खिसकाएं, डबल-क्लिक से नाम लिखें।</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleFull()" class="px-2 py-0.5 bg-white text-blue-700 border border-slate-300 rounded font-semibold"><i class="fa-solid fa-expand"></i> <span id="fullLbl">बड़ा कैनवास</span></button>
+        <label class="flex items-center gap-1 md:hidden"><input type="checkbox" id="gridMobile" checked onchange="syncGrid(this.checked)"> ग्रिड</label>
+      </div>
+    </div>
+    <div id="canvasContainer" class="flex-1 relative overflow-hidden min-h-0">
+      <canvas id="modelCanvas" class="absolute inset-0 w-full h-full" style="touch-action:none"></canvas>
+      <div class="absolute bottom-3 right-3 z-20 bg-white/95 border border-slate-300 rounded-xl shadow-lg p-1 flex items-center gap-1">
+        <button onclick="zoomBy(-0.15)" class="px-2 h-8 rounded-lg hover:bg-slate-100 whitespace-nowrap"><i class="fa-solid fa-magnifying-glass-minus text-xs"></i> <span class="text-xs">घटाएं</span></button>
+        <button onclick="resetZoom()" id="zoomLbl" class="px-2 h-8 text-xs font-bold hover:bg-slate-100 rounded-lg min-w-[3.2rem]">100%</button>
+        <button onclick="zoomBy(0.15)" class="px-2 h-8 rounded-lg hover:bg-slate-100 whitespace-nowrap"><i class="fa-solid fa-magnifying-glass-plus text-xs"></i> <span class="text-xs">बढ़ाएं</span></button>
+        <button onclick="fitToScreen()" class="px-2.5 h-8 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold"><i class="fa-solid fa-compress"></i> फिट</button>
+      </div>
+      <div id="inlineEditor" class="absolute z-30 bg-white border-2 border-blue-600 rounded-xl shadow-xl p-2 items-center gap-2" style="display:none">
+        <input id="inlineInput" placeholder="यहाँ नाम लिखें..." class="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg w-44 sm:w-56" onkeydown="if(event.key=='Enter')saveInline()">
+        <button onclick="saveInline()" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg">ठीक है</button>
+      </div>
+    </div>
+  </main>
+
+  <aside id="propertiesPanel" class="bg-white border-t md:border-t-0 md:border-l border-slate-200 p-3 md:w-60 max-h-[40vh] md:max-h-none shrink-0 overflow-y-auto z-10">
+    <h2 class="text-xs font-bold text-slate-500 uppercase mb-2">गुण और लेबल</h2>
+    <div id="selCtl" class="hidden space-y-3">
+      <div><label class="block text-xs font-semibold mb-1">नाम (Label)</label>
+        <input id="propLabel" oninput="setProp('label',this.value)" class="w-full px-2.5 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg"></div>
+      <div id="sizeGrp"><label class="flex justify-between text-xs font-semibold mb-1"><span>आकार</span><span id="sizeVal" class="text-blue-600">40</span></label>
+        <input type="range" id="propSize" min="20" max="150" oninput="setProp('size',+this.value)" class="w-full accent-blue-600"></div>
+      <div><label class="flex justify-between text-xs font-semibold mb-1"><span>फ़ॉन्ट आकार</span><span id="fontVal" class="text-blue-600">14</span></label>
+        <input type="range" id="propFont" min="10" max="40" oninput="setProp('fontSize',+this.value)" class="w-full accent-blue-600"></div>
+      <div><label class="block text-xs font-semibold mb-1">रंग</label>
+        <div id="swatches" class="flex flex-wrap gap-1.5 mb-2"></div>
+        <input type="color" id="propColor" onchange="setProp('color',this.value)" class="w-full h-8 rounded border border-slate-300"></div>
+      <div class="pt-2 border-t flex gap-2">
+        <button onclick="dupSel()" class="flex-1 py-1.5 bg-slate-100 text-xs font-semibold rounded-lg border border-slate-300"><i class="fa-regular fa-copy"></i> कॉपी</button>
+        <button onclick="delSel()" class="flex-1 py-1.5 bg-red-50 text-red-700 text-xs font-semibold rounded-lg border border-red-200"><i class="fa-solid fa-trash"></i> हटाएं</button>
+      </div>
+    </div>
+    <div id="emptyCtl" class="space-y-3">
+      <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">किसी नोड या तीर पर क्लिक करें ताकि <b>नाम</b>, <b>आकार</b> और <b>रंग</b> बदल सकें।</p>
+      <label class="block text-xs font-semibold">त्वरित साइंस नोड:</label>
+      <div id="quick" class="grid grid-cols-2 gap-1.5"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('modelCanvas');
+let ctx = cv.getContext('2d');
+let items = [], view = {x: 0, y: 0, z: 1}, tool = 'select', sel = null, hist = [], uid = 1, space = false, lastPush = 0, dpr = 1;
+const COLORS = ['#ef4444','#3b82f6','#f59e0b','#10b981','#0d9488','#8b5cf6','#06b6d4','#111827'];
+const TOOLS = [['select','fa-arrow-pointer','चुनें / खिसकाएं'],['pan','fa-hand','कैनवास खिसकाएं'],['circle','fa-circle','गोला (परमाणु/ग्रह)'],['box','fa-square','बॉक्स (घटक)'],['diamond','fa-diamond','हीरा (प्रक्रिया)'],['hexagon','fa-draw-polygon','षट्भुज (अणु/कोशिका)'],['text','fa-font','टेक्स्ट लेबल'],['arrow','fa-arrow-right-long','तीर'],['line','fa-minus','सीधी रेखा'],['pen','fa-pen','पेंसिल']];
+const QUICK = [['circle','नाभिक','#ef4444',45,'🔴'],['circle','इलेक्ट्रॉन','#3b82f6',25,'🔵'],['circle','सूर्य','#f59e0b',55,'☀️'],['circle','पृथ्वी','#10b981',35,'🌍'],['hexagon','कोशिका/अणु','#0d9488',45,'⬡'],['diamond','वाष्पीकरण','#06b6d4',45,'💧']];
+const NODE = t => ['circle','box','diamond','hexagon','text'].includes(t);
+const byId = id => items.find(i => i.id == id);
+const fs = n => n.fontSize || (n.type == 'text' ? 18 : NODE(n.type) ? Math.max(12, Math.min(24, n.size / 2.5)) : 14);
+const FONT = "'Noto Sans Devanagari',system-ui,sans-serif";
+
+/* ---------- ज्यामिति ---------- */
+function ext(n) {
+  const s = n.size;
+  if (n.type == 'circle') return [s, s];
+  if (n.type == 'box') return [s * 1.1, s * .7];
+  if (n.type == 'diamond') return [s * 1.2, s * .8];
+  if (n.type == 'hexagon') return [s * 1.1, s * .95];
+  ctx.font = `600 ${fs(n)}px ${FONT}`;
+  return [ctx.measureText(n.label || 'टेक्स्ट').width / 2 + 6, fs(n) * .7 + 4];
+}
+function clip(n, t) {
+  const [w, h] = ext(n), dx = t.x - n.x, dy = t.y - n.y;
+  const k = Math.min(1, 1 / Math.sqrt((dx / w) ** 2 + (dy / h) ** 2 || 1e-9));
+  return {x: n.x + dx * k, y: n.y + dy * k};
+}
+function ends(e) {
+  let a = {x: e.x1, y: e.y1}, b = {x: e.x2, y: e.y2};
+  const A = e.from && byId(e.from), B = e.to && byId(e.to);
+  if (A) a = {x: A.x, y: A.y};
+  if (B) b = {x: B.x, y: B.y};
+  const p = a, q = b;
+  if (A) a = clip(A, q);
+  if (B) b = clip(B, p);
+  return [a, b];
+}
+function dseg(x, y, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+  let t = l ? ((x - a.x) * dx + (y - a.y) * dy) / l : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+}
+function hitNode(x, y) {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const t = items[i];
+    if (!NODE(t.type)) continue;
+    const [w, h] = ext(t);
+    if (Math.abs(x - t.x) <= w && Math.abs(y - t.y) <= h) return t;
+  }
+  return null;
+}
+function hit(x, y) {
+  const n = hitNode(x, y);
+  if (n) return n;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const t = items[i];
+    if (t.type == 'pen') { if (t.pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 8 / view.z)) return t; }
+    else if (!NODE(t.type)) { const [a, b] = ends(t); if (dseg(x, y, a, b) < 8 / view.z) return t; }
+  }
+  return null;
+}
+function bounds() {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  items.forEach(t => {
+    if (NODE(t.type)) { const [w, h] = ext(t); add(t.x - w, t.y - h); add(t.x + w, t.y + h); }
+    else if (t.type == 'pen') t.pts.forEach(p => add(p[0], p[1]));
+    else { const [a, b] = ends(t); add(a.x, a.y); add(b.x, b.y); }
+  });
+  return x0 > x1 ? null : {x0, y0, x1, y1};
+}
+
+/* ---------- ड्रॉइंग ---------- */
+function shape(n) {
+  const s = n.size, x = n.x, y = n.y;
+  ctx.beginPath();
+  if (n.type == 'circle') ctx.arc(x, y, s, 0, 7);
+  else if (n.type == 'box') ctx.roundRect(x - s * 1.1, y - s * .7, s * 2.2, s * 1.4, 10);
+  else if (n.type == 'diamond') { ctx.moveTo(x, y - s * .8); ctx.lineTo(x + s * 1.2, y); ctx.lineTo(x, y + s * .8); ctx.lineTo(x - s * 1.2, y); ctx.closePath(); }
+  else for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; const px = x + s * 1.1 * Math.cos(a), py = y + s * .95 * Math.sin(a); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } 
+  if (n.type == 'hexagon') ctx.closePath();
+}
+function label(it, x, y, col) {
+  if (!it.label) return;
+  ctx.font = `600 ${fs(it)}px ${FONT}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = col; ctx.fillText(it.label, x, y);
+}
+function drawItem(it) {
+  ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle = it.color;
+  if (it.type == 'pen') {
+    ctx.beginPath(); it.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.lineWidth = 3; ctx.stroke(); return;
+  }
+  if (!NODE(it.type)) {
+    const [a, b] = ends(it);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineWidth = 2.5; ctx.stroke();
+    if (it.type == 'arrow') {
+      const g = Math.atan2(b.y - a.y, b.x - a.x);
+      ctx.beginPath(); ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - 14 * Math.cos(g - .4), b.y - 14 * Math.sin(g - .4));
+      ctx.lineTo(b.x - 14 * Math.cos(g + .4), b.y - 14 * Math.sin(g + .4));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    label(it, (a.x + b.x) / 2, (a.y + b.y) / 2 - 12, '#111827'); return;
+  }
+  if (it.type != 'text') {
+    shape(it); ctx.globalAlpha = .2; ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  label(it, it.x, it.y, it.type == 'text' ? it.color : '#111827');
+}
+function drawGrid(W, H) {
+  const st = 40, x0 = -view.x / view.z, y0 = -view.y / view.z, x1 = x0 + W / view.z, y1 = y0 + H / view.z;
+  ctx.beginPath(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1 / view.z;
+  for (let x = Math.floor(x0 / st) * st; x <= x1; x += st) { ctx.moveTo(x, y0); ctx.lineTo(x, y1); }
+  for (let y = Math.floor(y0 / st) * st; y <= y1; y += st) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+  ctx.stroke();
+}
+function render() {
+  const W = cv.width / dpr, H = cv.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.translate(view.x, view.y); ctx.scale(view.z, view.z);
+  if ($('gridToggle').checked) drawGrid(W, H);
+  items.forEach(it => {
+    if (it === sel) { ctx.shadowColor = '#2563eb'; ctx.shadowBlur = 14; }
+    drawItem(it); ctx.shadowBlur = 0;
+  });
+  $('zoomLbl').textContent = Math.round(view.z * 100) + '%';
+}
+function resize() {
+  const r = $('canvasContainer').getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr);
+  render();
+}
+
+/* ---------- हिस्ट्री, चयन, प्रॉपर्टीज़ ---------- */
+function push() { hist.push(JSON.stringify(items)); if (hist.length > 60) hist.shift(); lastPush = Date.now(); }
+function checkpoint() { if (Date.now() - lastPush > 800) push(); lastPush = Date.now(); }
+function setItems(a) { items = a; uid = Math.max(0, ...items.map(i => i.id)) + 1; sel = null; updatePanel(); render(); }
+function undo() { if (hist.length) setItems(JSON.parse(hist.pop())); }
+function select(t) {
+  sel = t; updatePanel(); render();
+  if (t && innerWidth < 768) $('propertiesPanel').classList.remove('hidden');
+}
+function updatePanel() {
+  $('selCtl').classList.toggle('hidden', !sel);
+  $('emptyCtl').classList.toggle('hidden', !!sel);
+  if (!sel) return;
+  $('propLabel').value = sel.label || '';
+  $('sizeGrp').classList.toggle('hidden', !NODE(sel.type) || sel.type == 'text');
+  $('propSize').value = sel.size || 40; $('sizeVal').textContent = sel.size || 40;
+  $('propFont').value = fs(sel); $('fontVal').textContent = Math.round(fs(sel));
+  $('propColor').value = /^#[0-9a-f]{6}$/i.test(sel.color) ? sel.color : '#3b82f6';
+}
+function setProp(k, v) {
+  if (!sel) return;
+  checkpoint(); sel[k] = v;
+  if (k == 'size') $('sizeVal').textContent = v;
+  if (k == 'fontSize') $('fontVal').textContent = v;
+  render();
+}
+function dupSel() {
+  if (!sel) return; push();
+  const c = JSON.parse(JSON.stringify(sel)); c.id = uid++;
+  if (c.type == 'pen') c.pts = c.pts.map(p => [p[0] + 30, p[1] + 30]);
+  else if (NODE(c.type)) { c.x += 30; c.y += 30; }
+  else { c.x1 += 30; c.x2 += 30; c.y1 += 30; c.y2 += 30; c.from = c.to = null; }
+  items.push(c); select(c);
+}
+function delSel() {
+  if (!sel) return; push();
+  const s = sel;
+  items.forEach(e => {
+    if (e.from == s.id) { e.x1 = s.x; e.y1 = s.y; e.from = null; }
+    if (e.to == s.id) { e.x2 = s.x; e.y2 = s.y; e.to = null; }
+  });
+  items = items.filter(i => i !== s); select(null);
+}
+
+/* ---------- टूल्स ---------- */
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.id == 'tool-' + t));
+  cv.style.cursor = t == 'pan' ? 'grab' : t == 'select' ? 'default' : 'crosshair';
+}
+function mkNode(type, x, y, label, color, size) {
+  return {id: uid++, type, x, y, size: size || 40, color: color || '#3b82f6', label: label || '', fontSize: 0};
+}
+function mkEdge(type, a, b, label, color) {
+  return {id: uid++, type, x1: a.x, y1: a.y, x2: b.x, y2: b.y, from: a.id, to: b.id, label: label || '', color: color || '#dc2626'};
+}
+function ring(cx, cy, r, color) {
+  const pts = []; for (let i = 0; i <= 72; i++) pts.push([cx + r * Math.cos(i * Math.PI / 36), cy + r * Math.sin(i * Math.PI / 36)]);
+  return {id: uid++, type: 'pen', pts, color: color || '#94a3b8'};
+}
+function quickAddNode(type, label, color, size) {
+  push();
+  const W = cv.width / dpr, H = cv.height / dpr;
+  const n = mkNode(type, (W / 2 - view.x) / view.z, (H / 2 - view.y) / view.z, label, color, size);
+  items.push(n); select(n);
+}
+
+/* ---------- पॉइंटर / ज़ूम ---------- */
+const ptrs = new Map(); let drag = null, pinch = 0;
+const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const w2 = s => [(s[0] - view.x) / view.z, (s[1] - view.y) / view.z];
+const sn = v => $('snapToggle').checked ? Math.round(v / 20) * 20 : v;
+const pdist = () => { const p = [...ptrs.values()]; return Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); };
+function zoomAt(c, f) {
+  const nz = Math.max(.1, Math.min(5, view.z * f)), k = nz / view.z;
+  view.x = c[0] - (c[0] - view.x) * k; view.y = c[1] - (c[1] - view.y) * k; view.z = nz; render();
+}
+function zoomBy(d) { zoomAt([cv.width / dpr / 2, cv.height / dpr / 2], Math.max(.1, view.z + d) / view.z); }
+function resetZoom() { zoomAt([cv.width / dpr / 2, cv.height / dpr / 2], 1 / view.z); }
+function fitToScreen() {
+  const b = bounds(), W = cv.width / dpr, H = cv.height / dpr;
+  if (!b) { view = {x: W / 2, y: H / 2, z: 1}; return render(); }
+  const bw = b.x1 - b.x0 + 120, bh = b.y1 - b.y0 + 120;
+  view.z = Math.max(.1, Math.min(W / bw, H / bh, 2));
+  view.x = W / 2 - (b.x0 + b.x1) / 2 * view.z; view.y = H / 2 - (b.y0 + b.y1) / 2 * view.z; render();
+}
+function syncGrid(v) { $('gridToggle').checked = v; render(); }
+
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, pos(e));
+  if (ptrs.size == 2) { drag = null; pinch = pdist(); return; }
+  const s = pos(e), [x, y] = w2(s);
+  if (tool == 'pan' || space || e.button == 1) { drag = {k: 'pan', s, v: {...view}}; return; }
+  if (tool == 'select') {
+    const t = hit(x, y); select(t);
+    if (t) { push(); drag = {k: 'move', t, dx: x - t.x, dy: y - t.y, lx: x, ly: y}; }
+    else drag = {k: 'pan', s, v: {...view}};
+    return;
+  }
+  if (NODE(tool)) {
+    push(); const n = mkNode(tool, sn(x), sn(y), '', COLORS[items.length % 6]);
+    items.push(n); setTool('select'); select(n); return;
+  }
+  if (tool == 'pen') { push(); const p = {id: uid++, type: 'pen', pts: [[x, y]], color: '#4f46e5'}; items.push(p); drag = {k: 'pen', it: p}; return; }
+  push();
+  const f = hitNode(x, y);
+  const c = {id: uid++, type: tool, x1: x, y1: y, x2: x, y2: y, from: f ? f.id : null, to: null, label: '', color: '#dc2626'};
+  items.push(c); drag = {k: 'conn', it: c};
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const s = pos(e); ptrs.set(e.pointerId, s);
+  if (ptrs.size == 2) {
+    const d = pdist(), p = [...ptrs.values()];
+    if (pinch) zoomAt([(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], d / pinch);
+    pinch = d; return;
+  }
+  if (!drag) return;
+  const [x, y] = w2(s);
+  if (drag.k == 'pan') { view.x = drag.v.x + s[0] - drag.s[0]; view.y = drag.v.y + s[1] - drag.s[1]; }
+  else if (drag.k == 'move') {
+    const t = drag.t;
+    if (NODE(t.type)) { t.x = sn(x - drag.dx); t.y = sn(y - drag.dy); }
+    else {
+      const ddx = x - drag.lx, ddy = y - drag.ly; drag.lx = x; drag.ly = y;
+      if (t.type == 'pen') t.pts.forEach(p => { p[0] += ddx; p[1] += ddy; });
+      else { t.x1 += ddx; t.x2 += ddx; t.y1 += ddy; t.y2 += ddy; t.from = t.to = null; }
+    }
+  }
+  else if (drag.k == 'pen') drag.it.pts.push([x, y]);
+  else if (drag.k == 'conn') { drag.it.x2 = x; drag.it.y2 = y; }
+  render();
+});
+function endPtr(e) {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
+  if (drag && drag.k == 'conn') {
+    const c = drag.it, [x, y] = w2(pos(e)), t = hitNode(x, y);
+    if (t && t.id != c.from) c.to = t.id;
+    const [a, b] = ends(c);
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 8 / view.z) items = items.filter(i => i !== c);
+    else select(c);
+  }
+  if (drag && drag.k == 'pen' && drag.it.pts.length < 2) items = items.filter(i => i !== drag.it);
+  drag = null; render();
+}
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(pos(e), e.deltaY < 0 ? 1.1 : 1 / 1.1); }, {passive: false});
+cv.addEventListener('dblclick', e => {
+  const s = pos(e), [x, y] = w2(s), t = hit(x, y);
+  if (!t || t.type == 'pen') return;
+  select(t);
+  const ed = $('inlineEditor'); ed.style.display = 'flex';
+  ed.style.left = Math.max(4, Math.min(s[0] - 80, cv.clientWidth - 280)) + 'px';
+  ed.style.top = Math.max(4, s[1] - 20) + 'px';
+  $('inlineInput').value = t.label || ''; $('inlineInput').focus();
+});
+function saveInline() {
+  if (sel) { push(); sel.label = $('inlineInput').value; }
+  $('inlineEditor').style.display = 'none'; updatePanel(); render();
+}
+addEventListener('keydown', e => {
+  const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+  if (e.code == 'Space' && !typing) { space = true; e.preventDefault(); }
+  if (typing) return;
+  if ((e.ctrlKey || e.metaKey) && e.key == 'z') { e.preventDefault(); undo(); }
+  if (e.key == 'Delete' || e.key == 'Backspace') delSel();
+  if (e.key == 'Escape') select(null);
+});
+addEventListener('keyup', e => { if (e.code == 'Space') space = false; });
+
+/* ---------- सेव / लोड / एक्सपोर्ट ---------- */
+function saveToBrowser() {
+  try { localStorage.setItem('sci_model', JSON.stringify({items, view})); alert('मॉडल सेव हो गया ✅'); }
+  catch (err) { alert('सेव नहीं हो सका: ' + err.message); }
+}
+function loadFromBrowser() {
+  try {
+    const d = JSON.parse(localStorage.getItem('sci_model') || 'null');
+    if (!d) return alert('कोई सेव किया मॉडल नहीं मिला।');
+    push(); view = d.view || view; setItems(d.items || []);
+  } catch (err) { alert('लोड नहीं हो सका।'); }
+}
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportJSON() { download('science-model.json', new Blob([JSON.stringify({items, view}, null, 1)], {type: 'application/json'})); }
+function importJSON(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { const d = JSON.parse(r.result); push(); setItems(Array.isArray(d) ? d : d.items); fitToScreen(); }
+    catch (err) { alert('अमान्य JSON फ़ाइल।'); }
+    ev.target.value = '';
+  };
+  r.readAsText(f);
+}
+function downloadPNG() {
+  const b = bounds(); if (!b) return alert('कैनवास खाली है।');
+  const pad = 40, sc = 2, w = (b.x1 - b.x0 + pad * 2) * sc, h = (b.y1 - b.y0 + pad * 2) * sc;
+  const oc = document.createElement('canvas'); oc.width = w; oc.height = h;
+  const real = ctx; ctx = oc.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  ctx.setTransform(sc, 0, 0, sc, (pad - b.x0) * sc, (pad - b.y0) * sc);
+  items.forEach(drawItem);
+  ctx = real;
+  oc.toBlob(bl => download('science-model.png', bl), 'image/png');
+}
+function clearCanvas() { if (confirm('पूरा कैनवास साफ़ करें?')) { push(); setItems([]); } }
+
+/* ---------- सैंपल टेम्पलेट ---------- */
+function loadTemplate(k) {
+  push(); uid = Math.max(uid, 1); const L = [];
+  if (k == 'atom') {
+    const nuc = mkNode('circle', 0, 0, 'नाभिक', '#ef4444', 45); L.push(ring(0, 0, 130), ring(0, 0, 210), nuc);
+    [[0, 130], [3.3, 130], [1.2, 210], [4.4, 210]].forEach(([a, r], i) => L.push(mkNode('circle', r * Math.cos(a), r * Math.sin(a), 'e⁻', '#3b82f6', 22)));
+    L.push(mkNode('text', 0, -250, 'परमाणु संरचना', '#111827', 0));
+  } else if (k == 'water') {
+    const sun = mkNode('circle', -300, -170, 'सूर्य', '#f59e0b', 45), sea = mkNode('box', -250, 130, 'महासागर', '#3b82f6', 50),
+      ev = mkNode('diamond', -50, -20, 'वाष्पीकरण', '#06b6d4', 45), cl = mkNode('hexagon', 150, -150, 'बादल', '#0d9488', 45),
+      rain = mkNode('diamond', 300, 0, 'वर्षा', '#3b82f6', 45), riv = mkNode('box', 100, 150, 'नदी', '#10b981', 45);
+    L.push(sun, sea, ev, cl, rain, riv, mkEdge('arrow', sun, ev, 'ऊष्मा', '#f59e0b'), mkEdge('arrow', sea, ev), mkEdge('arrow', ev, cl, 'संघनन'), mkEdge('arrow', cl, rain), mkEdge('arrow', rain, riv), mkEdge('arrow', riv, sea));
+  } else {
+    L.push(mkNode('circle', 0, 0, 'सूर्य', '#f59e0b', 55));
+    [['बुध', 100, '#94a3b8', 12, 0.5], ['शुक्र', 160, '#f59e0b', 18, 2], ['पृथ्वी', 230, '#10b981', 20, 4], ['मंगल', 300, '#ef4444', 16, 5.5]].forEach(([n, r, c, s, a]) => {
+      L.push(ring(0, 0, r), mkNode('circle', r * Math.cos(a), r * Math.sin(a), n, c, s));
+    });
+  }
+  setItems(L); fitToScreen();
+}
+
+/* ---------- लेआउट / शुरुआत ---------- */
+function toggleSidebar(id) { $(id).classList.toggle('hidden'); }
+let full = false;
+function toggleFull() {
+  full = !full;
+  ['topbar', 'leftSidebar', 'propertiesPanel'].forEach(id => $(id).classList.toggle('hidden', full));
+  $('fullLbl').textContent = full ? 'सामान्य दृश्य' : 'बड़ा कैनवास';
+}
+$('toolList').innerHTML = TOOLS.map(t => `<button id="tool-${t[0]}" onclick="setTool('${t[0]}')" class="tool-btn"><i class="fa-solid ${t[1]} w-4 text-center"></i><span>${t[2]}</span></button>`).join('');
+$('swatches').innerHTML = COLORS.map(c => `<button onclick="setProp('color','${c}');$('propColor').value='${c}'" class="w-6 h-6 rounded-full border-2 border-white shadow ring-1 ring-slate-300" style="background:${c}"></button>`).join('');
+$('quick').innerHTML = QUICK.map((q, i) => `<button onclick="quickAddNode('${q[0]}','${q[1]}','${q[2]}',${q[3]})" class="p-1.5 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-left truncate">${q[4]} ${q[1]}</button>`).join('');
+if (innerWidth < 768) $('propertiesPanel').classList.add('hidden');
+setTool('select');
+new ResizeObserver(resize).observe($('canvasContainer'));
+requestAnimationFrame(() => { resize(); loadTemplate('atom'); hist = []; });
+</script>
+</body>
+</html>
