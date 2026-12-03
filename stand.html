@@ -55,6 +55,11 @@ label{font-size:12px;color:var(--mut)}
 .nav button:disabled{opacity:.3}
 .d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
 textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
+.ft{font-size:13px;line-height:1.5}
+.ft summary{font-weight:700;cursor:pointer;font-size:14px;margin-bottom:6px}
+.ft ul{margin:4px 0 10px;padding-left:20px}
+.ft li{margin-bottom:3px;color:var(--mut)}
+.ft b{color:var(--tx)}
 </style>
 </head>
 <body>
@@ -82,6 +87,37 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
     </div>
   </div>
   <div id="v2" hidden></div>
+  <footer class="card ft">
+    <details open>
+      <summary>ℹ️ Features aur Instructions</summary>
+      <b>✨ Features</b>
+      <ul>
+        <li>Calendar Day 1 (Aaj), Day 2 (Kal), Day 3… ke hisab se; har month 31 din ka, ‹ › se agla/pichhla month.</li>
+        <li>Har din mein Income (green) aur Expense (red), aur calendar ke box mein us din ka closing balance.</li>
+        <li>Har entry ke saath running balance, aur upar page ka total balance.</li>
+        <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report.</li>
+        <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
+        <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
+        <li>CSV Import/Export aur Google Sheet (Admin) sync.</li>
+      </ul>
+      <b>📖 Kaise use karein</b>
+      <ul>
+        <li><b>Entry add:</b> calendar mein din chunein → Detail aur Amount likhein → "+ Income" ya "− Expense" dabayein.</li>
+        <li><b>Entry edit/delete:</b> entry par double click (mobile: double tap) karein. Wahan Day, Type, Amount, Detail badal sakte hain ya Delete (do baar dabayein: "Pakka?").</li>
+        <li><b>Naya page:</b> "+ Naya Page" dabayein. <b>Rename/Delete:</b> page chip par double tap karein ya "✎ Rename/Delete" button dabayein.</li>
+        <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
+        <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
+        <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 20 sec, aur app khulte hi).</li>
+        <li><b>Sheet admin hai:</b> sheet ke "Entries" tab mein row add/edit/delete karein; UID aur Balance column na chhedein. Page ka naam app se rename karein.</li>
+      </ul>
+      <b>⚠️ Dhyan rakhein</b>
+      <ul>
+        <li>Browser data clear karne par local data hat sakta hai; backup ke liye CSV export ya Sheet sync rakhein.</li>
+        <li>Google Sheet sync sirf download ki hui khata.html file mein chalta hai, claude.ai ke online page mein nahi.</li>
+        <li>Sheet mein Amount khaali row sync mein hat jati hai, isliye row poori bharein.</li>
+      </ul>
+    </details>
+  </footer>
 </div>
 
 <dialog id="dlg">
@@ -96,18 +132,17 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
 </dialog>
 
 <dialog id="sdlg" style="width:min(94vw,460px)">
-  <b>☁ Google Sheet Sync</b>
+  <b>☁ Google Sheet = Admin (Master)</b>
   <div style="display:grid;gap:8px;margin-top:10px">
-    <div class="mut"><b>Setup (sirf ek baar):</b><br>1) Google Sheet banayein → Extensions → Apps Script.<br>2) Neeche ka code copy karke paste karein aur Save karein.<br>3) Deploy → New deployment → Web app → Execute as: <b>Me</b>, Who has access: <b>Anyone</b> → Deploy (permission Allow karein).<br>4) Jo Web app URL (…/exec) mile use neeche paste karein.</div>
-    <label>Secret key (apni marzi ka likhein, script mein bhi yahi jayegi)</label><input id="skey" placeholder="mera-secret">
+    <div class="mut">Sheet hi asli data hai. App apne change sheet mein bhejta hai aur sheet ka data apne aap wapas laata hai (khulte hi, har 20 sec, aur har change ke baad). Push/Pull ki zarurat nahi.<br><br><b>Setup (sirf ek baar):</b><br>1) Google Sheet banayein → Extensions → Apps Script.<br>2) Apni Secret key likhein, neeche ka code copy karke paste karein, Save karein.<br>3) Deploy → New deployment → Web app → Execute as: <b>Me</b>, Who has access: <b>Anyone</b> → Deploy (Allow karein).<br>4) Web app URL (…/exec) neeche paste karein.</div>
+    <label>Secret key</label><input id="skey" placeholder="mera-secret">
     <label>Apps Script code (Code.gs)</label>
     <textarea id="scode" rows="7" readonly></textarea>
     <button class="btn gray" id="scopy">📋 Code copy karein</button>
     <label>Web app URL</label><input id="surl" placeholder="https://script.google.com/macros/s/.../exec">
-    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input id="sauto" type="checkbox" style="width:auto"> Har change ke baad auto push</label>
-    <div style="display:flex;gap:8px"><button class="btn bi" id="spush" style="flex:1">⬆ Push</button><button class="btn br" id="spull" style="flex:1">⬇ Pull</button></div>
+    <button class="btn ba" id="ssync">🔄 Abhi Sync karein</button>
     <div class="mut" id="smsg"></div>
-    <div class="mut">Push: app ka sara data sheet mein likhta hai (Pages aur Entries sheet, balance ke saath). Pull: sheet ka data app mein laata hai aur local data replace karta hai.</div>
+    <div class="mut"><b>Admin sheet mein:</b> "Entries" tab mein row add/edit/delete kar sakte hain (Page, Day, Type = Income/Expense, Amount, Detail). UID aur Balance ko na chhedein (naye row mein UID khaali chhod dein, balance apne aap bharta hai). Page ka naam app se rename karein.</div>
   </div>
   <div class="dg"><button class="btn gray" id="sc">Close</button></div>
 </dialog>
@@ -149,11 +184,11 @@ function openDB(){return new Promise(res=>{
 })}
 const st=(s,m)=>db.transaction(s,m).objectStore(s);
 const getAll=s=>new Promise(res=>{if(!db)return res(mem[s].slice());const q=st(s,'readonly').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])});
-const put=(s,o)=>new Promise(res=>{
+const put=(s,o,clean)=>new Promise(res=>{if(!clean){o.d=1;o.uid=o.uid||uid();rev++;schedSync()}
   if(!db){if(!o.id)o.id=Date.now()+Math.random();mem[s]=mem[s].filter(x=>x.id!==o.id);mem[s].push(o);return res(o.id)}
   const q=st(s,'readwrite').put(o);q.onsuccess=()=>res(q.result);q.onerror=()=>res();
 });
-const del=(s,id)=>new Promise(res=>{
+const del=(s,id,clean)=>new Promise(res=>{if(!clean){const r=(s==='tx'?all:pages).find(x=>x.id===id);if(r&&r.uid)addTomb(r.uid);rev++;schedSync()}
   if(!db){mem[s]=mem[s].filter(x=>x.id!==id);return res()}
   const q=st(s,'readwrite').delete(id);q.onsuccess=()=>res();q.onerror=()=>res();
 });
@@ -176,7 +211,7 @@ async function refresh(){
   
   $('pn').textContent=page().name+' – Balance';
   $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
-  drawChips();drawCal();drawList();if(tab===2)drawReport();autoSync();
+  drawChips();drawCal();drawList();if(tab===2)drawReport();
 }
 
 function drawChips(){
@@ -331,93 +366,107 @@ $('cx').onclick=async()=>{
 $('cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;await importCSV(await f.text());e.target.value=''};
 $('ci').onclick=()=>{if($('ctxt').value.trim())importCSV($('ctxt').value)};
 
-/* ---------- Google Sheet Sync ---------- */
+/* ---------- Google Sheet (Admin/Master) Sync ---------- */
 const SCRIPT_LINES=[
-'var KEY="__KEY__";',
-'var EH=["Page","Day","Type","Amount","Detail","Balance"];',
+'var KEY="__KEY__",PH=["UID","Page"],EH=["UID","Page","Day","Type","Amount","Detail","Balance"];',
 'function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}',
-'function sh(n,h){var ss=SpreadsheetApp.getActiveSpreadsheet(),s=ss.getSheetByName(n)||ss.insertSheet(n);if(s.getLastRow()==0)s.appendRow(h);return s;}',
-'function doGet(e){',
-' if(e.parameter.key!==KEY)return out({ok:false,error:"wrong key"});',
-' var p=sh("Pages",["Page"]).getDataRange().getValues().slice(1).map(function(r){return String(r[0]);}).filter(String);',
-' var t=sh("Entries",EH).getDataRange().getValues().slice(1).filter(function(r){return r[0]!=="";}).map(function(r){return {page:String(r[0]),day:r[1],type:String(r[2]),amt:r[3],note:String(r[4])};});',
-' return out({ok:true,pages:p,tx:t});',
-'}',
+'function sh(n,h){var s=SpreadsheetApp.getActiveSpreadsheet(),x=s.getSheetByName(n)||s.insertSheet(n);if(x.getLastRow()==0)x.appendRow(h);return x;}',
+'function rows(x){var v=x.getDataRange().getValues();v.shift();return v;}',
+'function uid(){return Utilities.getUuid().slice(0,8);}',
+'function doGet(){return ContentService.createTextOutput("Khata Sync OK");}',
+'function put(x,h,v){x.clearContents();x.getRange(1,1,1,h.length).setValues([h]);if(v.length)x.getRange(2,1,v.length,h.length).setValues(v.map(function(r){return r.slice(0,h.length);}));}',
 'function doPost(e){',
 ' var d=JSON.parse(e.postData.contents);',
 ' if(d.key!==KEY)return out({ok:false,error:"wrong key"});',
 ' var L=LockService.getScriptLock();L.waitLock(20000);',
-' var sp=sh("Pages",["Page"]),se=sh("Entries",EH);',
-' sp.clearContents();sp.appendRow(["Page"]);',
-' if(d.pages.length)sp.getRange(2,1,d.pages.length,1).setValues(d.pages.map(function(n){return [n];}));',
-' se.clearContents();se.appendRow(EH);',
-' if(d.rows.length)se.getRange(2,1,d.rows.length,6).setValues(d.rows);',
+' var P=rows(sh("Pages",PH)).filter(function(r){return r[1]!=="";}).map(function(r){return [r[0]||uid(),String(r[1])];});',
+' var E=rows(sh("Entries",EH)).filter(function(r){return r[1]!==""&&r[4]!=="";}).map(function(r){return [r[0]||uid(),String(r[1]),Number(r[2]),/^i/i.test(r[3])?"Income":"Expense",Number(r[4]),String(r[5]),0];});',
+' var dead={},gone={};(d.del||[]).forEach(function(u){dead[u]=1;});',
+' P.forEach(function(r){if(dead[r[0]])gone[r[1]]=1;});',
+' P=P.filter(function(r){return !dead[r[0]];});',
+' E=E.filter(function(r){return !dead[r[0]]&&!gone[r[1]];});',
+' (d.pages||[]).forEach(function(p){',
+'  var r=P.filter(function(x){return x[0]===p.uid;})[0];',
+'  if(r){if(r[1]!==p.name){E.forEach(function(x){if(x[1]===r[1])x[1]=p.name;});r[1]=p.name;}}',
+'  else if(!P.some(function(x){return x[1]===p.name;}))P.push([p.uid,p.name]);',
+' });',
+' (d.tx||[]).forEach(function(t){',
+'  var n=[t.uid,t.page,t.day,t.type,t.amt,t.note,0],r=E.filter(function(x){return x[0]===t.uid;})[0];',
+'  if(r){for(var k=0;k<6;k++)r[k]=n[k];}else E.push(n);',
+' });',
+' var names={};P.forEach(function(r){names[r[1]]=1;});',
+' E.forEach(function(r){if(!names[r[1]]){P.push([uid(),r[1]]);names[r[1]]=1;}});',
+' E.forEach(function(r,i){r.i=i;});',
+' E.sort(function(a,b){return a[1]<b[1]?-1:a[1]>b[1]?1:(a[2]-b[2])||(a.i-b.i);});',
+' var bal={};E.forEach(function(r){bal[r[1]]=(bal[r[1]]||0)+(r[3]==="Income"?1:-1)*r[4];r[6]=bal[r[1]];});',
+' put(sh("Pages",PH),PH,P);put(sh("Entries",EH),EH,E);',
 ' L.releaseLock();',
-' return out({ok:true,n:d.rows.length});',
+' return out({ok:true,pages:P.map(function(r){return {uid:r[0],name:r[1]};}),tx:E.map(function(r){return {uid:r[0],page:r[1],day:r[2],type:r[3],amt:r[4],note:r[5]};})});',
 '}'];
-let cfg={url:'',key:'',auto:false},lastHash=null,pulling=false,syncTm=null;
+let cfg={url:'',key:''},syncTm=null,syncing=false,rev=0,tombMem=[];
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem('khata_sync')||'{}'))}catch(e){}
-function saveCfg(){cfg.url=$('surl').value.trim();cfg.key=$('skey').value.trim();cfg.auto=$('sauto').checked;try{localStorage.setItem('khata_sync',JSON.stringify(cfg))}catch(e){}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const getTombs=()=>{try{return JSON.parse(localStorage.getItem('khata_tomb')||'[]')}catch(e){return tombMem}};
+const setTombs=a=>{tombMem=a;try{localStorage.setItem('khata_tomb',JSON.stringify(a))}catch(e){}};
+const addTomb=u=>{if(cfg.url)setTombs(getTombs().concat([u]))};
+function saveCfg(){cfg.url=$('surl').value.trim();cfg.key=$('skey').value.trim();try{localStorage.setItem('khata_sync',JSON.stringify(cfg))}catch(e){}}
 function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__',($('skey').value.trim()||'mera-secret').replace(/"/g,''))}
-function smsg(t){$('smsg').textContent=t}
-function buildRows(){
-  const rows=[];
-  pages.forEach(p=>{let b=0;all.filter(t=>t.page===p.id).sort((a,c)=>a.day-c.day||a.id-c.id).forEach(t=>{b+=t.type==='inc'?t.amt:-t.amt;rows.push([p.name,t.day,t.type==='inc'?'Income':'Expense',t.amt,t.note||'',b])})});
-  return rows;
+const smsg=t=>{$('smsg').textContent=t};
+const badge=t=>{$('syb').textContent='☁ Sync '+t};
+const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Ye feature sirf download ki hui khata.html file mein chalta hai, claude.ai ke page mein nahi.)';
+function schedSync(){if(!cfg.url)return;clearTimeout(syncTm);syncTm=setTimeout(syncNow,1500)}
+async function stamp(){
+  for(const p of await getAll('pages'))if(!p.uid){p.uid=uid();p.d=1;await put('pages',p,1)}
+  for(const t of await getAll('tx'))if(!t.uid){t.uid=uid();t.d=1;await put('tx',t,1)}
 }
-const snap=()=>JSON.stringify([pages.map(p=>p.name),buildRows()]);
-function autoSync(){
-  if(pulling||!cfg.auto||!cfg.url)return;
-  const h=snap();
-  if(lastHash===null){lastHash=h;return}
-  if(h===lastHash)return;
-  clearTimeout(syncTm);syncTm=setTimeout(()=>pushNow(),2500);
-}
-const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, "Anyone" access check karein. (Ye feature sirf download ki hui khata.html file mein chalta hai, claude.ai ke page mein nahi.)';
-async function pushNow(){
-  if(!cfg.url){smsg('Pehle Web app URL daalein.');return}
-  smsg('⏳ Push ho raha hai…');
+async function syncNow(){
+  if(!cfg.url||syncing)return;
+  syncing=true;badge('⏳');
   try{
-    const body=JSON.stringify({key:cfg.key,pages:pages.map(p=>p.name),rows:buildRows()});
-    const h=snap();
-    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
-    const j=await r.json();
-    if(j.ok){lastHash=h;smsg('✅ '+j.n+' entries sheet mein save hui ('+new Date().toLocaleTimeString()+')')}else smsg('❌ '+j.error);
-  }catch(e){smsg(netErr(e))}
-}
-async function pullNow(){
-  if(!cfg.url){smsg('Pehle Web app URL daalein.');return}
-  smsg('⏳ Pull ho raha hai…');
-  try{
-    const r=await fetch(cfg.url+(cfg.url.includes('?')?'&':'?')+'key='+encodeURIComponent(cfg.key));
-    const j=await r.json();if(!j.ok){smsg('❌ '+j.error);return}
-    pulling=true;
-    for(const t of await getAll('tx'))await del('tx',t.id);
-    for(const p of await getAll('pages'))await del('pages',p.id);
-    const ids={};let n=0;
-    for(const nm of j.pages){if(nm&&!(nm in ids))ids[nm]=await put('pages',{name:nm,days:30})}
-    for(const t of j.tx){
-      const nm=t.page;if(!(nm in ids))ids[nm]=await put('pages',{name:nm,days:30});
-      const amt=parseFloat(t.amt),day=parseInt(t.day);if(!(amt>0)||!(day>=1))continue;
-      await put('tx',{page:ids[nm],day,type:/^i/i.test(t.type)?'inc':'exp',amt,note:t.note||''});n++;
+    await stamp();
+    pages=await getAll('pages');all=await getAll('tx');
+    const pn={};pages.forEach(p=>pn[p.id]=p.name);
+    const sentDel=getTombs(),r0=rev;
+    const body={key:cfg.key,del:sentDel,
+      pages:pages.filter(p=>p.d).map(p=>({uid:p.uid,name:p.name})),
+      tx:all.filter(t=>t.d&&pn[t.page]).map(t=>({uid:t.uid,page:pn[t.page],day:t.day,type:t.type==='inc'?'Income':'Expense',amt:t.amt,note:t.note||''}))};
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json();if(!j.ok)throw new Error(j.error);
+    if(rev!==r0){syncing=false;schedSync();return}
+    const lp={},lt={},su={},tu={},idn={};let ch=false;
+    pages.forEach(p=>lp[p.uid]=p);all.forEach(t=>lt[t.uid]=t);
+    for(const p of j.pages){
+      su[p.uid]=1;const o=lp[p.uid];
+      if(!o||o.name!==p.name||o.d){if(!o||o.name!==p.name)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,d:0}),1)}
+      else idn[p.name]=o.id;
     }
-    pid=null;sel=1;mo=0;await refresh();lastHash=snap();pulling=false;
-    smsg('✅ '+n+' entries sheet se aayi.');
-  }catch(e){pulling=false;smsg(netErr(e))}
+    for(const t of j.tx){
+      const amt=+t.amt,day=+t.day;if(!(amt>0)||!(day>=1)||idn[t.page]==null)continue;
+      tu[t.uid]=1;const o=lt[t.uid],type=/^i/i.test(t.type)?'inc':'exp',note=t.note||'';
+      const same=o&&o.page===idn[t.page]&&o.day===day&&o.type===type&&o.amt===amt&&(o.note||'')===note;
+      if(!same||o.d){if(!same)ch=true;await put('tx',Object.assign({},o||{},{uid:t.uid,page:idn[t.page],day,type,amt,note,d:0}),1)}
+    }
+    for(const t of all)if(!tu[t.uid]){await del('tx',t.id,1);ch=true}
+    for(const p of pages)if(!su[p.uid]){await del('pages',p.id,1);ch=true}
+    setTombs(getTombs().filter(u=>!sentDel.includes(u)));
+    if(ch)await refresh();
+    badge('✓');smsg('✅ Sync ho gaya ('+new Date().toLocaleTimeString()+')');
+  }catch(e){badge('⚠');smsg(netErr(e))}
+  syncing=false;
 }
-$('syb').onclick=()=>{$('skey').value=cfg.key;$('surl').value=cfg.url;$('sauto').checked=cfg.auto;showScript();smsg('');resetArm($('spull'),'⬇ Pull');$('sdlg').showModal()};
+$('syb').onclick=()=>{$('skey').value=cfg.key;$('surl').value=cfg.url;showScript();$('sdlg').showModal()};
 $('sc').onclick=()=>$('sdlg').close();
 $('skey').oninput=()=>{saveCfg();showScript()};
-$('surl').oninput=saveCfg;
-$('sauto').onchange=()=>{saveCfg();lastHash=null;autoSync()};
+$('surl').oninput=()=>{saveCfg();schedSync()};
+$('ssync').onclick=()=>{saveCfg();if(!cfg.url)return smsg('Pehle Web app URL daalein.');syncNow()};
 $('scopy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('scode').value);smsg('📋 Code copy ho gaya.')}
   catch(e){$('scode').select();try{document.execCommand('copy');smsg('📋 Code copy ho gaya.')}catch(_){smsg('Code select ho gaya, manually copy karein.')}}
 };
-$('spush').onclick=()=>{saveCfg();pushNow()};
-$('spull').onclick=e=>{saveCfg();arm(e.target,pullNow,'⬇ Pull')};
+setInterval(syncNow,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
 
-openDB().then(refresh);
+openDB().then(refresh).then(syncNow);
 </script>
 </body>
 </html>
