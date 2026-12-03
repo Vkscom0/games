@@ -66,7 +66,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
 <div class="wrap">
   <div class="chips" id="chips"></div>
   <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button></div>
-  <div class="card bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button></span><b id="tb">₹0</b></div>
+  <div class="card bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button></span><b id="tb">₹0</b></div>
 
   <div id="v1">
     <div class="card">
@@ -95,7 +95,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li>Calendar Day 1 (Aaj), Day 2 (Kal), Day 3… ke hisab se; har month 31 din ka, ‹ › se agla/pichhla month.</li>
         <li>Har din mein Income (green) aur Expense (red), aur calendar ke box mein us din ka closing balance.</li>
         <li>Har entry ke saath running balance, aur upar page ka total balance.</li>
-        <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report.</li>
+        <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report. Page tab ko move/reorder kar sakte hain.</li>
         <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
         <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
         <li>CSV Import/Export aur Google Sheet (Admin) sync.</li>
@@ -105,6 +105,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li><b>Entry add:</b> calendar mein din chunein → Detail aur Amount likhein → "+ Income" ya "− Expense" dabayein.</li>
         <li><b>Entry edit/delete:</b> entry par double click (mobile: double tap) karein. Wahan Day, Type, Amount, Detail badal sakte hain ya Delete (do baar dabayein: "Pakka?").</li>
         <li><b>Naya page:</b> "+ Naya Page" dabayein. <b>Rename/Delete:</b> page chip par double tap karein ya "✎ Rename/Delete" button dabayein.</li>
+        <li><b>Page tab move:</b> page chip ko drag karke doosri jagah chhodein (computer), ya page chun kar ◀ ▶ buttons dabayein (mobile). Naya order Google Sheet mein bhi save hota hai.</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
         <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 20 sec, aur app khulte hi).</li>
@@ -203,7 +204,7 @@ function compute(){
   let b=0;data.forEach(t=>{b+=t.type==='inc'?t.amt:-t.amt;t.bal=b});closeBal={};data.forEach(t=>closeBal[t.day]=t.bal);return b;
 }
 async function refresh(){
-  pages=await getAll('pages');pages.sort((a,b)=>a.id-b.id);
+  pages=await getAll('pages');sortP(pages);
   if(!pages.length){pid=await put('pages',{name:'Page 1',days:30});pages=await getAll('pages')}
   if(!pages.find(p=>p.id===pid))pid=pages[0].id;
   all=await getAll('tx');data=all.filter(t=>t.page===pid);
@@ -215,7 +216,7 @@ async function refresh(){
 }
 
 function drawChips(){
-  $('chips').innerHTML=pages.map(p=>`<button class="chip${p.id===pid?' on':''}" data-p="${p.id}">${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
+  $('chips').innerHTML=pages.map(p=>`<button class="chip${p.id===pid?' on':''}" data-p="${p.id}" draggable="true">${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
 }
 function drawCal(){
   const base=mo*31;let h='';$('mt').textContent='Month '+(mo+1)+' (Day '+(base+1)+'–'+(base+31)+')';$('pv').disabled=mo===0;
@@ -396,6 +397,7 @@ const SCRIPT_LINES=[
 ' });',
 ' var names={};P.forEach(function(r){names[r[1]]=1;});',
 ' E.forEach(function(r){if(!names[r[1]]){P.push([uid(),r[1]]);names[r[1]]=1;}});',
+' if(d.order){P.sort(function(a,b){var i=d.order.indexOf(a[0]),j=d.order.indexOf(b[0]);return (i<0?999:i)-(j<0?999:j);});}',
 ' E.forEach(function(r,i){r.i=i;});',
 ' E.sort(function(a,b){return a[1]<b[1]?-1:a[1]>b[1]?1:(a[2]-b[2])||(a.i-b.i);});',
 ' var bal={};E.forEach(function(r){bal[r[1]]=(bal[r[1]]||0)+(r[3]==="Income"?1:-1)*r[4];r[6]=bal[r[1]];});',
@@ -414,6 +416,21 @@ function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__'
 const smsg=t=>{$('smsg').textContent=t};
 const badge=t=>{$('syb').textContent='☁ Sync '+t};
 const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Ye feature sirf download ki hui khata.html file mein chalta hai, claude.ai ke page mein nahi.)';
+const pOrd=p=>p.ord!=null?p.ord:1e9+p.id;
+const sortP=a=>a.sort((x,y)=>pOrd(x)-pOrd(y));
+let orderDirty=false,dragId=null;
+async function reorder(id,to){
+  const arr=pages.slice(),from=arr.findIndex(p=>p.id===id);
+  if(from<0||to<0||to>=arr.length||to===from)return;
+  arr.splice(to,0,arr.splice(from,1)[0]);
+  for(let i=0;i<arr.length;i++){arr[i].ord=i;await put('pages',arr[i])}
+  orderDirty=true;await refresh();
+}
+$('pl').onclick=()=>reorder(pid,pages.findIndex(p=>p.id===pid)-1);
+$('pr').onclick=()=>reorder(pid,pages.findIndex(p=>p.id===pid)+1);
+$('chips').ondragstart=e=>{const b=e.target.closest('[data-p]');if(b){dragId=+b.dataset.p;try{e.dataTransfer.setData('text/plain',String(dragId))}catch(_){}}};
+$('chips').ondragover=e=>{if(dragId!=null)e.preventDefault()};
+$('chips').ondrop=e=>{e.preventDefault();const b=e.target.closest('[data-p]');if(b&&dragId!=null)reorder(dragId,pages.findIndex(p=>p.id===+b.dataset.p));dragId=null};
 function schedSync(){if(!cfg.url)return;clearTimeout(syncTm);syncTm=setTimeout(syncNow,1500)}
 async function stamp(){
   for(const p of await getAll('pages'))if(!p.uid){p.uid=uid();p.d=1;await put('pages',p,1)}
@@ -424,20 +441,21 @@ async function syncNow(){
   syncing=true;badge('⏳');
   try{
     await stamp();
-    pages=await getAll('pages');all=await getAll('tx');
+    pages=sortP(await getAll('pages'));all=await getAll('tx');
     const pn={};pages.forEach(p=>pn[p.id]=p.name);
     const sentDel=getTombs(),r0=rev;
-    const body={key:cfg.key,del:sentDel,
+    const body={key:cfg.key,del:sentDel,order:orderDirty?pages.map(p=>p.uid):null,
       pages:pages.filter(p=>p.d).map(p=>({uid:p.uid,name:p.name})),
       tx:all.filter(t=>t.d&&pn[t.page]).map(t=>({uid:t.uid,page:pn[t.page],day:t.day,type:t.type==='inc'?'Income':'Expense',amt:t.amt,note:t.note||''}))};
     const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const j=await r.json();if(!j.ok)throw new Error(j.error);
     if(rev!==r0){syncing=false;schedSync();return}
+    orderDirty=false;
     const lp={},lt={},su={},tu={},idn={};let ch=false;
     pages.forEach(p=>lp[p.uid]=p);all.forEach(t=>lt[t.uid]=t);
-    for(const p of j.pages){
+    for(let i=0;i<j.pages.length;i++){const p=j.pages[i];
       su[p.uid]=1;const o=lp[p.uid];
-      if(!o||o.name!==p.name||o.d){if(!o||o.name!==p.name)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,d:0}),1)}
+      if(!o||o.name!==p.name||o.ord!==i||o.d){if(!o||o.name!==p.name||o.ord!==i)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,ord:i,d:0}),1)}
       else idn[p.name]=o.id;
     }
     for(const t of j.tx){
