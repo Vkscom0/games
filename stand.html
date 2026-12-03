@@ -60,7 +60,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
 <body>
 <div class="wrap">
   <div class="chips" id="chips"></div>
-  <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button></div>
+  <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button></div>
   <div class="card bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button></span><b id="tb">₹0</b></div>
 
   <div id="v1">
@@ -93,6 +93,23 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
     <label>Detail</label><input id="en">
   </div>
   <div class="dg"><button class="btn ba" id="sv">Save</button><button class="btn br" id="dl">Delete</button><button class="btn gray" id="cn">Cancel</button></div>
+</dialog>
+
+<dialog id="sdlg" style="width:min(94vw,460px)">
+  <b>☁ Google Sheet Sync</b>
+  <div style="display:grid;gap:8px;margin-top:10px">
+    <div class="mut"><b>Setup (sirf ek baar):</b><br>1) Google Sheet banayein → Extensions → Apps Script.<br>2) Neeche ka code copy karke paste karein aur Save karein.<br>3) Deploy → New deployment → Web app → Execute as: <b>Me</b>, Who has access: <b>Anyone</b> → Deploy (permission Allow karein).<br>4) Jo Web app URL (…/exec) mile use neeche paste karein.</div>
+    <label>Secret key (apni marzi ka likhein, script mein bhi yahi jayegi)</label><input id="skey" placeholder="mera-secret">
+    <label>Apps Script code (Code.gs)</label>
+    <textarea id="scode" rows="7" readonly></textarea>
+    <button class="btn gray" id="scopy">📋 Code copy karein</button>
+    <label>Web app URL</label><input id="surl" placeholder="https://script.google.com/macros/s/.../exec">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input id="sauto" type="checkbox" style="width:auto"> Har change ke baad auto push</label>
+    <div style="display:flex;gap:8px"><button class="btn bi" id="spush" style="flex:1">⬆ Push</button><button class="btn br" id="spull" style="flex:1">⬇ Pull</button></div>
+    <div class="mut" id="smsg"></div>
+    <div class="mut">Push: app ka sara data sheet mein likhta hai (Pages aur Entries sheet, balance ke saath). Pull: sheet ka data app mein laata hai aur local data replace karta hai.</div>
+  </div>
+  <div class="dg"><button class="btn gray" id="sc">Close</button></div>
 </dialog>
 
 <dialog id="cdlg">
@@ -159,7 +176,7 @@ async function refresh(){
   
   $('pn').textContent=page().name+' – Balance';
   $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
-  drawChips();drawCal();drawList();if(tab===2)drawReport();
+  drawChips();drawCal();drawList();if(tab===2)drawReport();autoSync();
 }
 
 function drawChips(){
@@ -313,6 +330,92 @@ $('cx').onclick=async()=>{
 };
 $('cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;await importCSV(await f.text());e.target.value=''};
 $('ci').onclick=()=>{if($('ctxt').value.trim())importCSV($('ctxt').value)};
+
+/* ---------- Google Sheet Sync ---------- */
+const SCRIPT_LINES=[
+'var KEY="__KEY__";',
+'var EH=["Page","Day","Type","Amount","Detail","Balance"];',
+'function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}',
+'function sh(n,h){var ss=SpreadsheetApp.getActiveSpreadsheet(),s=ss.getSheetByName(n)||ss.insertSheet(n);if(s.getLastRow()==0)s.appendRow(h);return s;}',
+'function doGet(e){',
+' if(e.parameter.key!==KEY)return out({ok:false,error:"wrong key"});',
+' var p=sh("Pages",["Page"]).getDataRange().getValues().slice(1).map(function(r){return String(r[0]);}).filter(String);',
+' var t=sh("Entries",EH).getDataRange().getValues().slice(1).filter(function(r){return r[0]!=="";}).map(function(r){return {page:String(r[0]),day:r[1],type:String(r[2]),amt:r[3],note:String(r[4])};});',
+' return out({ok:true,pages:p,tx:t});',
+'}',
+'function doPost(e){',
+' var d=JSON.parse(e.postData.contents);',
+' if(d.key!==KEY)return out({ok:false,error:"wrong key"});',
+' var L=LockService.getScriptLock();L.waitLock(20000);',
+' var sp=sh("Pages",["Page"]),se=sh("Entries",EH);',
+' sp.clearContents();sp.appendRow(["Page"]);',
+' if(d.pages.length)sp.getRange(2,1,d.pages.length,1).setValues(d.pages.map(function(n){return [n];}));',
+' se.clearContents();se.appendRow(EH);',
+' if(d.rows.length)se.getRange(2,1,d.rows.length,6).setValues(d.rows);',
+' L.releaseLock();',
+' return out({ok:true,n:d.rows.length});',
+'}'];
+let cfg={url:'',key:'',auto:false},lastHash=null,pulling=false,syncTm=null;
+try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem('khata_sync')||'{}'))}catch(e){}
+function saveCfg(){cfg.url=$('surl').value.trim();cfg.key=$('skey').value.trim();cfg.auto=$('sauto').checked;try{localStorage.setItem('khata_sync',JSON.stringify(cfg))}catch(e){}}
+function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__',($('skey').value.trim()||'mera-secret').replace(/"/g,''))}
+function smsg(t){$('smsg').textContent=t}
+function buildRows(){
+  const rows=[];
+  pages.forEach(p=>{let b=0;all.filter(t=>t.page===p.id).sort((a,c)=>a.day-c.day||a.id-c.id).forEach(t=>{b+=t.type==='inc'?t.amt:-t.amt;rows.push([p.name,t.day,t.type==='inc'?'Income':'Expense',t.amt,t.note||'',b])})});
+  return rows;
+}
+const snap=()=>JSON.stringify([pages.map(p=>p.name),buildRows()]);
+function autoSync(){
+  if(pulling||!cfg.auto||!cfg.url)return;
+  const h=snap();
+  if(lastHash===null){lastHash=h;return}
+  if(h===lastHash)return;
+  clearTimeout(syncTm);syncTm=setTimeout(()=>pushNow(),2500);
+}
+const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, "Anyone" access check karein. (Ye feature sirf download ki hui khata.html file mein chalta hai, claude.ai ke page mein nahi.)';
+async function pushNow(){
+  if(!cfg.url){smsg('Pehle Web app URL daalein.');return}
+  smsg('⏳ Push ho raha hai…');
+  try{
+    const body=JSON.stringify({key:cfg.key,pages:pages.map(p=>p.name),rows:buildRows()});
+    const h=snap();
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    const j=await r.json();
+    if(j.ok){lastHash=h;smsg('✅ '+j.n+' entries sheet mein save hui ('+new Date().toLocaleTimeString()+')')}else smsg('❌ '+j.error);
+  }catch(e){smsg(netErr(e))}
+}
+async function pullNow(){
+  if(!cfg.url){smsg('Pehle Web app URL daalein.');return}
+  smsg('⏳ Pull ho raha hai…');
+  try{
+    const r=await fetch(cfg.url+(cfg.url.includes('?')?'&':'?')+'key='+encodeURIComponent(cfg.key));
+    const j=await r.json();if(!j.ok){smsg('❌ '+j.error);return}
+    pulling=true;
+    for(const t of await getAll('tx'))await del('tx',t.id);
+    for(const p of await getAll('pages'))await del('pages',p.id);
+    const ids={};let n=0;
+    for(const nm of j.pages){if(nm&&!(nm in ids))ids[nm]=await put('pages',{name:nm,days:30})}
+    for(const t of j.tx){
+      const nm=t.page;if(!(nm in ids))ids[nm]=await put('pages',{name:nm,days:30});
+      const amt=parseFloat(t.amt),day=parseInt(t.day);if(!(amt>0)||!(day>=1))continue;
+      await put('tx',{page:ids[nm],day,type:/^i/i.test(t.type)?'inc':'exp',amt,note:t.note||''});n++;
+    }
+    pid=null;sel=1;mo=0;await refresh();lastHash=snap();pulling=false;
+    smsg('✅ '+n+' entries sheet se aayi.');
+  }catch(e){pulling=false;smsg(netErr(e))}
+}
+$('syb').onclick=()=>{$('skey').value=cfg.key;$('surl').value=cfg.url;$('sauto').checked=cfg.auto;showScript();smsg('');resetArm($('spull'),'⬇ Pull');$('sdlg').showModal()};
+$('sc').onclick=()=>$('sdlg').close();
+$('skey').oninput=()=>{saveCfg();showScript()};
+$('surl').oninput=saveCfg;
+$('sauto').onchange=()=>{saveCfg();lastHash=null;autoSync()};
+$('scopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('scode').value);smsg('📋 Code copy ho gaya.')}
+  catch(e){$('scode').select();try{document.execCommand('copy');smsg('📋 Code copy ho gaya.')}catch(_){smsg('Code select ho gaya, manually copy karein.')}}
+};
+$('spush').onclick=()=>{saveCfg();pushNow()};
+$('spull').onclick=e=>{saveCfg();arm(e.target,pullNow,'⬇ Pull')};
 
 openDB().then(refresh);
 </script>
