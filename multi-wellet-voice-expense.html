@@ -50,6 +50,7 @@ details summary{cursor:pointer;font-weight:bold;margin-top:8px}
   <p style="margin:6px 0;font-size:.9rem">Apps Script Web App URL ek baar save karein. <b>Sheet hi master hai.</b> Sheet mein badlav karenge to app mein aa jayega, aur app ke badlav Sheet mein jayenge. Internet na ho to badlav jama rehte hain aur baad mein chale jate hain.</p>
   <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:70%;max-width:600px">
   <button onclick="saveUrl()">Save URL</button>
+  <button onclick="forceUp()" title="Is device ka poora data (pages, entries, lists) Sheet mein dobara bhejta hai">⬆ Sab Sheet mein bhejo</button>
   <div class="status" id="status"></div>
 </div>
 
@@ -229,6 +230,7 @@ async function sync() {
     else {
       const remote = await (await fetch(url + "?action=DOWNLOAD")).json();
       if (!Array.isArray(remote.transactions)) throw new Error("bad data");
+      if (!remote.version) throw new Error("old"); // purana script: page save nahi hota, isliye local data ko mat badlo
       const s = st("transactions", "readwrite");
       await rq(s.clear());
       for (const t of remote.transactions) await rq(s.put({id: String(t.id), date: normDate(t.date), type: t.type, name: t.name,
@@ -244,9 +246,15 @@ async function sync() {
       await loadList(); renderPages(); renderQuick(); vLoadCorr(); vLoadKw(); refresh();
       setStatus(`✔ Sheet se match (${list.length} entries, ${pages.length} pages)`);
     }
-  } catch (e) { setStatus("Sheet tak nahi pahunche. Badlav is device par safe hain, net aane par apne aap jayenge.", false); }
+  } catch (e) { setStatus(e.message === 'old' ? "⚠ Is URL par Sheet ka PURANA script chal raha hai. Naya code Deploy → Manage deployments → Edit → New version karke deploy karein. Tab tak app ka data safe hai, badla nahi gaya." : "Sheet tak nahi pahunche. Badlav is device par safe hain, net aane par apne aap jayenge.", false); }
   syncing = false;
   if (again) { again = false; sync(); }
+}
+async function forceUp() {
+  if (!url) return alert("Pehle URL save karein.");
+  await setSet('seeded', false);
+  await queue({op: 'pages', items: pages}, ...(await Promise.all(CFG.map(k => cfgOp(k)))));
+  sync();
 }
 async function saveUrl() {
   const u = $('scriptUrl').value.trim();
