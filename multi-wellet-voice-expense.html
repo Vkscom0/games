@@ -151,6 +151,7 @@ details summary{cursor:pointer;font-weight:bold;margin-top:8px}
 let db, all = [], list = [], cur = new Date(), sel = new Date(), url = "", view = "cal", syncing = false, again = false;
 let pages = [{id: 'p0', name: 'Main', order: 0}], pg = 'p0', pmId = '';
 const CFG = ['quick', 'corr', 'kw'];
+const NS = 'multi'; // is app ki Sheet tabs: multi_Transactions, multi_Pages, multi_Settings (purane app se alag)
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -218,17 +219,17 @@ async function sync() {
   syncing = true; setStatus("Sync ho raha hai...");
   try {
     let box = (await getSet('outbox')) || [], n = box.length;
-    if (!(await getSet('seeded'))) // is device ka purana data ek baar upload (sheet mein pehle se jo pages/lists hain wo nahi badlenge)
+    if (!(await getSet('seeded2'))) // is device ka purana data ek baar upload (sheet mein pehle se jo pages/lists hain wo nahi badlenge)
       box = all.map(t => ({op: 'upsert', item: clean(t)})).concat([{op: 'pages', items: pages, ifEmpty: true}], await Promise.all(CFG.map(k => cfgOp(k, true))), box);
     if (box.length) {
-      const r = await (await fetch(url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ops: box})})).json();
+      const r = await (await fetch(url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ns: NS, ops: box})})).json();
       if (!r.ok) throw new Error(r.error);
-      await setSet('seeded', true);
+      await setSet('seeded2', true);
       await setSet('outbox', ((await getSet('outbox')) || []).slice(n));
     }
     if (((await getSet('outbox')) || []).length) { again = true; }
     else {
-      const remote = await (await fetch(url + "?action=DOWNLOAD")).json();
+      const remote = await (await fetch(url + "?action=DOWNLOAD&ns=" + NS)).json();
       if (!Array.isArray(remote.transactions)) throw new Error("bad data");
       if (!remote.version) throw new Error("old"); // purana script: page save nahi hota, isliye local data ko mat badlo
       const s = st("transactions", "readwrite");
@@ -252,13 +253,13 @@ async function sync() {
 }
 async function forceUp() {
   if (!url) return alert("Pehle URL save karein.");
-  await setSet('seeded', false);
+  await setSet('seeded2', false);
   await queue({op: 'pages', items: pages}, ...(await Promise.all(CFG.map(k => cfgOp(k)))));
   sync();
 }
 async function saveUrl() {
   const u = $('scriptUrl').value.trim();
-  if (u !== url) await setSet('seeded', false); // naya URL = is device ka data naye Sheet mein ek baar upload
+  if (u !== url) await setSet('seeded2', false); // naya URL = is device ka data naye Sheet mein ek baar upload
   url = u;
   await setSet('googleScriptUrl', url);
   if (url) sync(); else setStatus("URL hata diya.");
