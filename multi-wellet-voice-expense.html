@@ -173,7 +173,7 @@ function normDate(v) {
 
 function initDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open("UniversalTrackerDB", 6);
+    const r = indexedDB.open("MultiPageTrackerDB", 6);
     r.onerror = () => rej(r.error);
     r.onsuccess = () => { db = r.result; res(); };
     r.onupgradeneeded = e => {
