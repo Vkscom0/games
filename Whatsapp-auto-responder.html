@@ -1,0 +1,922 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp ऑटो-रिस्पॉन्डर और क्विक रिप्लाई मैनेजर</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Devanagari"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pureblack: '#000000',
+                        purewhite: '#FFFFFF',
+                        bordergray: '#CCCCCC',
+                        subtlegray: '#F8F8F8',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-purewhite text-pureblack font-sans antialiased selection:bg-pureblack selection:text-purewhite">
+
+    <!-- सूचना/टोस्ट बॉक्स (alert() के स्थान पर कस्टम मैसेज बॉक्स) -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- मुख्य हेडर -->
+    <header class="border-b-2 border-pureblack bg-purewhite sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg border-2 border-pureblack flex items-center justify-center font-bold text-lg shrink-0">
+                    WA
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-pureblack leading-tight">
+                        WhatsApp ऑटो-रिस्पॉन्डर मैनेजर
+                    </h1>
+                    <p class="text-xs sm:text-sm text-pureblack opacity-80">
+                        कीवर्ड नियम सेट करें, जवाब जाँचें और एक टैप में WhatsApp पर भेजें
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <span id="ruleCountBadge" class="px-3 py-1.5 text-xs font-semibold border border-pureblack rounded-lg bg-subtlegray text-pureblack">
+                    कुल नियम: 0
+                </span>
+                <button type="button" onclick="resetToDefaultRules()" class="px-3 py-1.5 text-xs font-semibold border border-pureblack rounded-lg bg-purewhite text-pureblack hover:bg-pureblack hover:text-purewhite transition-colors cursor-pointer">
+                    डिफ़ॉल्ट नियम लोड करें
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- मुख्य लेआउट ग्रिड -->
+    <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- बायाँ कॉलम: लाइव ऑटो-रिस्पॉन्डर टेस्टर और WhatsApp सेंडर -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            <div class="border-2 border-pureblack rounded-xl p-4 sm:p-5 bg-purewhite shadow-sm">
+                <div class="flex items-center justify-between border-b border-bordergray pb-3 mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-pureblack">
+                        1. लाइव टेस्ट और WhatsApp सेंडर
+                    </h2>
+                    <span class="text-xs font-semibold px-2.5 py-1 border border-pureblack rounded-md">
+                        तुरंत जवाब
+                    </span>
+                </div>
+
+                <!-- कस्टमर फ़ोन नंबर इनपुट -->
+                <div class="mb-4">
+                    <label for="customerPhone" class="block text-sm font-semibold text-pureblack mb-1.5">
+                        कस्टमर का WhatsApp नंबर (वैकल्पिक)
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-2.5 border border-pureblack rounded-lg text-sm font-semibold bg-subtlegray text-pureblack select-none">
+                            +91
+                        </span>
+                        <input type="tel" id="customerPhone" placeholder="उदा. 9876543210 (या खाली छोड़ें)"
+                            class="w-full px-3.5 py-2.5 border border-pureblack rounded-lg text-sm text-pureblack bg-purewhite placeholder:text-pureblack/50 focus:outline-none focus:ring-2 focus:ring-pureblack">
+                        <button type="button" onclick="document.getElementById('customerPhone').value=''" title="नंबर साफ़ करें"
+                            class="px-3 py-2.5 border border-bordergray rounded-lg text-xs font-semibold text-pureblack hover:border-pureblack cursor-pointer">
+                            साफ़
+                        </button>
+                    </div>
+                    <p class="text-xs text-pureblack/75 mt-1">
+                        10 अंकों का नंबर डालने पर अपने-आप +91 जुड़ जाएगा। खाली छोड़ने पर WhatsApp संपर्क चुनने का विकल्प खुलेगा।
+                    </p>
+                </div>
+
+                <!-- कस्टमर का आने वाला मैसेज -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="incomingMessage" class="block text-sm font-semibold text-pureblack">
+                            कस्टमर का मैसेज पेस्ट या टाइप करें
+                        </label>
+                        <button type="button" onclick="pasteFromClipboard()" class="text-xs font-semibold underline text-pureblack hover:opacity-75 cursor-pointer">
+                            क्लिपबोर्ड से पेस्ट करें
+                        </button>
+                    </div>
+                    <textarea id="incomingMessage" rows="3" placeholder="यहाँ कस्टमर का मैसेज लिखें... जैसे: नमस्ते, इसका price क्या है?"
+                        class="w-full px-3.5 py-2.5 border border-pureblack rounded-lg text-sm text-pureblack bg-purewhite placeholder:text-pureblack/50 focus:outline-none focus:ring-2 focus:ring-pureblack"></textarea>
+                    
+                    <!-- त्वरित टेस्ट चिप्स -->
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-medium text-pureblack/80">त्वरित टेस्ट:</span>
+                        <button type="button" onclick="quickTestSample('नमस्ते')" class="px-2.5 py-1 text-xs border border-bordergray rounded-md hover:border-pureblack text-pureblack cursor-pointer">नमस्ते</button>
+                        <button type="button" onclick="quickTestSample('क्या price है?')" class="px-2.5 py-1 text-xs border border-bordergray rounded-md hover:border-pureblack text-pureblack cursor-pointer">price</button>
+                        <button type="button" onclick="quickTestSample('दुकान की location भेजें')" class="px-2.5 py-1 text-xs border border-bordergray rounded-md hover:border-pureblack text-pureblack cursor-pointer">location</button>
+                        <button type="button" onclick="quickTestSample('कोई नया offer चल रहा है?')" class="px-2.5 py-1 text-xs border border-bordergray rounded-md hover:border-pureblack text-pureblack cursor-pointer">offer</button>
+                    </div>
+                </div>
+
+                <!-- मैच परिणाम बॉक्स -->
+                <div class="border border-pureblack rounded-xl p-3.5 bg-subtlegray mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wide text-pureblack">
+                            तैयार ऑटो-रिप्लाई:
+                        </span>
+                        <span id="matchStatusBadge" class="px-2.5 py-0.5 text-xs font-semibold border border-pureblack rounded-full bg-purewhite text-pureblack">
+                            मैसेज की प्रतीक्षा है
+                        </span>
+                    </div>
+                    <textarea id="generatedReply" rows="4" placeholder="यहाँ ऑटो-रिप्लाई दिखाई देगा... आप भेजने से पहले इसे संपादित भी कर सकते हैं।"
+                        class="w-full px-3 py-2 border border-bordergray rounded-lg text-sm text-pureblack bg-purewhite focus:outline-none focus:border-pureblack"></textarea>
+                </div>
+
+                <!-- एक्शन बटन -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" onclick="sendToWhatsApp()"
+                        class="sm:col-span-2 w-full py-3 px-4 rounded-lg bg-pureblack text-purewhite font-bold text-sm border-2 border-pureblack hover:bg-purewhite hover:text-pureblack transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <span>WhatsApp पर भेजें</span>
+                        <span aria-hidden="true">↗</span>
+                    </button>
+                    <button type="button" onclick="copyGeneratedReply()"
+                        class="w-full py-2.5 px-3 rounded-lg bg-purewhite text-pureblack font-semibold text-sm border border-pureblack hover:bg-subtlegray transition-colors cursor-pointer">
+                        जवाब कॉपी करें
+                    </button>
+                    <button type="button" id="speakBtn" onclick="speakGeneratedReply()"
+                        class="w-full py-2.5 px-3 rounded-lg bg-purewhite text-pureblack font-semibold text-sm border border-pureblack hover:bg-subtlegray transition-colors cursor-pointer">
+                        आवाज़ में सुनें
+                    </button>
+                </div>
+            </div>
+
+            <!-- डिफ़ॉल्ट फॉलबैक रिप्लाई सेटिंग -->
+            <div class="border border-pureblack rounded-xl p-4 sm:p-5 bg-purewhite">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-pureblack">
+                            डिफ़ॉल्ट फॉलबैक रिप्लाई
+                        </h3>
+                        <p class="text-xs text-pureblack/75">
+                            जब कोई भी कीवर्ड मैच न हो, तब यह जवाब दिखेगा
+                        </p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="fallbackEnabled" class="w-4 h-4 accent-black border-pureblack rounded cursor-pointer">
+                        <span class="text-xs font-bold text-pureblack">सक्रिय</span>
+                    </label>
+                </div>
+                <textarea id="fallbackMessage" rows="3" placeholder="उदा. नमस्ते! आपका मैसेज मिल गया है। हमारी टीम जल्द ही आपसे संपर्क करेगी।"
+                    class="w-full px-3.5 py-2.5 border border-pureblack rounded-lg text-sm text-pureblack bg-purewhite focus:outline-none focus:ring-2 focus:ring-pureblack mb-2.5"></textarea>
+                <div class="flex justify-end">
+                    <button type="button" onclick="saveFallbackSettings()"
+                        class="px-4 py-2 text-xs font-bold border border-pureblack rounded-lg bg-purewhite text-pureblack hover:bg-pureblack hover:text-purewhite transition-colors cursor-pointer">
+                        डिफ़ॉल्ट रिप्लाई सेव करें
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- दायाँ कॉलम: कीवर्ड नियम बिल्डर और सहेजे गए नियमों की सूची -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+
+            <!-- नया नियम जोड़ें / एडिट करें फॉर्म -->
+            <div id="ruleFormCard" class="border-2 border-pureblack rounded-xl p-4 sm:p-5 bg-purewhite">
+                <div class="flex items-center justify-between border-b border-bordergray pb-3 mb-4">
+                    <h2 id="formTitle" class="text-base sm:text-lg font-bold text-pureblack">
+                        2. नया कीवर्ड नियम जोड़ें
+                    </h2>
+                    <button type="button" id="cancelEditBtn" onclick="resetRuleForm()" class="hidden text-xs font-semibold px-2.5 py-1 border border-pureblack rounded-md hover:bg-subtlegray cursor-pointer">
+                        एडिट रद्द करें
+                    </button>
+                </div>
+
+                <form id="ruleForm" onsubmit="handleRuleSubmit(event)" class="flex flex-col gap-4">
+                    <input type="hidden" id="editRuleId" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-7">
+                            <label for="ruleKeywords" class="block text-sm font-semibold text-pureblack mb-1.5">
+                                कस्टमर के कीवर्ड (कॉमा लगाकर एक से ज़्यादा लिखें) *
+                            </label>
+                            <input type="text" id="ruleKeywords" required placeholder="उदा. price, rate, कीमत, दाम, kitne ka"
+                                class="w-full px-3.5 py-2.5 border border-pureblack rounded-lg text-sm text-pureblack bg-purewhite placeholder:text-pureblack/50 focus:outline-none focus:ring-2 focus:ring-pureblack">
+                        </div>
+
+                        <div class="sm:col-span-5">
+                            <label for="ruleMatchType" class="block text-sm font-semibold text-pureblack mb-1.5">
+                                मैच का प्रकार (Match Type)
+                            </label>
+                            <select id="ruleMatchType"
+                                class="w-full px-3 py-2.5 border border-pureblack rounded-lg text-sm text-pureblack bg-purewhite focus:outline-none focus:ring-2 focus:ring-pureblack">
+                                <option value="contains">शब्द शामिल हो (Contains)</option>
+                                <option value="exact">बिल्कुल समान हो (Exact)</option>
+                                <option value="startswith">इससे शुरू हो (Starts With)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ruleReply" class="block text-sm font-semibold text-pureblack mb-1.5">
+                            ऑटो-रिप्लाई जवाब *
+                        </label>
+                        <textarea id="ruleReply" rows="3" required placeholder="जब यह कीवर्ड आए तो क्या जवाब भेजना है, यहाँ लिखें..."
+                            class="w-full px-3.5 py-2.5 border border-pureblack rounded-lg text-sm text-pureblack bg-purewhite placeholder:text-pureblack/50 focus:outline-none focus:ring-2 focus:ring-pureblack"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div class="flex items-center gap-4">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="ruleActive" checked class="w-4 h-4 accent-black border-pureblack rounded cursor-pointer">
+                                <span class="text-sm font-semibold text-pureblack">नियम सक्रिय (Active) रखें</span>
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <label for="rulePriority" class="text-xs font-semibold text-pureblack">प्राथमिकता:</label>
+                                <input type="number" id="rulePriority" value="1" min="1" max="100"
+                                    class="w-16 px-2 py-1 border border-pureblack rounded-md text-xs font-semibold text-pureblack bg-purewhite">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="saveRuleBtn"
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-pureblack text-purewhite font-bold text-sm border border-pureblack hover:bg-purewhite hover:text-pureblack transition-colors cursor-pointer">
+                            नियम सेव करें
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- सहेजे गए नियमों की सूची और CSV बैकअप -->
+            <div class="border border-pureblack rounded-xl p-4 sm:p-5 bg-purewhite">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-bordergray pb-3 mb-4">
+                    <h2 class="text-base sm:text-lg font-bold text-pureblack">
+                        3. सहेजे गए कीवर्ड नियम
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportRulesCSV()"
+                            class="px-3 py-1.5 text-xs font-semibold border border-pureblack rounded-lg bg-purewhite text-pureblack hover:bg-pureblack hover:text-purewhite transition-colors cursor-pointer">
+                            CSV एक्सपोर्ट (बैकअप)
+                        </button>
+                        <label class="px-3 py-1.5 text-xs font-semibold border border-pureblack rounded-lg bg-purewhite text-pureblack hover:bg-pureblack hover:text-purewhite transition-colors cursor-pointer">
+                            CSV इंपोर्ट
+                            <input type="file" id="csvImportInput" accept=".csv" onchange="importRulesCSV(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- खोजें / फ़िल्टर बॉक्स -->
+                <div class="mb-4">
+                    <input type="text" id="searchRulesInput" oninput="renderRulesList()" placeholder="कीवर्ड या जवाब से नियम खोजें..."
+                        class="w-full px-3.5 py-2 border border-bordergray rounded-lg text-sm text-pureblack bg-purewhite placeholder:text-pureblack/50 focus:outline-none focus:border-pureblack">
+                </div>
+
+                <!-- नियमों की सूची कंटेनर -->
+                <div id="rulesListContainer" class="flex flex-col gap-3">
+                    <!-- JavaScript द्वारा नियम यहाँ रेंडर होंगे -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- संक्षिप्त उपयोग निर्देश फुटर -->
+    <footer class="max-w-6xl mx-auto px-4 pb-8 pt-2">
+        <div class="border border-bordergray rounded-xl p-4 bg-subtlegray text-xs text-pureblack leading-relaxed">
+            <strong>सुझाव:</strong> आपके सभी नियम इस ब्राउज़र में सुरक्षित रूप से सेव रहते हैं। नियमित रूप से <strong>CSV एक्सपोर्ट</strong> करके बैकअप रखें ताकि आप Excel या Google Sheets में भी नियम संपादित कर सकें।
+        </div>
+    </footer>
+
+    <script>
+        // स्टोरेज कुंजियाँ
+        const STORAGE_KEYS = {
+            RULES: 'wa_auto_responder_rules_v1',
+            FALLBACK: 'wa_auto_responder_fallback_v1'
+        };
+
+        // पहली बार लोड होने पर उपयोग के लिए 4 हिंदी/हिंग्लिश स्टार्टर नियम
+        const DEFAULT_STARTER_RULES = [
+            {
+                id: 'rule_1',
+                keywords: 'नमस्ते, हेलो, hi, hello, namaste, ram ram',
+                matchType: 'contains',
+                reply: 'नमस्ते! 🙏 हमसे जुड़ने के लिए धन्यवाद। कृपया बताएं कि हम आपकी किस प्रकार सहायता कर सकते हैं?',
+                active: true,
+                priority: 1
+            },
+            {
+                id: 'rule_2',
+                keywords: 'price, rate, कीमत, दाम, कितने का, cost, charges',
+                matchType: 'contains',
+                reply: 'हमारी नवीनतम प्राइस लिस्ट और कैटलॉग के लिए कृपया प्रोडक्ट का नाम लिखें। हमारे सभी रेट किफायती और पारदर्शी हैं।',
+                active: true,
+                priority: 2
+            },
+            {
+                id: 'rule_3',
+                keywords: 'location, address, पता, दुकान, कहाँ है, map',
+                matchType: 'contains',
+                reply: 'हमारा मुख्य पता: मेन मार्केट, मुख्य रोड। दुकान खुलने का समय: सुबह 10:00 बजे से रात 8:30 बजे तक (सोमवार से शनिवार)।',
+                active: true,
+                priority: 3
+            },
+            {
+                id: 'rule_4',
+                keywords: 'offer, discount, छूट, सेल, ऑफ़र',
+                matchType: 'contains',
+                reply: 'अभी हमारे चुनिंदा प्रोडक्ट्स पर विशेष 15% की छूट चल रही है! अधिक जानकारी के लिए "CATALOG" लिखकर भेजें।',
+                active: true,
+                priority: 4
+            }
+        ];
+
+        const DEFAULT_FALLBACK = {
+            enabled: true,
+            message: 'नमस्ते! आपका संदेश प्राप्त हो गया है। अभी हम व्यस्त हैं, हमारी टीम जल्द ही आपको उत्तर देगी। धन्यवाद!'
+        };
+
+        // एप्लिकेशन स्टेट
+        let rules = [];
+        let fallbackSettings = { ...DEFAULT_FALLBACK };
+
+        // टोस्ट नोटिफिकेशन दिखाने का फंक्शन (alert के बिना)
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto border-2 border-pureblack bg-pureblack text-purewhite px-4 py-3 rounded-xl text-sm font-medium shadow-md flex items-center justify-between gap-3 transition-opacity duration-200';
+            toast.innerHTML = `
+                <span>${escapeHtml(message)}</span>
+                <button type="button" class="text-xs font-bold underline shrink-0 cursor-pointer" onclick="this.parentElement.remove()">बंद करें</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 200);
+                }
+            }, 3500);
+        }
+
+        // HTML सुरक्षा एस्केपिंग
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // डेटा लोड करना
+        function loadData() {
+            try {
+                const storedRules = localStorage.getItem(STORAGE_KEYS.RULES);
+                if (storedRules === null) {
+                    // केवल पहली बार खाली होने पर डिफ़ॉल्ट नियम लोड करें
+                    rules = JSON.parse(JSON.stringify(DEFAULT_STARTER_RULES));
+                    saveRulesToStorage();
+                } else {
+                    rules = JSON.parse(storedRules) || [];
+                }
+
+                const storedFallback = localStorage.getItem(STORAGE_KEYS.FALLBACK);
+                if (storedFallback) {
+                    fallbackSettings = JSON.parse(storedFallback);
+                } else {
+                    fallbackSettings = { ...DEFAULT_FALLBACK };
+                    localStorage.setItem(STORAGE_KEYS.FALLBACK, JSON.stringify(fallbackSettings));
+                }
+            } catch (error) {
+                console.error('डेटा लोड करने में त्रुटि:', error);
+                rules = JSON.parse(JSON.stringify(DEFAULT_STARTER_RULES));
+                fallbackSettings = { ...DEFAULT_FALLBACK };
+            }
+
+            // फॉलबैक UI अपडेट करें
+            document.getElementById('fallbackEnabled').checked = Boolean(fallbackSettings.enabled);
+            document.getElementById('fallbackMessage').value = fallbackSettings.message || '';
+        }
+
+        // नियमों को localStorage में सेव करना
+        function saveRulesToStorage() {
+            try {
+                // प्राथमिकता (priority) के अनुसार सॉर्ट करें
+                rules.sort((a, b) => (Number(a.priority) || 99) - (Number(b.priority) || 99));
+                localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(rules));
+            } catch (error) {
+                showToast('ब्राउज़र स्टोरेज में सेव करने में समस्या आई।');
+            }
+        }
+
+        // डिफ़ॉल्ट नियम रीसेट करना
+        function resetToDefaultRules() {
+            rules = JSON.parse(JSON.stringify(DEFAULT_STARTER_RULES));
+            saveRulesToStorage();
+            renderRulesList();
+            evaluateIncomingMessage();
+            showToast('सभी 4 डिफ़ॉल्ट हिंदी नियम लोड कर दिए गए हैं।');
+        }
+
+        // फॉलबैक सेटिंग सेव करना
+        function saveFallbackSettings() {
+            fallbackSettings = {
+                enabled: document.getElementById('fallbackEnabled').checked,
+                message: document.getElementById('fallbackMessage').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEYS.FALLBACK, JSON.stringify(fallbackSettings));
+            evaluateIncomingMessage();
+            showToast('डिफ़ॉल्ट फॉलबैक रिप्लाई सेव हो गया है।');
+        }
+
+        // नया नियम जोड़ना या एडिट सेव करना
+        function handleRuleSubmit(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editRuleId').value;
+            const keywords = document.getElementById('ruleKeywords').value.trim();
+            const matchType = document.getElementById('ruleMatchType').value;
+            const reply = document.getElementById('ruleReply').value.trim();
+            const active = document.getElementById('ruleActive').checked;
+            const priority = parseInt(document.getElementById('rulePriority').value, 10) || 1;
+
+            if (!keywords || !reply) {
+                showToast('कृपया कीवर्ड और ऑटो-रिप्लाई दोनों भरें।');
+                return;
+            }
+
+            if (editId) {
+                const index = rules.findIndex(r => r.id === editId);
+                if (index !== -1) {
+                    rules[index] = { id: editId, keywords, matchType, reply, active, priority };
+                    showToast('कीवर्ड नियम अपडेट कर दिया गया है।');
+                }
+            } else {
+                const newRule = {
+                    id: 'rule_' + Date.now(),
+                    keywords,
+                    matchType,
+                    reply,
+                    active,
+                    priority
+                };
+                rules.push(newRule);
+                showToast('नया कीवर्ड नियम जोड़ा गया है।');
+            }
+
+            saveRulesToStorage();
+            resetRuleForm();
+            renderRulesList();
+            evaluateIncomingMessage();
+        }
+
+        // नियम एडिट मोड में खोलना
+        function editRule(id) {
+            const rule = rules.find(r => r.id === id);
+            if (!rule) return;
+
+            document.getElementById('editRuleId').value = rule.id;
+            document.getElementById('ruleKeywords').value = rule.keywords;
+            document.getElementById('ruleMatchType').value = rule.matchType;
+            document.getElementById('ruleReply').value = rule.reply;
+            document.getElementById('ruleActive').checked = rule.active;
+            document.getElementById('rulePriority').value = rule.priority || 1;
+
+            document.getElementById('formTitle').textContent = 'कीवर्ड नियम एडिट करें';
+            document.getElementById('saveRuleBtn').textContent = 'बदलाव सेव करें';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+            document.getElementById('ruleFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // फॉर्म रीसेट करना
+        function resetRuleForm() {
+            document.getElementById('ruleForm').reset();
+            document.getElementById('editRuleId').value = '';
+            document.getElementById('ruleActive').checked = true;
+            document.getElementById('rulePriority').value = rules.length + 1;
+            document.getElementById('formTitle').textContent = '2. नया कीवर्ड नियम जोड़ें';
+            document.getElementById('saveRuleBtn').textContent = 'नियम सेव करें';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        // नियम डिलीट करना
+        function deleteRule(id) {
+            rules = rules.filter(r => r.id !== id);
+            if (document.getElementById('editRuleId').value === id) {
+                resetRuleForm();
+            }
+            saveRulesToStorage();
+            renderRulesList();
+            evaluateIncomingMessage();
+            showToast('नियम हटा दिया गया है।');
+        }
+
+        // नियम का सक्रिय/निष्क्रिय टॉगल
+        function toggleRuleActive(id) {
+            const rule = rules.find(r => r.id === id);
+            if (rule) {
+                rule.active = !rule.active;
+                saveRulesToStorage();
+                renderRulesList();
+                evaluateIncomingMessage();
+                showToast(rule.active ? 'नियम सक्रिय किया गया।' : 'नियम अस्थायी रूप से बंद किया गया।');
+            }
+        }
+
+        // मैच टाइप का हिंदी लेबल
+        function getMatchTypeLabel(type) {
+            switch (type) {
+                case 'exact': return 'बिल्कुल समान (Exact)';
+                case 'startswith': return 'शुरुआत में (Starts With)';
+                default: return 'शब्द शामिल (Contains)';
+            }
+        }
+
+        // सहेजे गए नियमों की सूची रेंडर करना
+        function renderRulesList() {
+            const container = document.getElementById('rulesListContainer');
+            const searchQuery = document.getElementById('searchRulesInput').value.trim().toLowerCase();
+            document.getElementById('ruleCountBadge').textContent = `कुल नियम: ${rules.length}`;
+
+            const filteredRules = rules.filter(rule => {
+                if (!searchQuery) return true;
+                return rule.keywords.toLowerCase().includes(searchQuery) ||
+                       rule.reply.toLowerCase().includes(searchQuery);
+            });
+
+            if (filteredRules.length === 0) {
+                container.innerHTML = `
+                    <div class="border border-bordergray rounded-xl p-6 text-center text-sm text-pureblack">
+                        कोई नियम नहीं मिला। ऊपर दिए गए फॉर्म से नया कीवर्ड नियम जोड़ें।
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredRules.map(rule => {
+                const keywordList = rule.keywords.split(',').map(k => k.trim()).filter(Boolean);
+                const keywordChips = keywordList.map(kw =>
+                    `<span class="px-2 py-0.5 text-xs font-semibold border border-pureblack rounded-md bg-subtlegray text-pureblack">${escapeHtml(kw)}</span>`
+                ).join('');
+
+                return `
+                    <div class="border ${rule.active ? 'border-pureblack' : 'border-bordergray opacity-70'} rounded-xl p-3.5 bg-purewhite flex flex-col gap-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-bold px-2 py-0.5 border border-pureblack rounded bg-pureblack text-purewhite">
+                                    #${rule.priority || 1}
+                                </span>
+                                ${keywordChips}
+                            </div>
+                            <span class="text-xs font-medium px-2 py-0.5 border border-bordergray rounded-md text-pureblack">
+                                ${getMatchTypeLabel(rule.matchType)}
+                            </span>
+                        </div>
+
+                        <p class="text-sm text-pureblack whitespace-pre-line bg-subtlegray p-2.5 rounded-lg border border-bordergray">
+                            ${escapeHtml(rule.reply)}
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" ${rule.active ? 'checked' : ''} onchange="toggleRuleActive('${rule.id}')"
+                                    class="w-4 h-4 accent-black border-pureblack rounded cursor-pointer">
+                                <span class="text-xs font-semibold text-pureblack">${rule.active ? 'सक्रिय' : 'बंद'}</span>
+                            </label>
+
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="quickTestSample('${escapeHtml(keywordList[0] || '')}')"
+                                    class="px-2.5 py-1.5 text-xs font-semibold border border-bordergray rounded-lg hover:border-pureblack text-pureblack cursor-pointer">
+                                    टेस्ट करें
+                                </button>
+                                <button type="button" onclick="editRule('${rule.id}')"
+                                    class="px-3 py-1.5 text-xs font-semibold border border-pureblack rounded-lg bg-purewhite text-pureblack hover:bg-pureblack hover:text-purewhite transition-colors cursor-pointer">
+                                    एडिट
+                                </button>
+                                <button type="button" onclick="deleteRule('${rule.id}')"
+                                    class="px-3 py-1.5 text-xs font-semibold border border-pureblack rounded-lg bg-purewhite text-pureblack hover:bg-pureblack hover:text-purewhite transition-colors cursor-pointer">
+                                    डिलीट
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ऑटो-रिस्पॉन्डर मैचिंग इंजन
+        function evaluateIncomingMessage() {
+            const rawInput = document.getElementById('incomingMessage').value;
+            const normalizedInput = rawInput.trim().toLowerCase();
+            const badge = document.getElementById('matchStatusBadge');
+            const replyBox = document.getElementById('generatedReply');
+
+            if (!normalizedInput) {
+                badge.textContent = 'मैसेज की प्रतीक्षा है';
+                badge.className = 'px-2.5 py-0.5 text-xs font-semibold border border-bordergray rounded-full bg-purewhite text-pureblack';
+                replyBox.value = '';
+                return;
+            }
+
+            let matchedRule = null;
+            let matchedKeywordText = '';
+
+            // सक्रिय नियमों को प्राथमिकता के क्रम में जांचें
+            const activeRules = rules.filter(r => r.active);
+            for (const rule of activeRules) {
+                const keywords = rule.keywords
+                    .split(',')
+                    .map(k => k.trim().toLowerCase())
+                    .filter(Boolean);
+
+                for (const kw of keywords) {
+                    let isMatch = false;
+                    if (rule.matchType === 'exact') {
+                        isMatch = (normalizedInput === kw);
+                    } else if (rule.matchType === 'startswith') {
+                        isMatch = normalizedInput.startsWith(kw);
+                    } else {
+                        isMatch = normalizedInput.includes(kw);
+                    }
+
+                    if (isMatch) {
+                        matchedRule = rule;
+                        matchedKeywordText = kw;
+                        break;
+                    }
+                }
+                if (matchedRule) break;
+            }
+
+            if (matchedRule) {
+                badge.textContent = `मैच मिला: "${matchedKeywordText}"`;
+                badge.className = 'px-2.5 py-0.5 text-xs font-bold border border-pureblack rounded-full bg-pureblack text-purewhite';
+                replyBox.value = matchedRule.reply;
+            } else if (fallbackSettings.enabled && fallbackSettings.message) {
+                badge.textContent = 'डिफ़ॉल्ट फॉलबैक रिप्लाई';
+                badge.className = 'px-2.5 py-0.5 text-xs font-semibold border border-pureblack rounded-full bg-purewhite text-pureblack';
+                replyBox.value = fallbackSettings.message;
+            } else {
+                badge.textContent = 'कोई नियम मैच नहीं हुआ';
+                badge.className = 'px-2.5 py-0.5 text-xs font-semibold border border-bordergray rounded-full bg-purewhite text-pureblack';
+                replyBox.value = '';
+            }
+        }
+
+        // त्वरित टेस्ट नमूना डालना
+        function quickTestSample(sampleText) {
+            const input = document.getElementById('incomingMessage');
+            input.value = sampleText;
+            evaluateIncomingMessage();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // क्लिपबोर्ड से पेस्ट करना
+        async function pasteFromClipboard() {
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const text = await navigator.clipboard.readText();
+                    document.getElementById('incomingMessage').value = text;
+                    evaluateIncomingMessage();
+                    showToast('मैसेज पेस्ट कर दिया गया है।');
+                } else {
+                    showToast('कृपया बॉक्स में टैप करके मैन्युअल रूप से पेस्ट करें।');
+                }
+            } catch (err) {
+                showToast('कृपया बॉक्स में टैप करके मैन्युअल रूप से पेस्ट करें।');
+            }
+        }
+
+        // फ़ोन नंबर साफ़ करना और भारत (+91) प्रीफ़िक्स संभालना
+        function formatPhoneNumber(rawPhone) {
+            let digits = rawPhone.replace(/\D/g, '');
+            if (!digits) return '';
+            // यदि शुरू में 0 है और 11 अंक हैं तो 0 हटाएं
+            if (digits.length === 11 && digits.startsWith('0')) {
+                digits = digits.substring(1);
+            }
+            // यदि 10 अंकों का भारतीय नंबर है तो 91 जोड़ें
+            if (digits.length === 10) {
+                digits = '91' + digits;
+            }
+            return digits;
+        }
+
+        // WhatsApp पर भेजना
+        function sendToWhatsApp() {
+            const replyText = document.getElementById('generatedReply').value.trim();
+            if (!replyText) {
+                showToast('भेजने के लिए पहले कोई मैसेज या ऑटो-रिप्लाई तैयार करें।');
+                return;
+            }
+
+            const rawPhone = document.getElementById('customerPhone').value;
+            const formattedPhone = formatPhoneNumber(rawPhone);
+            const encodedText = encodeURIComponent(replyText);
+
+            let whatsappUrl = '';
+            if (formattedPhone) {
+                whatsappUrl = `https://wa.me/${formattedPhone}?text=${encodedText}`;
+            } else {
+                whatsappUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
+            }
+
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // तैयार जवाब कॉपी करना (iFrame संगत document.execCommand के साथ)
+        function copyGeneratedReply() {
+            const replyBox = document.getElementById('generatedReply');
+            const text = replyBox.value.trim();
+            if (!text) {
+                showToast('कॉपी करने के लिए कोई जवाब मौजूद नहीं है।');
+                return;
+            }
+
+            replyBox.select();
+            replyBox.setSelectionRange(0, 99999);
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('जवाब क्लिपबोर्ड पर कॉपी हो गया है!');
+                } else {
+                    showToast('कॉपी नहीं हो सका, कृपया टेक्स्ट चुनकर कॉपी करें।');
+                }
+            } catch (err) {
+                showToast('कॉपी नहीं हो सका, कृपया टेक्स्ट चुनकर कॉपी करें।');
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        // Web Speech API से आवाज़ में सुनना
+        function speakGeneratedReply() {
+            const text = document.getElementById('generatedReply').value.trim();
+            if (!text) {
+                showToast('सुनने के लिए पहले कोई जवाब तैयार करें।');
+                return;
+            }
+
+            if (!('speechSynthesis' in window)) {
+                showToast('आपके ब्राउज़र में टेक्स्ट-टू-स्पीच समर्थित नहीं है।');
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            // देवनागरी होने पर हिंदी, अन्यथा भारतीय अंग्रेज़ी चुनें
+            const hasHindi = /[\u0900-\u097F]/.test(text);
+            utterance.lang = hasHindi ? 'hi-IN' : 'en-IN';
+            utterance.rate = 1.0;
+
+            const btn = document.getElementById('speakBtn');
+            btn.textContent = 'बोला जा रहा है...';
+            utterance.onend = () => { btn.textContent = 'आवाज़ में सुनें'; };
+            utterance.onerror = () => { btn.textContent = 'आवाज़ में सुनें'; };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // CSV एक्सपोर्ट करना
+        function exportRulesCSV() {
+            if (rules.length === 0) {
+                showToast('एक्सपोर्ट करने के लिए कोई नियम नहीं है।');
+                return;
+            }
+
+            const headers = ['keywords', 'matchType', 'reply', 'active', 'priority'];
+            const csvRows = [headers.join(',')];
+
+            for (const rule of rules) {
+                const row = [
+                    `"${String(rule.keywords).replace(/"/g, '""')}"`,
+                    `"${String(rule.matchType).replace(/"/g, '""')}"`,
+                    `"${String(rule.reply).replace(/"/g, '""')}"`,
+                    rule.active ? 'true' : 'false',
+                    Number(rule.priority) || 1
+                ];
+                csvRows.push(row.join(','));
+            }
+
+            // UTF-8 BOM जोड़ें ताकि Excel में हिंदी अक्षर सही दिखें
+            const csvContent = '\uFEFF' + csvRows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `whatsapp_auto_responder_rules_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('CSV फ़ाइल डाउनलोड हो गई है।');
+        }
+
+        // CSV पार्सर सहायक
+        function parseCSVRows(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentVal = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i + 1];
+
+                if (inQuotes) {
+                    if (char === '"' && nextChar === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (char === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += char;
+                    }
+                } else {
+                    if (char === '"') {
+                        inQuotes = true;
+                    } else if (char === ',') {
+                        currentRow.push(currentVal);
+                        currentVal = '';
+                    } else if (char === '\r' && nextChar === '\n') {
+                        currentRow.push(currentVal);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                        i++;
+                    } else if (char === '\n' || char === '\r') {
+                        currentRow.push(currentVal);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                    } else {
+                        currentVal += char;
+                    }
+                }
+            }
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal);
+                rows.push(currentRow);
+            }
+            return rows;
+        }
+
+        // CSV इंपोर्ट करना
+        function importRulesCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    let text = e.target.result;
+                    if (text.charCodeAt(0) === 0xFEFF) {
+                        text = text.slice(1);
+                    }
+                    const parsedRows = parseCSVRows(text);
+                    if (parsedRows.length < 2) {
+                        showToast('CSV फ़ाइल खाली या अमान्य है।');
+                        return;
+                    }
+
+                    let importedCount = 0;
+                    for (let i = 1; i < parsedRows.length; i++) {
+                        const cols = parsedRows[i];
+                        if (cols.length >= 3 && cols[0].trim() && cols[2].trim()) {
+                            const matchType = ['contains', 'exact', 'startswith'].includes(cols[1]?.trim())
+                                ? cols[1].trim()
+                                : 'contains';
+                            rules.push({
+                                id: 'rule_' + Date.now() + '_' + i,
+                                keywords: cols[0].trim(),
+                                matchType: matchType,
+                                reply: cols[2].trim(),
+                                active: cols[3] ? cols[3].trim().toLowerCase() !== 'false' : true,
+                                priority: parseInt(cols[4], 10) || (rules.length + 1)
+                            });
+                            importedCount++;
+                        }
+                    }
+
+                    if (importedCount > 0) {
+                        saveRulesToStorage();
+                        renderRulesList();
+                        evaluateIncomingMessage();
+                        showToast(`${importedCount} नियम सफलतापूर्वक इंपोर्ट किए गए।`);
+                    } else {
+                        showToast('फ़ाइल में कोई वैध नियम नहीं मिला।');
+                    }
+                } catch (err) {
+                    showToast('CSV फ़ाइल पढ़ने में त्रुटि हुई।');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // लाइव इनपुट लिस्नर और प्रारंभिक सेटअप
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderRulesList();
+            resetRuleForm();
+
+            document.getElementById('incomingMessage').addEventListener('input', evaluateIncomingMessage);
+            document.getElementById('fallbackEnabled').addEventListener('change', saveFallbackSettings);
+        });
+    </script>
+</body>
+</html>
+```
