@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121418;--card:#1c1f26;--tx:#eceef2;--mut:#9aa1ad;--bd:#2b2f38;--g:#4ade80;--gb:#12351f;--r:#f87171;--rb:#3b1717;--ac:#60a5fa;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#121418;--card:#1c1f26;--tx:#eceef2;--mut:#9aa1ad;--bd:#2b2f38;--g:#4ade80;--gb:#12351f;--r:#f87171;--rb:#3b1717;--ac:#60a5fa;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+body{margin:0;background:var(--pbg,var(--bg));color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
 .wrap{max-width:560px;margin:0 auto;padding:12px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
 .chip{flex:0 0 auto;padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;font-weight:600;user-select:none}
@@ -19,6 +19,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .swb{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);padding:0}
 .swb.on{outline:3px solid var(--tx);outline-offset:2px}
+#pbcus{width:34px;height:34px;padding:0;border:0;background:none}
 #pcus{width:34px;height:34px;padding:0;border:0;background:none}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
 .tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600}
@@ -60,6 +61,7 @@ label{font-size:12px;color:var(--mut)}
 .nav button:disabled{opacity:.3}
 .d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
 textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
+.row,.d,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .ck{width:20px;height:20px;padding:0;flex:0 0 auto;accent-color:var(--ac)}
 .ckl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)}
 .rpbox{display:none}.rpbox.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -101,7 +103,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <button class="btn bi" data-t="inc" type="submit">+ Income</button>
         <button class="btn br" data-t="exp" type="submit">− Expense</button>
       </form>
-      <div class="hint">☑ = Done (entry freeze ho jati hai). ▲▼ se entry upar/neeche karein. Edit/Delete ke liye entry par double click (mobile: double tap) karein.</div>
+      <div class="hint">Entry par double click (mobile: double tap) karein: edit, delete, ▲▼ move aur 🔒 Done (freeze) wahin milta hai.</div>
       <div id="list"></div>
     </div>
   </div>
@@ -115,7 +117,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li>Har din mein Income (green) aur Expense (red), aur calendar ke box mein us din ka closing balance.</li>
         <li>Har entry ke saath running balance, aur upar page ka total balance.</li>
         <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report. Page tab ko move/reorder kar sakte hain, aur har page ka alag rang chun sakte hain.</li>
-        <li>Day ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, ▲▼ se upar/neeche kar sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
+        <li>Day ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, upar/neeche move kar sakte hain, har page ka background badal sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
         <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
         <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
         <li>CSV Import/Export aur Google Sheet (Admin) sync.</li>
@@ -125,11 +127,11 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li><b>Entry add:</b> calendar mein din chunein → Detail aur Amount likhein → "+ Income" ya "− Expense" dabayein.</li>
         <li><b>Entry edit/delete:</b> entry par double click (mobile: double tap) karein. Wahan Day, Type, Amount, Detail badal sakte hain ya Delete (do baar dabayein: "Pakka?").</li>
         <li><b>Naya page:</b> "+ Naya Page" dabayein. <b>Rename/Delete:</b> page chip par double tap karein ya "✎ Rename/Delete" button dabayein.</li>
-        <li><b>Page ka rang:</b> naya page banate hi use alag rang mil jata hai. Rang badalne ke liye page chip par double tap ya "✎ Rename/Delete" kholein aur rang chunein. Rang Google Sheet mein bhi save hota hai.</li>
+        <li><b>Page ka rang aur background:</b> naya page apne aap alag rang leta hai. Page chip par double tap ya "✎ Rename/Delete" kholein; wahan tab/buttons ka rang aur poore page ka background chun sakte hain. Dono Google Sheet mein bhi save hote hain.</li>
         <li><b>Page tab move:</b> page chip ko drag karke doosri jagah chhodein (computer), ya page chun kar ◀ ▶ buttons dabayein (mobile). Naya order Google Sheet mein bhi save hota hai.</li>
         <li><b>Day ka naam:</b> calendar ke din par double tap karein ya din ke neeche "✎ Day naam" dabayein. Khaali chhod kar Save karne par default naam (Aaj/Kal) wapas aata hai.</li>
-        <li><b>Entry Done/Freeze:</b> entry ke left ka checkbox tick karein, entry 🔒 ho jati hai (edit, delete, move band). Dobara kholne ke liye us par double tap karke "🔓 Unfreeze" dabayein.</li>
-        <li><b>Entry move:</b> ▲▼ se usi din mein upar/neeche (Done entry ke upar se nahi jaati). Doosre din bhejne ke liye edit mein Day number badlein.</li>
+        <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
+        <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
         <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain.</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
@@ -153,6 +155,8 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
     <label>Type</label><select id="et"><option value="inc">Income</option><option value="exp">Expense</option></select>
     <label>Amount</label><input id="ea" type="number" min="0" step="any">
     <label>Detail</label><input id="en">
+    <label class="ckl" style="margin-top:4px"><input type="checkbox" id="edone" class="ck"> 🔒 Done (freeze karein)</label>
+    <div style="display:flex;gap:8px" id="mvrow"><button class="btn gray" id="mup" style="flex:1">▲ Upar</button><button class="btn gray" id="mdn" style="flex:1">▼ Neeche</button></div>
   </div>
   <div class="dg"><button class="btn ba" id="sv">Save</button><button class="btn ba" id="uf" style="display:none">🔓 Unfreeze</button><button class="btn br" id="dl">Delete</button><button class="btn gray" id="cn">Cancel</button></div>
 </dialog>
@@ -197,6 +201,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
   <div style="display:grid;gap:6px;margin-top:10px">
     <label>Page ka naam</label><input id="pname">
     <label>Page ka rang (tab, buttons aur calendar is rang mein)</label><div class="sw" id="pcol"></div>
+    <label>Page ka background (poore page ka)</label><div class="sw" id="pbg"></div>
     <input id="pdays" type="number" value="30" hidden>
   </div>
   <div class="mut" id="pmsg" style="color:var(--r);margin-top:6px"></div>
@@ -245,6 +250,7 @@ async function refresh(){
   
   $('pn').textContent=page().name+' – Balance';
   {const c=page().color;c?document.documentElement.style.setProperty('--ac',c):document.documentElement.style.removeProperty('--ac')}
+  {const bg=page().bg;bg?document.documentElement.style.setProperty('--pbg',bg):document.documentElement.style.removeProperty('--pbg')}
   $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
   drawChips();drawCal();drawList();if(tab===2)drawReport();
 }
@@ -261,12 +267,9 @@ function drawCal(){
   }
   $('cal').innerHTML=h;
 }
-function rowHTML(t,ctrl){
-  return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}">`+
-    (ctrl?`<input type="checkbox" class="ck" data-done="${t.id}"${t.done?' checked':''} title="Done (freeze)">`:'')+
-    `<div class="n">${t.done?'🔒 ':''}${esc(t.note||(t.type==='inc'?'Income':'Expense'))}</div>`+
-    `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div>`+
-    (ctrl&&!t.done?`<span class="mv"><button data-up="${t.id}">▲</button><button data-dn="${t.id}">▼</button></span>`:'')+'</div>';
+function rowHTML(t){
+  return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n">${t.done?'🔒 ':''}${esc(t.note||(t.type==='inc'?'Income':'Expense'))}</div>`+
+    `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
   const nm=dName(sel);$('sd').innerHTML='📌 Month '+(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button>';
@@ -324,13 +327,13 @@ $('fm').onsubmit=async e=>{
   $('am').value='';$('nt').value='';refresh();
 };
 
-/* done / move */
+/* done / move (sirf edit dialog se) */
 async function toggleDone(id){
   const t=data.find(x=>x.id===id);if(!t)return;
   const items=data.filter(x=>x.day===t.day);
   for(let k=0;k<items.length;k++){const x=items[k];
     if((x.ord||0)!==k+1||x.id===id)await put('tx',Object.assign({},x,{ord:k+1,done:x.id===id?!t.done:!!x.done}));}
-  refresh();
+  await refresh();
 }
 async function moveEntry(id,dir){
   const t=data.find(x=>x.id===id);if(!t||t.done)return;
@@ -338,13 +341,10 @@ async function moveEntry(id,dir){
   if(j<0||j>=items.length||items[j].done)return;
   const arr=items.slice();arr.splice(j,0,arr.splice(i,1)[0]);
   for(let k=0;k<arr.length;k++)if((arr[k].ord||0)!==k+1)await put('tx',Object.assign({},arr[k],{ord:k+1}));
-  refresh();
+  await refresh();
 }
-$('list').onclick=e=>{
-  const c=e.target.closest('[data-done]');if(c)return toggleDone(+c.dataset.done);
-  const u=e.target.closest('[data-up]');if(u)return moveEntry(+u.dataset.up,-1);
-  const w=e.target.closest('[data-dn]');if(w)return moveEntry(+w.dataset.dn,1);
-};
+$('mup').onclick=()=>moveEntry(editId,-1);
+$('mdn').onclick=()=>moveEntry(editId,1);
 
 /* entry edit */
 function openEdit(e){
@@ -352,7 +352,7 @@ function openEdit(e){
   const r=e.target.closest('.row');if(!r)return;
   const t=data.find(x=>String(x.id)===r.dataset.id);if(!t)return;
   editId=t.id;$('ed').value=t.day;$('et').value=t.type;$('ea').value=t.amt;$('en').value=t.note||'';
-  const fr=!!t.done;['ed','et','ea','en'].forEach(i=>$(i).disabled=fr);
+  const fr=!!t.done;['ed','et','ea','en','edone'].forEach(i=>$(i).disabled=fr);$('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
   resetArm($('dl'),'Delete');$('dlg').showModal();
 }
@@ -363,13 +363,19 @@ $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
   const p=page();if(d>p.days){p.days=d;await put('pages',p)}
-  await put('tx',Object.assign({},t,{day:d,type:$('et').value,amt,note:$('en').value.trim()}));
+  const nord=d!==t.day?Math.max(0,...all.filter(x=>x.page===pid&&x.day===d).map(x=>x.ord||0))+1:t.ord;
+  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked}));
   $('dlg').close();refresh();
 };
 $('dl').onclick=e=>arm(e.target,async()=>{await del('tx',editId);$('dlg').close();refresh()},'Delete');
 
 /* page add/edit/delete */
 const COLS=['','#2563eb','#7c3aed','#db2777','#ea580c','#0d9488','#0891b2','#b45309','#475569','#4338ca'];
+const BGS=['','#fef3c7','#dcfce7','#e0f2fe','#fce7f3','#ede9fe','#f1f5f9','#1e293b','#3b2a14','#0f2e22','#2a1a3a'];
+let pBg='';
+function drawBg(){$('pbg').innerHTML=BGS.map(c=>`<button type="button" class="swb${c===pBg?' on':''}" data-b="${c}" style="background:${c||'var(--bg)'}" title="${c||'Default'}"></button>`).join('')+`<input type="color" id="pbcus" value="${pBg||'#f5f6f8'}" title="Apna background">`}
+$('pbg').onclick=e=>{const b=e.target.closest('[data-b]');if(b){pBg=b.dataset.b;drawBg()}};
+$('pbg').onchange=e=>{if(e.target.id==='pbcus'){pBg=e.target.value;drawBg()}};
 let pColor='';
 const autoColor=()=>COLS.slice(1).find(c=>!pages.some(p=>p.color===c))||COLS[1+pages.length%(COLS.length-1)];
 function drawSw(){$('pcol').innerHTML=COLS.map(c=>`<button type="button" class="swb${c===pColor?' on':''}" data-c="${c}" style="background:${c||'#2563eb'}" title="${c||'Default'}"></button>`).join('')+`<input type="color" id="pcus" value="${pColor||'#2563eb'}" title="Apna rang chunein">`}
@@ -381,7 +387,7 @@ function openPage(daysOnly){
   $('pname').value=p?p.name:'Page '+(pages.length+1);
   $('pdays').value=p?p.days:30;
   $('pdl').style.display=p?'':'none';
-  pColor=p?(p.color||''):autoColor();drawSw();
+  pColor=p?(p.color||''):autoColor();drawSw();pBg=(p&&p.bg)||'';drawBg();
   resetArm($('pdl'),'Delete');$('pmsg').textContent='';$('pdlg').showModal();
   if(daysOnly)$('pdays').focus();
 }
@@ -397,8 +403,8 @@ $('psv').onclick=async()=>{
   if(pEditId){
     const p=pages.find(x=>x.id===pEditId);
     const maxD=Math.max(1,...all.filter(t=>t.page===p.id).map(t=>t.day));
-    p.name=name;p.days=Math.max(days,maxD);p.color=pColor;await put('pages',p);
-  }else{pid=await put('pages',{name,days,color:pColor});sel=1;mo=0}
+    p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;await put('pages',p);
+  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg});sel=1;mo=0}
   $('pdlg').close();refresh();
 };
 $('pdl').onclick=e=>arm(e.target,async()=>{
@@ -454,7 +460,7 @@ $('ci').onclick=()=>{if($('ctxt').value.trim())importCSV($('ctxt').value)};
 
 /* ---------- Google Sheet (Admin/Master) Sync ---------- */
 const SCRIPT_LINES=[
-'var KEY="__KEY__",PH=["UID","Page","Color","DayNames"],EH=["UID","Page","Day","Type","Amount","Detail","Balance","Done","Order"];',
+'var KEY="__KEY__",PH=["UID","Page","Color","DayNames","Bg"],EH=["UID","Page","Day","Type","Amount","Detail","Balance","Done","Order"];',
 'function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}',
 'function sh(n,h){var s=SpreadsheetApp.getActiveSpreadsheet(),x=s.getSheetByName(n)||s.insertSheet(n);if(x.getLastRow()==0)x.appendRow(h);return x;}',
 'function rows(x){var v=x.getDataRange().getValues();v.shift();return v;}',
@@ -468,7 +474,7 @@ const SCRIPT_LINES=[
 ' var L=LockService.getScriptLock();L.waitLock(20000);',
 ' try{',
 ' var sn={},su={};',
-' var P=rows(sh("Pages",PH)).filter(function(r){return r[1]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),String(r[2]||""),String(r[3]||"")];}).filter(function(r){if(sn[r[1]])return false;sn[r[1]]=1;return true;});',
+' var P=rows(sh("Pages",PH)).filter(function(r){return r[1]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),String(r[2]||""),String(r[3]||""),String(r[4]||"")];}).filter(function(r){if(sn[r[1]])return false;sn[r[1]]=1;return true;});',
 ' var E=rows(sh("Entries",EH)).filter(function(r){return r[1]!==""&&r[4]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),Number(r[2]),/^i/i.test(r[3])?"Income":"Expense",Number(r[4]),String(r[5]),Number(r[6])||0,dn(r[7])?"Yes":"",Number(r[8])||0];}).filter(function(r){if(su[r[0]])return false;su[r[0]]=1;return true;});',
 ' var s0=JSON.stringify([P,E]);',
 ' var dead={},gone={};(d.del||[]).forEach(function(u){dead[u]=1;});',
@@ -477,21 +483,21 @@ const SCRIPT_LINES=[
 ' E=E.filter(function(r){return !dead[r[0]]&&!gone[r[1]];});',
 ' (d.pages||[]).forEach(function(p){',
 '  var r=P.filter(function(x){return x[0]===p.uid;})[0];',
-'  if(r){if(r[1]!==p.name&&!P.some(function(x){return x[1]===p.name;})){E.forEach(function(x){if(x[1]===r[1])x[1]=p.name;});r[1]=p.name;}r[2]=p.color||"";r[3]=p.names||"";}',
-'  else if(!P.some(function(x){return x[1]===p.name;}))P.push([p.uid,p.name,p.color||"",p.names||""]);',
+'  if(r){if(r[1]!==p.name&&!P.some(function(x){return x[1]===p.name;})){E.forEach(function(x){if(x[1]===r[1])x[1]=p.name;});r[1]=p.name;}r[2]=p.color||"";r[3]=p.names||"";r[4]=p.bg||"";}',
+'  else if(!P.some(function(x){return x[1]===p.name;}))P.push([p.uid,p.name,p.color||"",p.names||"",p.bg||""]);',
 ' });',
 ' (d.tx||[]).forEach(function(t){',
 '  var n=[t.uid,t.page,Number(t.day),t.type,Number(t.amt),t.note,0,t.done?"Yes":"",Number(t.ord)||0],r=E.filter(function(x){return x[0]===t.uid;})[0];',
 '  if(r){for(var k=0;k<9;k++)if(k!=6)r[k]=n[k];}else E.push(n);',
 ' });',
 ' var names={};P.forEach(function(r){names[r[1]]=1;});',
-' E.forEach(function(r){if(!names[r[1]]){P.push([uid(),r[1],"",""]);names[r[1]]=1;}});',
+' E.forEach(function(r){if(!names[r[1]]){P.push([uid(),r[1],"","",""]);names[r[1]]=1;}});',
 ' if(d.order){P.sort(function(a,b){var i=d.order.indexOf(a[0]),j=d.order.indexOf(b[0]);return (i<0?999:i)-(j<0?999:j);});}',
 ' E.forEach(function(r,i){r.i=i;});',
 ' E.sort(function(a,b){return a[1]<b[1]?-1:a[1]>b[1]?1:(a[2]-b[2])||(a[8]-b[8])||(a.i-b.i);});',
 ' var bal={};E.forEach(function(r){bal[r[1]]=(bal[r[1]]||0)+(r[3]==="Income"?1:-1)*r[4];r[6]=Math.round(bal[r[1]]*100)/100;});',
 ' if(JSON.stringify([P,E])!==s0){put(sh("Pages",PH),PH,P);put(sh("Entries",EH),EH,E);}',
-' return out({ok:true,pages:P.map(function(r){return {uid:r[0],name:r[1],color:r[2],names:r[3]};}),tx:E.map(function(r){return {uid:r[0],page:r[1],day:r[2],type:r[3],amt:r[4],note:r[5],done:r[7]==="Yes",ord:r[8]};})});',
+' return out({ok:true,pages:P.map(function(r){return {uid:r[0],name:r[1],color:r[2],names:r[3],bg:r[4]};}),tx:E.map(function(r){return {uid:r[0],page:r[1],day:r[2],type:r[3],amt:r[4],note:r[5],done:r[7]==="Yes",ord:r[8]};})});',
 ' }finally{L.releaseLock();}',
 '}'];
 let firstSync=false,cfg={url:'',key:''},syncTm=null,syncing=false,rev=0,tombMem=[];
@@ -534,7 +540,7 @@ async function syncNow(){
     const pn={};pages.forEach(p=>pn[p.id]=p.name);
     const sentDel=getTombs(),r0=rev;
     const body={key:cfg.key,del:sentDel,order:orderDirty?pages.map(p=>p.uid):null,
-      pages:pages.filter(p=>p.d).map(p=>({uid:p.uid,name:p.name,color:p.color||'',names:JSON.stringify(p.names||{})})),
+      pages:pages.filter(p=>p.d).map(p=>({uid:p.uid,name:p.name,color:p.color||'',bg:p.bg||'',names:JSON.stringify(p.names||{})})),
       tx:all.filter(t=>t.d&&pn[t.page]).map(t=>({uid:t.uid,page:pn[t.page],day:t.day,type:t.type==='inc'?'Income':'Expense',amt:t.amt,note:t.note||'',done:!!t.done,ord:t.ord||0}))};
     const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const j=await r.json();if(!j.ok)throw new Error(j.error);
@@ -543,9 +549,9 @@ async function syncNow(){
     const lp={},lt={},su={},tu={},idn={};let ch=false;
     pages.forEach(p=>lp[p.uid]=p);all.forEach(t=>lt[t.uid]=t);
     for(let i=0;i<j.pages.length;i++){const p=j.pages[i];
-      su[p.uid]=1;const o=lp[p.uid],pc=p.color||'';let pnm={};try{pnm=JSON.parse(p.names||'{}')||{}}catch(e){}
-      const diff=!o||o.name!==p.name||o.ord!==i||(o.color||'')!==pc||JSON.stringify(o.names||{})!==JSON.stringify(pnm);
-      if(diff||o.d){if(diff)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,ord:i,color:pc,names:pnm,d:0}),1)}
+      su[p.uid]=1;const o=lp[p.uid],pc=p.color||'',pb=p.bg||'';let pnm={};try{pnm=JSON.parse(p.names||'{}')||{}}catch(e){}
+      const diff=!o||o.name!==p.name||o.ord!==i||(o.color||'')!==pc||(o.bg||'')!==pb||JSON.stringify(o.names||{})!==JSON.stringify(pnm);
+      if(diff||o.d){if(diff)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,ord:i,color:pc,bg:pb,names:pnm,d:0}),1)}
       else idn[p.name]=o.id;
     }
     for(const t of j.tx){
