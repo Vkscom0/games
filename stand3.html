@@ -132,7 +132,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li><b>Day ka naam:</b> calendar ke din par double tap karein ya din ke neeche "✎ Day naam" dabayein. Khaali chhod kar Save karne par default naam (Aaj/Kal) wapas aata hai.</li>
         <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
         <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
-        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain.</li>
+        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat option entry edit dialog (double tap) mein bhi milta hai.</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
         <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 60 sec, aur app khulte hi).</li>
@@ -156,6 +156,14 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
     <label>Amount</label><input id="ea" type="number" min="0" step="any">
     <label>Detail</label><input id="en">
     <label class="ckl" style="margin-top:4px"><input type="checkbox" id="edone" class="ck"> 🔒 Done (freeze karein)</label>
+    <label class="ckl" id="erl"><input type="checkbox" id="erp" class="ck"> 🔁 Repeat karein</label>
+    <div class="rpbox" id="erpbox">
+      <select id="ertype" style="grid-column:1/-1"><option value="d">Daily</option><option value="w">Weekly</option><option value="m">Monthly</option></select>
+      <input id="ertill" type="number" min="1" placeholder="Till Day (jaise 60)">
+      <input id="erevery" type="number" min="1" value="1" placeholder="Har kitne baad">
+      <div class="hint" style="grid-column:1/-1">Daily = har N din · Weekly = har N×7 din · Monthly = har N×31 din. Is entry ke din se aage "Till Day" tak nayi entries banengi (jo din pehle se bani hain wahan dobara nahi).</div>
+    </div>
+    <div class="mut" id="ermsg" style="color:var(--r)"></div>
     <div style="display:flex;gap:8px" id="mvrow"><button class="btn gray" id="mup" style="flex:1">▲ Upar</button><button class="btn gray" id="mdn" style="flex:1">▼ Neeche</button></div>
   </div>
   <div class="dg"><button class="btn ba" id="sv">Save</button><button class="btn ba" id="uf" style="display:none">🔓 Unfreeze</button><button class="btn br" id="dl">Delete</button><button class="btn gray" id="cn">Cancel</button></div>
@@ -352,10 +360,11 @@ function openEdit(e){
   const r=e.target.closest('.row');if(!r)return;
   const t=data.find(x=>String(x.id)===r.dataset.id);if(!t)return;
   editId=t.id;$('ed').value=t.day;$('et').value=t.type;$('ea').value=t.amt;$('en').value=t.note||'';
-  const fr=!!t.done;['ed','et','ea','en','edone'].forEach(i=>$(i).disabled=fr);$('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
+  const fr=!!t.done;['ed','et','ea','en','edone','erp'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';$('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
   resetArm($('dl'),'Delete');$('dlg').showModal();
 }
+$('erp').onchange=()=>$('erpbox').classList.toggle('on',$('erp').checked);
 $('uf').onclick=async()=>{await toggleDone(editId);$('dlg').close()};
 $('list').ondblclick=openEdit;$('v2').ondblclick=openEdit;
 $('cn').onclick=()=>$('dlg').close();
@@ -363,8 +372,22 @@ $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
   const p=page();if(d>p.days){p.days=d;await put('pages',p)}
+  let rdays=[],rid=t.rid;
+  if($('erp').checked){
+    const till=parseInt($('ertill').value),step=Math.max(1,parseInt($('erevery').value)||1)*({d:1,w:7,m:31}[$('ertype').value]);
+    if(!(till>d)){$('ermsg').textContent='Till Day, is entry ke din (Day '+d+') se bada hona chahiye.';return}
+    for(let x=d+step;x<=till&&rdays.length<500;x+=step)rdays.push(x);
+    rid=rid||uid();
+  }
   const nord=d!==t.day?Math.max(0,...all.filter(x=>x.page===pid&&x.day===d).map(x=>x.ord||0))+1:t.ord;
-  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked}));
+  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid}));
+  if(rdays.length){
+    const have=new Set(all.filter(x=>x.page===pid&&x.rid===rid).map(x=>x.day));let n=0;
+    for(const x of rdays){if(have.has(x))continue;
+      const mx=Math.max(0,...all.filter(y=>y.page===pid&&y.day===x).map(y=>y.ord||0));
+      await put('tx',{page:pid,day:x,type:$('et').value,amt,note:$('en').value.trim(),ord:mx+1,rid});n++}
+    $('rmsg').textContent='🔁 '+n+' nayi entries add hui (Day '+rdays[0]+' se Day '+rdays[rdays.length-1]+' tak).';
+  }
   $('dlg').close();refresh();
 };
 $('dl').onclick=e=>arm(e.target,async()=>{await del('tx',editId);$('dlg').close();refresh()},'Delete');
