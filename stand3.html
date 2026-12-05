@@ -65,7 +65,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
 .ck{width:20px;height:20px;padding:0;flex:0 0 auto;accent-color:var(--ac)}
 .ckl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)}
 .rpbox{display:none}.rpbox.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row.done{opacity:.7}
+.row.done,.row.cp{opacity:.7;filter:saturate(.5)}
 .mv{display:flex;flex-direction:column;gap:2px}
 .mv button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:0 9px;font-size:11px;line-height:17px}
 .ft{font-size:13px;line-height:1.5}
@@ -132,7 +132,7 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li><b>Day ka naam:</b> calendar ke din par double tap karein ya din ke neeche "✎ Day naam" dabayein. Khaali chhod kar Save karne par default naam (Aaj/Kal) wapas aata hai.</li>
         <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
         <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
-        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat option entry edit dialog (double tap) mein bhi milta hai.</li>
+        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
         <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 60 sec, aur app khulte hi).</li>
@@ -275,8 +275,19 @@ function drawCal(){
   }
   $('cal').innerHTML=h;
 }
+const RU={d:1,w:7,m:31};
+function repGroup(t){return all.filter(x=>x.page===t.page&&x.rid&&x.rid===t.rid).sort((p,q)=>p.day-q.day||p.id-q.id)}
+function isCopy(t){return !!t.cp||(!!t.rid&&!t.rep&&repGroup(t).some(x=>x.day<t.day||(x.day===t.day&&x.id<t.id)))}
+function inferRep(t){
+  if(!t.rid||isCopy(t))return null;
+  const g=repGroup(t);if(g.length<2)return null;
+  const st=g[1].day-g[0].day,ty=st%31===0?'m':st%7===0?'w':'d';
+  return {type:ty,every:Math.max(1,Math.round(st/RU[ty])),till:g[g.length-1].day};
+}
+const getRep=t=>t.rep||inferRep(t);
 function rowHTML(t){
-  return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n">${t.done?'🔒 ':''}${esc(t.note||(t.type==='inc'?'Income':'Expense'))}</div>`+
+  const cp=isCopy(t),ic=t.done?'🔒 ':(t.rid?'🔁 ':'');
+  return `<div class="row ${t.type}${t.done?' done':''}${cp?' cp':''}" data-id="${t.id}"><div class="n">${ic}${esc(t.note||(t.type==='inc'?'Income':'Expense'))}</div>`+
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
@@ -329,8 +340,9 @@ $('fm').onsubmit=async e=>{
     if(!(till>sel)){$('rmsg').textContent='Till Day, abhi ke din (Day '+sel+') se bada hona chahiye.';return}
     for(let d=sel+step;d<=till&&days.length<500;d+=step)days.push(d);
   }
-  const rid=days.length>1?uid():undefined;
-  for(const d of days){const mx=Math.max(0,...data.filter(x=>x.day===d).map(x=>x.ord||0));await put('tx',{page:pid,day:d,type:btnType,amt,note,ord:mx+1,rid})}
+  const repCfg=$('rp').checked?{type:$('rtype').value,every:Math.max(1,parseInt($('revery').value)||1),till:parseInt($('rtill').value)}:null;
+  const rid=repCfg?uid():undefined;
+  for(let i=0;i<days.length;i++){const d=days[i],mx=Math.max(0,...data.filter(x=>x.day===d).map(x=>x.ord||0));await put('tx',{page:pid,day:d,type:btnType,amt,note,ord:mx+1,rid,rep:i===0&&repCfg?repCfg:undefined,cp:i>0?true:undefined})}
   if(days.length>1){$('rmsg').textContent='🔁 '+days.length+' entries add hui (Day '+days[0]+' se Day '+days[days.length-1]+').';$('rp').checked=false;$('rpbox').classList.remove('on')}
   $('am').value='';$('nt').value='';refresh();
 };
@@ -360,7 +372,10 @@ function openEdit(e){
   const r=e.target.closest('.row');if(!r)return;
   const t=data.find(x=>String(x.id)===r.dataset.id);if(!t)return;
   editId=t.id;$('ed').value=t.day;$('et').value=t.type;$('ea').value=t.amt;$('en').value=t.note||'';
-  const fr=!!t.done;['ed','et','ea','en','edone','erp'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';$('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
+  const fr=!!t.done;['ed','et','ea','en','edone','erp'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';
+  const cpy=isCopy(t);$('ermsg').style.color=cpy?'var(--mut)':'var(--r)';
+  if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
+  else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}$('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
   resetArm($('dl'),'Delete');$('dlg').showModal();
 }
@@ -372,21 +387,21 @@ $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
   const p=page();if(d>p.days){p.days=d;await put('pages',p)}
-  let rdays=[],rid=t.rid;
+  let rdays=[],rid=t.rid,repCfg=isCopy(t)?t.rep:null;
   if($('erp').checked){
     const till=parseInt($('ertill').value),step=Math.max(1,parseInt($('erevery').value)||1)*({d:1,w:7,m:31}[$('ertype').value]);
     if(!(till>d)){$('ermsg').textContent='Till Day, is entry ke din (Day '+d+') se bada hona chahiye.';return}
     for(let x=d+step;x<=till&&rdays.length<500;x+=step)rdays.push(x);
-    rid=rid||uid();
+    rid=rid||uid();repCfg={type:$('ertype').value,every:Math.max(1,parseInt($('erevery').value)||1),till};
   }
   const nord=d!==t.day?Math.max(0,...all.filter(x=>x.page===pid&&x.day===d).map(x=>x.ord||0))+1:t.ord;
-  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid}));
+  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined}));
   if(rdays.length){
     const have=new Set(all.filter(x=>x.page===pid&&x.rid===rid).map(x=>x.day));let n=0;
     for(const x of rdays){if(have.has(x))continue;
       const mx=Math.max(0,...all.filter(y=>y.page===pid&&y.day===x).map(y=>y.ord||0));
-      await put('tx',{page:pid,day:x,type:$('et').value,amt,note:$('en').value.trim(),ord:mx+1,rid});n++}
-    $('rmsg').textContent='🔁 '+n+' nayi entries add hui (Day '+rdays[0]+' se Day '+rdays[rdays.length-1]+' tak).';
+      await put('tx',{page:pid,day:x,type:$('et').value,amt,note:$('en').value.trim(),ord:mx+1,rid,cp:true});n++}
+    if(n)$('rmsg').textContent='🔁 '+n+' nayi entries add hui (Day '+rdays[0]+' se Day '+rdays[rdays.length-1]+' tak).';
   }
   $('dlg').close();refresh();
 };
@@ -483,7 +498,7 @@ $('ci').onclick=()=>{if($('ctxt').value.trim())importCSV($('ctxt').value)};
 
 /* ---------- Google Sheet (Admin/Master) Sync ---------- */
 const SCRIPT_LINES=[
-'var KEY="__KEY__",PH=["UID","Page","Color","DayNames","Bg"],EH=["UID","Page","Day","Type","Amount","Detail","Balance","Done","Order"];',
+'var KEY="__KEY__",PH=["UID","Page","Color","DayNames","Bg"],EH=["UID","Page","Day","Type","Amount","Detail","Balance","Done","Order","Repeat"];',
 'function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}',
 'function sh(n,h){var s=SpreadsheetApp.getActiveSpreadsheet(),x=s.getSheetByName(n)||s.insertSheet(n);if(x.getLastRow()==0)x.appendRow(h);return x;}',
 'function rows(x){var v=x.getDataRange().getValues();v.shift();return v;}',
@@ -498,7 +513,7 @@ const SCRIPT_LINES=[
 ' try{',
 ' var sn={},su={};',
 ' var P=rows(sh("Pages",PH)).filter(function(r){return r[1]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),String(r[2]||""),String(r[3]||""),String(r[4]||"")];}).filter(function(r){if(sn[r[1]])return false;sn[r[1]]=1;return true;});',
-' var E=rows(sh("Entries",EH)).filter(function(r){return r[1]!==""&&r[4]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),Number(r[2]),/^i/i.test(r[3])?"Income":"Expense",Number(r[4]),String(r[5]),Number(r[6])||0,dn(r[7])?"Yes":"",Number(r[8])||0];}).filter(function(r){if(su[r[0]])return false;su[r[0]]=1;return true;});',
+' var E=rows(sh("Entries",EH)).filter(function(r){return r[1]!==""&&r[4]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),Number(r[2]),/^i/i.test(r[3])?"Income":"Expense",Number(r[4]),String(r[5]),Number(r[6])||0,dn(r[7])?"Yes":"",Number(r[8])||0,String(r[9]||"")];}).filter(function(r){if(su[r[0]])return false;su[r[0]]=1;return true;});',
 ' var s0=JSON.stringify([P,E]);',
 ' var dead={},gone={};(d.del||[]).forEach(function(u){dead[u]=1;});',
 ' P.forEach(function(r){if(dead[r[0]])gone[r[1]]=1;});',
@@ -510,8 +525,8 @@ const SCRIPT_LINES=[
 '  else if(!P.some(function(x){return x[1]===p.name;}))P.push([p.uid,p.name,p.color||"",p.names||"",p.bg||""]);',
 ' });',
 ' (d.tx||[]).forEach(function(t){',
-'  var n=[t.uid,t.page,Number(t.day),t.type,Number(t.amt),t.note,0,t.done?"Yes":"",Number(t.ord)||0],r=E.filter(function(x){return x[0]===t.uid;})[0];',
-'  if(r){for(var k=0;k<9;k++)if(k!=6)r[k]=n[k];}else E.push(n);',
+'  var n=[t.uid,t.page,Number(t.day),t.type,Number(t.amt),t.note,0,t.done?"Yes":"",Number(t.ord)||0,t.meta||""],r=E.filter(function(x){return x[0]===t.uid;})[0];',
+'  if(r){for(var k=0;k<10;k++)if(k!=6)r[k]=n[k];}else E.push(n);',
 ' });',
 ' var names={};P.forEach(function(r){names[r[1]]=1;});',
 ' E.forEach(function(r){if(!names[r[1]]){P.push([uid(),r[1],"","",""]);names[r[1]]=1;}});',
@@ -520,7 +535,7 @@ const SCRIPT_LINES=[
 ' E.sort(function(a,b){return a[1]<b[1]?-1:a[1]>b[1]?1:(a[2]-b[2])||(a[8]-b[8])||(a.i-b.i);});',
 ' var bal={};E.forEach(function(r){bal[r[1]]=(bal[r[1]]||0)+(r[3]==="Income"?1:-1)*r[4];r[6]=Math.round(bal[r[1]]*100)/100;});',
 ' if(JSON.stringify([P,E])!==s0){put(sh("Pages",PH),PH,P);put(sh("Entries",EH),EH,E);}',
-' return out({ok:true,pages:P.map(function(r){return {uid:r[0],name:r[1],color:r[2],names:r[3],bg:r[4]};}),tx:E.map(function(r){return {uid:r[0],page:r[1],day:r[2],type:r[3],amt:r[4],note:r[5],done:r[7]==="Yes",ord:r[8]};})});',
+' return out({ok:true,pages:P.map(function(r){return {uid:r[0],name:r[1],color:r[2],names:r[3],bg:r[4]};}),tx:E.map(function(r){return {uid:r[0],page:r[1],day:r[2],type:r[3],amt:r[4],note:r[5],done:r[7]==="Yes",ord:r[8],meta:r[9]};})});',
 ' }finally{L.releaseLock();}',
 '}'];
 let firstSync=false,cfg={url:'',key:''},syncTm=null,syncing=false,rev=0,tombMem=[];
@@ -534,6 +549,8 @@ function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__'
 const smsg=t=>{$('smsg').textContent=t};
 const badge=t=>{$('syb').textContent='☁ Sync '+t};
 const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Ye feature sirf download ki hui khata.html file mein chalta hai, claude.ai ke page mein nahi.)';
+const metaOf=t=>(t.rid||t.rep||t.cp)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp}):'';
+const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined}}};
 const pOrd=p=>p.ord!=null?p.ord:1e9+p.id;
 const sortP=a=>a.sort((x,y)=>pOrd(x)-pOrd(y));
 let orderDirty=false,dragId=null;
@@ -564,7 +581,7 @@ async function syncNow(){
     const sentDel=getTombs(),r0=rev;
     const body={key:cfg.key,del:sentDel,order:orderDirty?pages.map(p=>p.uid):null,
       pages:pages.filter(p=>p.d).map(p=>({uid:p.uid,name:p.name,color:p.color||'',bg:p.bg||'',names:JSON.stringify(p.names||{})})),
-      tx:all.filter(t=>t.d&&pn[t.page]).map(t=>({uid:t.uid,page:pn[t.page],day:t.day,type:t.type==='inc'?'Income':'Expense',amt:t.amt,note:t.note||'',done:!!t.done,ord:t.ord||0}))};
+      tx:all.filter(t=>t.d&&pn[t.page]).map(t=>({uid:t.uid,page:pn[t.page],day:t.day,type:t.type==='inc'?'Income':'Expense',amt:t.amt,note:t.note||'',done:!!t.done,ord:t.ord||0,meta:metaOf(t)}))};
     const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const j=await r.json();if(!j.ok)throw new Error(j.error);
     if(rev!==r0){syncing=false;schedSync();return}
@@ -579,9 +596,9 @@ async function syncNow(){
     }
     for(const t of j.tx){
       const amt=+t.amt,day=+t.day;if(!(amt>0)||!(day>=1)||idn[t.page]==null)continue;
-      tu[t.uid]=1;const o=lt[t.uid],type=/^i/i.test(t.type)?'inc':'exp',note=t.note||'',done=!!t.done,ord=+t.ord||0;
-      const same=o&&o.page===idn[t.page]&&o.day===day&&o.type===type&&o.amt===amt&&(o.note||'')===note&&!!o.done===done&&(o.ord||0)===ord;
-      if(!same||o.d){if(!same)ch=true;await put('tx',Object.assign({},o||{},{uid:t.uid,page:idn[t.page],day,type,amt,note,done,ord,d:0}),1)}
+      tu[t.uid]=1;const o=lt[t.uid],type=/^i/i.test(t.type)?'inc':'exp',note=t.note||'',done=!!t.done,ord=+t.ord||0,pm=parseMeta(t.meta);
+      const same=o&&o.page===idn[t.page]&&o.day===day&&o.type===type&&o.amt===amt&&(o.note||'')===note&&!!o.done===done&&(o.ord||0)===ord&&metaOf(o)===metaOf(pm);
+      if(!same||o.d){if(!same)ch=true;await put('tx',Object.assign({},o||{},{uid:t.uid,page:idn[t.page],day,type,amt,note,done,ord,d:0},pm),1)}
     }
     for(const t of all)if(!tu[t.uid]){await del('tx',t.id,1);ch=true}
     for(const p of pages)if(!su[p.uid]){await del('pages',p.id,1);ch=true}
