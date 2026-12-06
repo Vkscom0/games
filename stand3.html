@@ -111,11 +111,12 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <div style="display:flex;gap:6px;margin:6px 0">
           <button class="btn ba" type="button" id="vmic" style="flex:1">🎤 Bolo</button>
           <button class="btn gray" type="button" id="van">🔍 Analyze</button>
+          <button class="btn gray" type="button" id="vpl">🔊 Play</button>
           <button class="btn gray" type="button" id="vcl">Clear</button>
         </div>
         <select id="vlang" style="margin-bottom:6px"><option value="hi-IN">हिन्दी / Hinglish (bolna aur sunna)</option><option value="en-IN">English (India)</option></select>
         <textarea id="vtxt" rows="2" placeholder="Bolo ya yahan likhein: mujhe 500 salary aaye aur 50 chai kharch"></textarea>
-        <div class="mut" id="vmsg"></div>
+        <div class="mut" id="vmsg">Mic na chale to keyboard ke mic 🎤 se bolkar likhein, phir "Analyze" dabayein.</div>
         <div id="vprev"></div>
         <details open>
           <summary style="font-weight:700;color:var(--tx)">⚙ Shabd sudhar aur Keywords</summary>
@@ -189,8 +190,8 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete ho jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
         <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
         <li><b>Search:</b> sabse upar ke box mein detail (jaise "chai"), amount (jaise 500) ya day ka naam likhein. Sabhi pages ki milti entries page aur day ke saath dikhengi; kisi par tap karne se wahi page aur din khul jata hai.</li>
-        <li><b>Entries sunna:</b> kisi din ko chun kar uske title ke paas "🔊 Sunao" dabayein. Wo din ki saari entries, kul income/expense aur balance bolkar sunata hai. Rokne ke liye "⏹ Roko". Bhasha "हिन्दी / English" wale menu se tay hoti hai (wahi jo bolne ke liye hai).</li>
-        <li><b>Awaaz se entry:</b> din chun kar "🎤 Bolo" dabayein aur bolein, jaise <i>"mujhe 500 salary aaye aur 50 chai kharch"</i>. Ruk jane par entries apne aap alag ho kar neeche aati hain (Income/Expense keywords se tay hota hai, koi keyword na mile to Expense). ⇄ se type badlein, ✕ se hatayein, phir "Sab save karein". Doosre din ke liye "day 5" bolein. "2 hazar", "1 lakh" jaise amount bhi samajhta hai. Mic na chale to keyboard ke mic se ya likh kar "Analyze" dabayein. "⚙ Shabd sudhar aur Keywords" mein galat shabd (jaise ai → aaye) aur keywords badal sakte hain (ye sirf is browser mein save hote hain).</li>
+        <li><b>Entries sunna:</b> kisi din ko chun kar entries ki list ke upar "🔊 Is din ki entries sunein" (ya title ke paas "🔊 Sunao") dabayein. Voice box mein likhe/bole hue text ko "🔊 Play" se sun sakte hain. Wo din ki saari entries, kul income/expense aur balance bolkar sunata hai. Rokne ke liye "⏹ Roko". Bhasha "हिन्दी / English" wale menu se tay hoti hai (wahi jo bolne ke liye hai).</li>
+        <li><b>Awaaz se entry:</b> din chun kar "🎤 Bolo" dabayein aur bolein, jaise <i>"mujhe 500 salary aaye aur 50 chai kharch"</i>. Ruk jane par entries apne aap alag ho kar neeche aati hain (Income/Expense keywords se tay hota hai, koi keyword na mile to Expense). ⇄ se type badlein, ✕ se hatayein, phir "Sab save karein". Doosre din ke liye "day 5" bolein. "2 hazar", "1 lakh" jaise amount bhi samajhta hai. Mic na chale to upar jo laal message aata hai wahi karan batata hai (permission, internet ya browser); tab keyboard ke mic 🎤 se bolkar "Analyze" dabayein. Bolkar likhna Chrome mein sabse achha chalta hai, aur internet chahiye. "⚙ Shabd sudhar aur Keywords" mein galat shabd (jaise ai → aaye) aur keywords badal sakte hain (ye sirf is browser mein save hote hain).</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
         <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 60 sec, aur app khulte hi).</li>
@@ -351,9 +352,9 @@ function rowHTML(t){
 function drawList(){
   const nm=dName(sel);$('sd').innerHTML='📌 Month '+(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
   const items=data.filter(t=>t.day===sel),t=dayTotals(sel);
-  $('list').innerHTML=items.length?items.map(x=>rowHTML(x,true)).join('')+
+  $('list').innerHTML=(items.length?`<button type="button" id="spk2" class="btn ba" style="width:100%;margin-bottom:8px">${speaking?'⏹ Roko':'🔊 Is din ki entries sunein'}</button>`:'')+(items.length?items.map(x=>rowHTML(x,true)).join('')+
     `<div class="sum"><span class="g">Income ${money(t.i)}</span><span class="r">Expense ${money(t.e)}</span></div>`
-    :'<div class="mut">Is din koi entry nahi.</div>';
+    :'<div class="mut">Is din koi entry nahi.</div>');
 }
 function drawReport(){
   const days=[...new Set(data.map(t=>t.day))];
@@ -477,7 +478,7 @@ function parseVoice(text,defDay){
 }
 /*VPEND*/
 let vItems=[],rec=null,listening=false;
-const vmsg=t=>{$('vmsg').textContent=t};
+const vmsg=(t,bad)=>{$('vmsg').textContent=t;$('vmsg').style.color=bad?'var(--r)':'var(--mut)';$('vmsg').style.fontWeight=bad?'600':'';if(bad)toast(t.slice(0,90))};
 const vSave=()=>{try{localStorage.setItem('khata_voice',JSON.stringify(VS))}catch(e){}};
 function drawV(){
   $('vprev').innerHTML=vItems.length?vItems.map((it,i)=>`<div class="row ${it.type}" style="cursor:default"><div class="n">${esc(it.note||(it.type==='inc'?'Income':'Expense'))}<span class="b" style="display:block;font-size:11px;color:var(--mut)">Day ${it.day}</span></div><div class="a ${it.type==='inc'?'g':'r'}">${it.type==='inc'?'+':'−'}${money(it.amt)}</div><button type="button" class="chip" data-vt="${i}" style="padding:3px 9px">⇄</button><button type="button" class="chip" data-vx="${i}" style="padding:3px 9px">✕</button></div>`).join('')+
@@ -505,15 +506,24 @@ $('vprev').onclick=async e=>{
   }
 };
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-$('vmic').onclick=()=>{
-  if(!SR){vmsg('❌ Is browser mein voice recognition nahi hai. Keyboard ke mic se bolkar ya likh kar "Analyze" dabayein (Chrome mein best chalta hai).');return}
+const micHelp=()=>location.protocol==='file:'?' (File Chrome mein seedha kholein; Files/WhatsApp ke andar ya claude.ai ke page mein mic band hota hai.)':' (claude.ai ya kisi app ke andar ke page mein mic band hota hai; Chrome mein kholein.)';
+$('vmic').onclick=async()=>{
+  if(!SR){vmsg('❌ Is browser mein bolkar likhna (voice recognition) available nahi hai. Chrome kholein, ya keyboard ke mic 🎤 se bolein aur "Analyze" dabayein.',1);return}
   if(listening){rec.stop();return}
-  rec=new SR();rec.lang=$('vlang').value;rec.interimResults=true;rec.continuous=false;
-  const base=$('vtxt').value.trim();
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';$('vtxt').value=(base?base+' ':'')+t.trim()};
-  rec.onerror=e=>vmsg(e.error==='not-allowed'||e.error==='service-not-allowed'?'❌ Mic ki permission nahi mili. Browser mein mic allow karein (claude.ai ke online page mein mic band hota hai, download ki hui file mein chalega).':'❌ Voice error: '+e.error);
-  rec.onend=()=>{listening=false;$('vmic').textContent='🎤 Bolo';if($('vtxt').value.trim())vAnalyze()};
-  try{rec.start();listening=true;$('vmic').textContent='⏹ Ruko';vmsg('🎙 Sun raha hoon… bolein, phir ruk jayein.')}catch(e){vmsg('❌ '+e.message)}
+  try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='denied'){vmsg('❌ Is site ke liye mic block hai. Address bar ke 🔒/ⓘ par tap karke Microphone "Allow" karein, phir dobara dabayein.',1);return}}catch(e){}
+  rec=new SR();rec.lang=$('vlang').value;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  const base=$('vtxt').value.trim();let got=false;
+  rec.onstart=()=>vmsg('🎙 Mic chalu — ab bolein…');
+  rec.onspeechstart=()=>vmsg('🎙 Awaaz sun raha hoon…');
+  rec.onresult=e=>{got=true;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();$('vtxt').value=(base?base+' ':'')+t;vmsg('🎙 '+t)};
+  rec.onerror=e=>{
+    const m={'not-allowed':'Mic ki permission nahi mili','service-not-allowed':'Is browser ne voice service band rakhi hai','no-speech':'Awaaz nahi suni — mic ke paas thoda zor se bolein','audio-capture':'Mic nahi mila','network':'Internet chahiye (voice recognition online chalta hai)','language-not-supported':'Ye bhasha supported nahi — menu mein doosri bhasha chunein'}[e.error]||('Voice error: '+e.error);
+    vmsg('❌ '+m+(e.error==='not-allowed'||e.error==='service-not-allowed'?micHelp():''),1);
+  };
+  rec.onend=()=>{listening=false;$('vmic').textContent='🎤 Bolo';
+    if(got)vAnalyze();
+    else if(!$('vmsg').textContent.startsWith('❌'))vmsg('❌ Kuch sunai nahi diya. Mic permission check karein ya Chrome mein kholein; ya keyboard ke mic se bolkar "Analyze" dabayein.',1)};
+  try{rec.start();listening=true;$('vmic').textContent='⏹ Ruko'}catch(e){vmsg('❌ '+e.message,1)}
 };
 function drawVS(){
   $('vfl').innerHTML=VS.fix.map((p,i)=>`<span>${esc(p[0])} → ${esc(p[1])}<b data-vf="${i}">✕</b></span>`).join('')||'<span class="mut" style="border:0">Koi nahi</span>';
@@ -527,6 +537,17 @@ const kwDel=e=>{const b=e.target.closest('[data-vk]');if(b){const [ty,i]=b.datas
 $('vkil').onclick=kwDel;$('vkel').onclick=kwDel;
 $('vrst').onclick=()=>{VS=JSON.parse(JSON.stringify(VDEF));vSave();drawVS()};
 drawVS();
+
+/* ---------- likhe hue text ko play karna ---------- */
+$('vpl').onclick=()=>{
+  if(!('speechSynthesis' in window))return toast('Is browser mein awaaz se sunana available nahi hai');
+  if(speechSynthesis.speaking){speechSynthesis.cancel();$('vpl').textContent='🔊 Play';return}
+  const t=$('vtxt').value.trim();if(!t)return toast('Pehle text likhein ya bolein');
+  const lang=$('vlang').value,u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=.95;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
+  u.onend=u.onerror=()=>{$('vpl').textContent='🔊 Play'};
+  speechSynthesis.cancel();$('vpl').textContent='⏹ Roko';speechSynthesis.speak(u);
+};
 
 /* ---------- day list ko sunna (audio) ---------- */
 let speaking=false,toastTm=null;
@@ -612,6 +633,7 @@ function openEdit(e){
 }
 $('erp').onchange=()=>$('erpbox').classList.toggle('on',$('erp').checked);
 $('uf').onclick=async()=>{await toggleDone(editId);$('dlg').close()};
+$('list').onclick=e=>{if(e.target.closest('#spk2'))speakDay()};
 $('list').ondblclick=openEdit;$('v2').ondblclick=openEdit;
 $('cn').onclick=()=>$('dlg').close();
 $('sv').onclick=async()=>{
