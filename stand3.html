@@ -97,7 +97,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
   </div>
   <div class="chips" id="chips"></div>
   <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button></div>
-  <div class="card bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button></span><b id="tb">₹0</b></div>
+  <div class="card bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka hash address copy karein">🔗</button></span><b id="tb">₹0</b></div>
 
   <div id="v1">
     <div class="card">
@@ -173,6 +173,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li>🔍 Search: saare pages ki entries ek saath dhundhein (detail, amount, page ya din ke naam se).</li>
         <li>🔊 Day ki entries awaaz mein sun sakte hain (Sunao button).</li>
         <li>🎤 Awaaz se Entry: bol kar ya likh kar kai entries ek saath jod sakte hain; galat shabd ko sahi karne ki list aur Income/Expense keywords apne hisaab se badal sakte hain.</li>
+        <li>Har page ka apna hash address hai (link kholne par seedha wahi page khulta hai).</li>
         <li>Top par Search: sabhi pages ki entries detail, amount ya day ke naam se dhundh sakte hain; result par tap karke seedha us page aur din par jaa sakte hain.</li>
         <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
         <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
@@ -191,6 +192,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
         <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete ho jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
         <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
+        <li><b>Page ka hash address:</b> balance card mein 🔗 dabane se current page ka address copy hota hai (jaise <i>khata.html#Dukan/5</i>; /5 = Day 5). Page ke "✎ Rename/Delete" dialog mein bhi address aur "pakka address" (naam badalne par na badalne wala) milta hai. Is address ko bookmark ya share karein; kholne par seedha wahi page aur din khulta hai. Aap address bar mein <i>#PageNaam</i> likh kar bhi page badal sakte hain.</li>
         <li><b>Search:</b> sabse upar ke box mein detail (jaise "chai"), amount (jaise 500) ya day ka naam likhein. Sabhi pages ki milti entries page aur day ke saath dikhengi; kisi par tap karne se wahi page aur din khul jata hai.</li>
         <li><b>Entries sunna:</b> kisi din ko chun kar entries ki list ke upar "🔊 Is din ki entries sunein" (ya title ke paas "🔊 Sunao") dabayein. Voice box mein likhe/bole hue text ko "🔊 Play" se sun sakte hain. Wo din ki saari entries, kul income/expense aur balance bolkar sunata hai. Rokne ke liye "⏹ Roko". Bhasha "हिन्दी / English" wale menu se tay hoti hai (wahi jo bolne ke liye hai).</li>
         <li><b>Awaaz se entry:</b> din chun kar "🎤 Bolo" dabayein aur bolein, jaise <i>"mujhe 500 salary aaye aur 50 chai kharch"</i>. Ruk jane par entries apne aap alag ho kar neeche aati hain (Income/Expense keywords se tay hota hai, koi keyword na mile to Expense). ⇄ se type badlein, ✕ se hatayein, phir "Sab save karein". Doosre din ke liye "day 5" bolein. "2 hazar", "1 lakh" jaise amount bhi samajhta hai. Mic na chale to upar jo laal message aata hai wahi karan batata hai (permission, internet ya browser); tab keyboard ke mic 🎤 se bolkar "Analyze" dabayein. Bolkar likhna Chrome mein sabse achha chalta hai, aur internet chahiye. "⚙ Shabd sudhar aur Keywords" mein galat shabd (jaise ai → aaye) aur keywords badal sakte hain (ye sirf is browser mein save hote hain).</li>
@@ -273,6 +275,11 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <label>Page ka background (poore page ka)</label><div class="sw" id="pbg"></div>
     <input id="pdays" type="number" value="30" hidden>
   </div>
+  <div id="plinkbox" style="margin-top:8px">
+    <label>🔗 Page ka hash address</label>
+    <div class="vrow2"><input id="plink" readonly><button class="btn gray" type="button" id="pcopy">📋 Copy</button></div>
+    <div class="mut" id="plink2" style="word-break:break-all;margin-top:4px"></div>
+  </div>
   <div class="mut" id="pmsg" style="color:var(--r);margin-top:6px"></div>
   <div class="dg"><button class="btn ba" id="psv">Save</button><button class="btn br" id="pdl">Delete</button><button class="btn gray" id="pcn">Cancel</button></div>
 </dialog>
@@ -281,7 +288,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 const $=id=>document.getElementById(id);
 const money=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day';
+let db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day',hashPending=true;
 
 /* ---------- IndexedDB ---------- */
 function openDB(){return new Promise(res=>{
@@ -315,6 +322,11 @@ async function refresh(){
   pages=await getAll('pages');sortP(pages);
   if(!pages.length){if(cfg.url&&!firstSync){$('pn').textContent='⏳ Sheet se data aa raha hai…';return}pid=await put('pages',{name:'Page 1',days:30,color:COLS[1]});pages=await getAll('pages')}
   if(!pages.find(p=>p.id===pid))pid=pages[0].id;
+  if(hashPending){
+    const h=parseHash(),hp=h&&findByHash(h.key);
+    if(hp){pid=hp.id;if(h.day>=1)sel=h.day;mo=Math.floor((sel-1)/31);hashPending=false}
+    else if(!h||!cfg.url||firstSync)hashPending=false;
+  }
   all=await getAll('tx');data=all.filter(t=>t.page===pid);
   const bal=compute();
   
@@ -322,7 +334,8 @@ async function refresh(){
   {const c=page().color;c?document.documentElement.style.setProperty('--ac',c):document.documentElement.style.removeProperty('--ac')}
   {const bg=page().bg;bg?document.documentElement.style.setProperty('--pbg',bg):document.documentElement.style.removeProperty('--pbg')}
   $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
-  drawChips();drawCal();drawList();if(tab===2)drawReport();doSearch();if(tab===3)drawSearch();
+  drawChips();drawCal();drawList();if(tab===2)drawReport();doSearch();
+  if(!hashPending)setHash();if(tab===3)drawSearch();
 }
 
 function drawChips(){
@@ -404,7 +417,7 @@ function drawSearch(){
 $('sq').oninput=drawSearch;
 $('sres').onclick=e=>{const r=e.target.closest('[data-go]');if(!r)return;const t=all.find(x=>String(x.id)===r.dataset.go);if(!t)return;
   pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
-$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();setHash();
   if(lastD===d&&now-lastDT<500){lastD=null;return openDay(d)}lastD=d;lastDT=now};
 function openDay(d){nameMode='day';dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
 function openMonth(){nameMode='month';dEdit=mo+1;$('dtitle').textContent='Month '+dEdit+' ka naam';$('dnm').value=((page().names||{})['m'+dEdit])||'';$('ddlg').showModal();$('dnm').focus()}
@@ -554,6 +567,32 @@ $('vpl').onclick=()=>{
   speechSynthesis.cancel();$('vpl').textContent='⏹ Roko';speechSynthesis.speak(u);
 };
 
+/* ---------- page ka hash address ---------- */
+const baseUrl=()=>location.href.split('#')[0];
+const pageLink=p=>baseUrl()+'#'+encodeURIComponent(p.name);
+function parseHash(){
+  let h=location.hash.replace(/^#/,'');if(!h)return null;
+  let day=0;const m=h.match(/^(.*)\/(\d+)$/);if(m){h=m[1];day=+m[2]}
+  try{h=decodeURIComponent(h)}catch(e){}
+  return {key:h.trim().toLowerCase(),day};
+}
+const findByHash=k=>pages.find(p=>(p.uid&&p.uid.toLowerCase()===k)||p.name.trim().toLowerCase()===k);
+function setHash(){try{const p=page();if(p)history.replaceState(null,'','#'+encodeURIComponent(p.name)+'/'+sel)}catch(e){}}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('📋 Address copy ho gaya')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Address copy ho gaya')}catch(_){toast('Copy nahi hua — address select karke copy karein')}ta.remove()}
+}
+function updLink(){
+  const p=pages.find(x=>x.id===pEditId);$('plinkbox').style.display=p?'':'none';if(!p)return;
+  const nm=$('pname').value.trim()||p.name;
+  $('plink').value=baseUrl()+'#'+encodeURIComponent(nm);
+  $('plink2').textContent=p.uid?'Pakka address (naam badalne par bhi wahi rehta hai): '+baseUrl()+'#'+p.uid:'';
+}
+$('pname').addEventListener('input',updLink);
+$('pcopy').onclick=()=>copyText($('plink').value);
+$('plk').onclick=()=>copyText(pageLink(page()));
+window.addEventListener('hashchange',()=>{hashPending=true;refresh()});
+
 /* ---------- day list ko sunna (audio) ---------- */
 let speaking=false,toastTm=null;
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{el.hidden=true},3000)}
@@ -692,7 +731,7 @@ function openPage(daysOnly){
   $('pdays').value=p?p.days:30;
   $('pdl').style.display=p?'':'none';
   pColor=p?(p.color||''):autoColor();drawSw();pBg=(p&&p.bg)||'';drawBg();
-  resetArm($('pdl'),'Delete');$('pmsg').textContent='';$('pdlg').showModal();
+  resetArm($('pdl'),'Delete');$('pmsg').textContent='';updLink();$('pdlg').showModal();
   if(daysOnly)$('pdays').focus();
 }
 $('chips').onclick=e=>{
