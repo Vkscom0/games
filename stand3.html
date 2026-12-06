@@ -62,9 +62,17 @@ label{font-size:12px;color:var(--mut)}
 .d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
 textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
 .row,.d,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.vrow2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;z-index:50;max-width:90vw;text-align:center}
+.vrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.vchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.vchips span{border:1px solid var(--bd);border-radius:14px;padding:2px 9px;font-size:12px}
+.vchips b{margin-left:6px;cursor:pointer;color:var(--mut)}
+.vbox{border:1px dashed var(--bd);border-radius:10px;padding:8px;margin-bottom:10px}
+.vbox summary{cursor:pointer;font-size:13px;color:var(--mut);margin-top:6px}
 .srch{margin-bottom:8px}
-#sres{max-height:55vh;overflow:auto;margin:6px 0 0}
-#sres .n small{display:block;color:var(--mut);font-size:11px}
+#tres{max-height:55vh;overflow:auto;margin:6px 0 0}
+#tres .n small{display:block;color:var(--mut);font-size:11px}
 .ck{width:20px;height:20px;padding:0;flex:0 0 auto;accent-color:var(--ac)}
 .ckl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)}
 .rpbox{display:none}.rpbox.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -83,8 +91,8 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 <body>
 <div class="wrap">
   <div class="srch">
-    <input id="q" type="search" placeholder="🔍 Sabhi pages mein entry dhundein (detail, amount, day)" autocomplete="off">
-    <div id="sres" class="card" hidden></div>
+    <input id="tq" type="search" placeholder="🔍 Sabhi pages mein entry dhundein (detail, amount, day)" autocomplete="off">
+    <div id="tres" class="card" hidden></div>
   </div>
   <div class="chips" id="chips"></div>
   <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button></div>
@@ -98,6 +106,34 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     </div>
     <div class="card">
       <div id="sd" style="font-weight:700;margin-bottom:8px"></div>
+      <div class="vbox">
+        <b style="font-size:14px">🎤 आवाज़ से Entry</b>
+        <div style="display:flex;gap:6px;margin:6px 0">
+          <button class="btn ba" type="button" id="vmic" style="flex:1">🎤 Bolo</button>
+          <button class="btn gray" type="button" id="van">🔍 Analyze</button>
+          <button class="btn gray" type="button" id="vcl">Clear</button>
+        </div>
+        <select id="vlang" style="margin-bottom:6px"><option value="hi-IN">हिन्दी / Hinglish (bolna aur sunna)</option><option value="en-IN">English (India)</option></select>
+        <textarea id="vtxt" rows="2" placeholder="Bolo ya yahan likhein: mujhe 500 salary aaye aur 50 chai kharch"></textarea>
+        <div class="mut" id="vmsg"></div>
+        <div id="vprev"></div>
+        <details open>
+          <summary style="font-weight:700;color:var(--tx)">⚙ Shabd sudhar aur Keywords</summary>
+          <div style="margin:8px 0 0"><b>🔤 शब्द सुधार (galat → sahi)</b></div>
+          <div class="mut">Bolte samay jo shabd galat likha aaye (jaise <b>ai</b>) use sahi shabd (<b>aaye</b>) se jod dein.</div>
+          <div class="vrow"><input id="vfw" placeholder="galat"><input id="vfr" placeholder="sahi"><button class="btn gray" type="button" id="vfa">Add</button></div>
+          <div class="vchips" id="vfl"></div>
+          <div style="margin:10px 0 0"><b>🏷️ Keywords (Income / Expense tay karne ke liye)</b></div>
+          <div class="mut">Phrase jitna lamba, utni pehle pehchan (mujhe aaye &gt; aaye). Koi keyword na mile to Expense mana jata hai.</div>
+          <div class="g" style="margin-top:8px;font-weight:700">Income keywords</div>
+          <div class="vrow2"><input id="vki" placeholder="jaise: mujhe aaye"><button class="btn gray" type="button" id="vkai">Add</button></div>
+          <div class="vchips" id="vkil"></div>
+          <div class="r" style="font-weight:700">Expense keywords</div>
+          <div class="vrow2"><input id="vke" placeholder="jaise: kharch"><button class="btn gray" type="button" id="vkae">Add</button></div>
+          <div class="vchips" id="vkel"></div>
+          <button class="btn gray" type="button" id="vrst" style="margin-top:4px">Default par wapas</button>
+        </details>
+      </div>
       <form id="fm">
         <input class="f" id="nt" placeholder="Detail (jaise: Salary, Chai...)">
         <input class="f" id="am" type="number" min="0" step="any" placeholder="Amount ₹" required>
@@ -117,6 +153,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     </div>
   </div>
   <div id="v2" hidden></div>
+  <div class="toast" id="toast" hidden></div>
   <div id="v3" hidden>
     <div class="card"><input id="sq" type="search" placeholder="🔍 Saare pages mein dhundhein (detail, amount, page, din)…" autocomplete="off"></div>
     <div id="sres"></div>
@@ -132,6 +169,8 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report. Page tab ko move/reorder kar sakte hain, aur har page ka alag rang chun sakte hain.</li>
         <li>Day ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, upar/neeche move kar sakte hain, har page ka background badal sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
         <li>🔍 Search: saare pages ki entries ek saath dhundhein (detail, amount, page ya din ke naam se).</li>
+        <li>🔊 Day ki entries awaaz mein sun sakte hain (Sunao button).</li>
+        <li>🎤 Awaaz se Entry: bol kar ya likh kar kai entries ek saath jod sakte hain; galat shabd ko sahi karne ki list aur Income/Expense keywords apne hisaab se badal sakte hain.</li>
         <li>Top par Search: sabhi pages ki entries detail, amount ya day ke naam se dhundh sakte hain; result par tap karke seedha us page aur din par jaa sakte hain.</li>
         <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
         <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
@@ -150,6 +189,8 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete ho jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
         <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
         <li><b>Search:</b> sabse upar ke box mein detail (jaise "chai"), amount (jaise 500) ya day ka naam likhein. Sabhi pages ki milti entries page aur day ke saath dikhengi; kisi par tap karne se wahi page aur din khul jata hai.</li>
+        <li><b>Entries sunna:</b> kisi din ko chun kar uske title ke paas "🔊 Sunao" dabayein. Wo din ki saari entries, kul income/expense aur balance bolkar sunata hai. Rokne ke liye "⏹ Roko". Bhasha "हिन्दी / English" wale menu se tay hoti hai (wahi jo bolne ke liye hai).</li>
+        <li><b>Awaaz se entry:</b> din chun kar "🎤 Bolo" dabayein aur bolein, jaise <i>"mujhe 500 salary aaye aur 50 chai kharch"</i>. Ruk jane par entries apne aap alag ho kar neeche aati hain (Income/Expense keywords se tay hota hai, koi keyword na mile to Expense). ⇄ se type badlein, ✕ se hatayein, phir "Sab save karein". Doosre din ke liye "day 5" bolein. "2 hazar", "1 lakh" jaise amount bhi samajhta hai. Mic na chale to keyboard ke mic se ya likh kar "Analyze" dabayein. "⚙ Shabd sudhar aur Keywords" mein galat shabd (jaise ai → aaye) aur keywords badal sakte hain (ye sirf is browser mein save hote hain).</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
         <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 60 sec, aur app khulte hi).</li>
@@ -308,7 +349,7 @@ function rowHTML(t){
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
-  const nm=dName(sel);$('sd').innerHTML='📌 Month '+(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button>';
+  const nm=dName(sel);$('sd').innerHTML='📌 Month '+(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
   const items=data.filter(t=>t.day===sel),t=dayTotals(sel);
   $('list').innerHTML=items.length?items.map(x=>rowHTML(x,true)).join('')+
     `<div class="sum"><span class="g">Income ${money(t.i)}</span><span class="r">Expense ${money(t.e)}</span></div>`
@@ -362,7 +403,7 @@ $('sres').onclick=e=>{const r=e.target.closest('[data-go]');if(!r)return;const t
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();
   if(lastD===d&&now-lastDT<500){lastD=null;return openDay(d)}lastD=d;lastDT=now};
 function openDay(d){dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
-$('sd').onclick=e=>{if(e.target.id==='dn')openDay(sel)};
+$('sd').onclick=e=>{if(e.target.id==='dn')openDay(sel);if(e.target.id==='spk')speakDay()};
 $('dcn').onclick=()=>$('ddlg').close();
 $('dsv').onclick=async()=>{const p=page(),v=$('dnm').value.trim();p.names=Object.assign({},p.names);if(v)p.names[dEdit]=v;else delete p.names[dEdit];await put('pages',p);$('ddlg').close();refresh()};
 $('pv').onclick=()=>{if(mo>0){mo--;drawCal()}};$('nx').onclick=()=>{mo++;drawCal()};
@@ -385,9 +426,136 @@ $('fm').onsubmit=async e=>{
   $('am').value='';$('nt').value='';refresh();
 };
 
+/*VP*/
+const VDEF={fix:[['ai','aaye']],
+ inc:['mujhe aaye','aaye','aaya','aayi','mile','mila','mili','salary','income','jama','kamai','credit','received','मुझे आए','आए','आया','मिले','मिला','सैलरी','जमा','कमाई'],
+ exp:['kharch','kharcha','kharche','diye','diya','liye','kharida','kharide','bill','recharge','paid','spent','खर्च','खर्चा','दिए','दिया','लिए','खरीदा','खरीदे','बिल','रिचार्ज']};
+let VS=JSON.parse(JSON.stringify(VDEF));
+try{const x=JSON.parse(localStorage.getItem('khata_voice')||'null');if(x&&x.fix&&x.inc&&x.exp)VS=x}catch(e){}
+const LB='(?<![\\p{L}\\p{M}\\p{N}])',LA='(?![\\p{L}\\p{M}\\p{N}])';
+const escRe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const wre=(ph,fl)=>new RegExp(LB+escRe(ph)+LA,fl||'iu');
+const NUMS='(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)(?:\\s*(hazaar|hazar|hajar|हज़ार|हजार|thousand|k|sau|सौ|hundred|lakh|lac|लाख)'+LA+')?';
+const MUL={hazaar:1e3,hazar:1e3,hajar:1e3,'हज़ार':1e3,'हजार':1e3,thousand:1e3,k:1e3,sau:100,'सौ':100,hundred:100,lakh:1e5,lac:1e5,'लाख':1e5};
+const FILL=new Set(['ka','ki','ke','ko','ne','me','mein','mei','pe','par','se','mujhe','hai','tha','hua','का','की','के','को','ने','में','पर','से','मुझे','है','था','हुआ']);
+const CUR=new RegExp(LB+'(rupaye|rupaya|rupees|rupee|rs|inr|रुपये|रुपए|रुपया)'+LA,'giu');
+const devnum=t=>t.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c));
+function applyFix(t){for(const [w,r] of VS.fix){if(w)t=t.replace(wre(w,'giu'),r)}return t}
+function splitSegs(t){return t.split(/,(?!\d)|(?<!\d),|[;\n।]+|(?:^|\s)(?:aur|और|phir|फिर|and|then)(?=\s|$)/iu).map(x=>(x||'').trim()).filter(Boolean)}
+function chunkSeg(seg){
+  const ms=[...seg.matchAll(new RegExp(NUMS,'giu'))];
+  if(ms.length<2)return [seg];
+  if(!seg.slice(0,ms[0].index).trim())return ms.map((m,i)=>seg.slice(m.index,ms[i+1]?ms[i+1].index:seg.length));
+  let prev=0;return ms.map((m,i)=>{const end=i===ms.length-1?seg.length:m.index+m[0].length;const c=seg.slice(prev,end);prev=end;return c});
+}
+function parseChunk(c,defDay){
+  c=applyFix(devnum(c)).trim();let day=defDay;
+  const dm=c.match(/(?:day|दिन)\s*(\d+)/iu);if(dm){day=+dm[1];c=c.replace(dm[0],' ')}
+  const m=new RegExp(NUMS,'iu').exec(c);if(!m)return null;
+  const amt=parseFloat(m[1].replace(/,/g,''))*(MUL[(m[2]||'').toLowerCase()]||1);
+  if(!(amt>0)||!(day>=1))return null;
+  let rest=c.replace(m[0],' ').replace(CUR,' ').replace(/₹/g,' ');
+  const hits=[];
+  for(const [list,ty] of [[VS.inc,'inc'],[VS.exp,'exp']])for(const ph of list)if(ph&&wre(ph).test(rest))hits.push({ph,ty});
+  hits.sort((a,b)=>b.ph.length-a.ph.length);
+  const best=hits[0];
+  for(const h of hits)rest=rest.replace(wre(h.ph,'giu'),' ');
+  const tk=rest.split(/\s+/).filter(Boolean);
+  while(tk.length&&FILL.has(tk[0].toLowerCase()))tk.shift();
+  while(tk.length&&FILL.has(tk[tk.length-1].toLowerCase()))tk.pop();
+  let note=tk.join(' ')||(best?best.ph:'');
+  note=note.charAt(0).toUpperCase()+note.slice(1);
+  return {day,type:best?best.ty:'exp',amt,note};
+}
+function parseVoice(text,defDay){
+  const out=[];
+  for(let seg of splitSegs(devnum(text))){
+    let d=defDay;const dm=seg.match(/(?:day|दिन)\s*(\d+)/iu);if(dm){d=+dm[1];seg=seg.replace(dm[0],' ')}
+    for(const ch of chunkSeg(seg)){const it=parseChunk(ch,d);if(it)out.push(it)}
+  }
+  return out;
+}
+/*VPEND*/
+let vItems=[],rec=null,listening=false;
+const vmsg=t=>{$('vmsg').textContent=t};
+const vSave=()=>{try{localStorage.setItem('khata_voice',JSON.stringify(VS))}catch(e){}};
+function drawV(){
+  $('vprev').innerHTML=vItems.length?vItems.map((it,i)=>`<div class="row ${it.type}" style="cursor:default"><div class="n">${esc(it.note||(it.type==='inc'?'Income':'Expense'))}<span class="b" style="display:block;font-size:11px;color:var(--mut)">Day ${it.day}</span></div><div class="a ${it.type==='inc'?'g':'r'}">${it.type==='inc'?'+':'−'}${money(it.amt)}</div><button type="button" class="chip" data-vt="${i}" style="padding:3px 9px">⇄</button><button type="button" class="chip" data-vx="${i}" style="padding:3px 9px">✕</button></div>`).join('')+
+    `<div class="hint">⇄ se Income/Expense badlein, ✕ se hatayein.</div><button type="button" class="btn bi" id="vsave" style="width:100%">✔ Sab save karein (${vItems.length})</button>`:'';
+}
+function vAnalyze(){
+  const t=$('vtxt').value.trim();
+  if(!t){vmsg('Pehle bolein ya likhein.');return}
+  vItems=parseVoice(t,sel);drawV();
+  vmsg(vItems.length?'✅ '+vItems.length+' entry mili. Check karke save karein.':'❌ Koi amount nahi mila. Amount ke saath bolein, jaise "50 chai kharch".');
+}
+$('van').onclick=vAnalyze;
+$('vcl').onclick=()=>{$('vtxt').value='';vItems=[];drawV();vmsg('')};
+$('vprev').onclick=async e=>{
+  const tg=e.target.closest('[data-vt]'),xx=e.target.closest('[data-vx]');
+  if(tg){const it=vItems[+tg.dataset.vt];it.type=it.type==='inc'?'exp':'inc';return drawV()}
+  if(xx){vItems.splice(+xx.dataset.vx,1);return drawV()}
+  if(e.target.id==='vsave'){
+    const mx={};
+    for(const it of vItems){
+      if(mx[it.day]==null)mx[it.day]=Math.max(0,...data.filter(x=>x.day===it.day).map(x=>x.ord||0));
+      mx[it.day]++;await put('tx',{page:pid,day:it.day,type:it.type,amt:it.amt,note:it.note,ord:mx[it.day]});
+    }
+    const n=vItems.length;vItems=[];$('vtxt').value='';drawV();vmsg('✅ '+n+' entries save ho gayi.');refresh();
+  }
+};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('vmic').onclick=()=>{
+  if(!SR){vmsg('❌ Is browser mein voice recognition nahi hai. Keyboard ke mic se bolkar ya likh kar "Analyze" dabayein (Chrome mein best chalta hai).');return}
+  if(listening){rec.stop();return}
+  rec=new SR();rec.lang=$('vlang').value;rec.interimResults=true;rec.continuous=false;
+  const base=$('vtxt').value.trim();
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';$('vtxt').value=(base?base+' ':'')+t.trim()};
+  rec.onerror=e=>vmsg(e.error==='not-allowed'||e.error==='service-not-allowed'?'❌ Mic ki permission nahi mili. Browser mein mic allow karein (claude.ai ke online page mein mic band hota hai, download ki hui file mein chalega).':'❌ Voice error: '+e.error);
+  rec.onend=()=>{listening=false;$('vmic').textContent='🎤 Bolo';if($('vtxt').value.trim())vAnalyze()};
+  try{rec.start();listening=true;$('vmic').textContent='⏹ Ruko';vmsg('🎙 Sun raha hoon… bolein, phir ruk jayein.')}catch(e){vmsg('❌ '+e.message)}
+};
+function drawVS(){
+  $('vfl').innerHTML=VS.fix.map((p,i)=>`<span>${esc(p[0])} → ${esc(p[1])}<b data-vf="${i}">✕</b></span>`).join('')||'<span class="mut" style="border:0">Koi nahi</span>';
+  for(const [ty,id] of [['inc','vkil'],['exp','vkel']])$(id).innerHTML=VS[ty].map((k,i)=>`<span class="${ty==='inc'?'g':'r'}">${esc(k)}<b data-vk="${ty}:${i}">✕</b></span>`).join('')||'<span class="mut" style="border:0">Koi nahi</span>';
+}
+$('vfa').onclick=()=>{const w=$('vfw').value.trim().toLowerCase(),r=$('vfr').value.trim();if(!w||!r)return toast('Galat aur sahi dono shabd likhein');VS.fix.push([w,r]);$('vfw').value='';$('vfr').value='';vSave();drawVS()};
+function addKw(ty,id){const k=$(id).value.trim().toLowerCase();if(!k)return;if(VS[ty].includes(k))return toast('Ye keyword pehle se hai');VS[ty].push(k);$(id).value='';vSave();drawVS()}
+$('vkai').onclick=()=>addKw('inc','vki');$('vkae').onclick=()=>addKw('exp','vke');
+$('vfl').onclick=e=>{const b=e.target.closest('[data-vf]');if(b){VS.fix.splice(+b.dataset.vf,1);vSave();drawVS()}};
+const kwDel=e=>{const b=e.target.closest('[data-vk]');if(b){const [ty,i]=b.dataset.vk.split(':');VS[ty].splice(+i,1);vSave();drawVS()}};
+$('vkil').onclick=kwDel;$('vkel').onclick=kwDel;
+$('vrst').onclick=()=>{VS=JSON.parse(JSON.stringify(VDEF));vSave();drawVS()};
+drawVS();
+
+/* ---------- day list ko sunna (audio) ---------- */
+let speaking=false,toastTm=null;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{el.hidden=true},3000)}
+function dayScript(hi,day,nm,items,close){
+  const sy=n=>String(Math.round(Math.abs(n)*100)/100),neg=n=>n<0?(hi?'माइनस ':'minus '):'';
+  let ti=0,te=0;items.forEach(t=>t.type==='inc'?ti+=t.amt:te+=t.amt);
+  const head=hi?`दिन ${day}${nm?', '+nm:''}.`:`Day ${day}${nm?', '+nm:''}.`;
+  if(!items.length)return head+(hi?' इस दिन कोई entry नहीं है.':' There are no entries on this day.');
+  const lines=items.map((t,i)=>hi?`${i+1}. ${t.note||(t.type==='inc'?'आमदनी':'खर्च')}, ${sy(t.amt)} रुपये, ${t.type==='inc'?'आमदनी':'खर्च'}.`
+    :`${i+1}. ${t.note||(t.type==='inc'?'Income':'Expense')}, ${sy(t.amt)} rupees, ${t.type==='inc'?'income':'expense'}.`);
+  const tail=hi?` कुल आमदनी ${sy(ti)} रुपये, कुल खर्च ${sy(te)} रुपये. बैलेंस ${neg(close)}${sy(close)} रुपये.`
+    :` Total income ${sy(ti)} rupees, total expense ${sy(te)} rupees. Balance ${neg(close)}${sy(close)} rupees.`;
+  return head+(hi?` कुल ${items.length} entries. `:` ${items.length} entries. `)+lines.join(' ')+tail;
+}
+function speakDay(){
+  if(!('speechSynthesis' in window)){toast('Is browser mein awaaz se sunana available nahi hai');return}
+  if(speaking){speechSynthesis.cancel();speaking=false;drawList();return}
+  const lang=$('vlang').value,hi=lang.startsWith('hi');
+  const text=dayScript(hi,sel,dName(sel),data.filter(x=>x.day===sel),balAt(sel)||0);
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.95;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
+  u.onend=u.onerror=()=>{speaking=false;drawList()};
+  speechSynthesis.cancel();speaking=true;drawList();speechSynthesis.speak(u);
+}
+
 /* search (sabhi pages) */
 function doSearch(){
-  const q=$('q').value.trim().toLowerCase(),box=$('sres');
+  const q=$('tq').value.trim().toLowerCase(),box=$('tres');
   if(!q){box.hidden=true;box.innerHTML='';return}
   const qn=q.replace(/[₹,\s]/g,'');
   const hits=[];
@@ -402,11 +570,11 @@ function doSearch(){
     hits.slice(0,100).map(([t,p,dn])=>`<div class="row ${t.type}${t.done?' done':''}" data-sp="${p.id}" data-sd="${t.day}"><div class="n"><small><span style="color:${p.color||'var(--ac)'}">●</span> ${esc(p.name)} · Day ${t.day}${dn?' ('+esc(dn)+')':''}</small>${t.done?'🔒 ':(t.rid?'🔁 ':'')}${esc(t.note||(t.type==='inc'?'Income':'Expense'))}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`).join('')
     :'<div class="mut">Koi entry nahi mili.</div>';
 }
-$('q').oninput=doSearch;
-$('sres').onclick=e=>{
+$('tq').oninput=doSearch;
+$('tres').onclick=e=>{
   const r=e.target.closest('[data-sp]');if(!r)return;
   pid=+r.dataset.sp;sel=+r.dataset.sd;mo=Math.floor((sel-1)/31);
-  $('q').value='';setTab(1);
+  $('tq').value='';setTab(1);
   refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth',block:'center'}));
 };
 
