@@ -62,6 +62,7 @@ label{font-size:12px;color:var(--mut)}
 .d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
 textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
 .row,.d,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.nav #mt{cursor:pointer;flex:1;text-align:center;padding:4px}
 .vrow2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;z-index:50;max-width:90vw;text-align:center}
 .vrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
@@ -168,7 +169,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li>Har din mein Income (green) aur Expense (red), aur calendar ke box mein us din ka closing balance.</li>
         <li>Har entry ke saath running balance, aur upar page ka total balance.</li>
         <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report. Page tab ko move/reorder kar sakte hain, aur har page ka alag rang chun sakte hain.</li>
-        <li>Day ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, upar/neeche move kar sakte hain, har page ka background badal sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
+        <li>Month aur Day dono ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, upar/neeche move kar sakte hain, har page ka background badal sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
         <li>🔍 Search: saare pages ki entries ek saath dhundhein (detail, amount, page ya din ke naam se).</li>
         <li>🔊 Day ki entries awaaz mein sun sakte hain (Sunao button).</li>
         <li>🎤 Awaaz se Entry: bol kar ya likh kar kai entries ek saath jod sakte hain; galat shabd ko sahi karne ki list aur Income/Expense keywords apne hisaab se badal sakte hain.</li>
@@ -184,6 +185,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li><b>Naya page:</b> "+ Naya Page" dabayein. <b>Rename/Delete:</b> page chip par double tap karein ya "✎ Rename/Delete" button dabayein.</li>
         <li><b>Page ka rang aur background:</b> naya page apne aap alag rang leta hai. Page chip par double tap ya "✎ Rename/Delete" kholein; wahan tab/buttons ka rang aur poore page ka background chun sakte hain. Dono Google Sheet mein bhi save hote hain.</li>
         <li><b>Page tab move:</b> page chip ko drag karke doosri jagah chhodein (computer), ya page chun kar ◀ ▶ buttons dabayein (mobile). Naya order Google Sheet mein bhi save hota hai.</li>
+        <li><b>Month ka naam:</b> calendar ke upar month ke title (jaise "Month 1 (Day 1–31) ✎") par tap karein, naam likhein (jaise "Janvari") aur Save karein. Khaali chhodne par default "Month N" wapas aata hai. Naam Google Sheet mein bhi save hota hai.</li>
         <li><b>Day ka naam:</b> calendar ke din par double tap karein ya din ke neeche "✎ Day naam" dabayein. Khaali chhod kar Save karne par default naam (Aaj/Kal) wapas aata hai.</li>
         <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
         <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
@@ -279,7 +281,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 const $=id=>document.getElementById(id);
 const money=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1;
+let db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day';
 
 /* ---------- IndexedDB ---------- */
 function openDB(){return new Promise(res=>{
@@ -301,6 +303,7 @@ const del=(s,id,clean)=>new Promise(res=>{if(!clean){const r=(s==='tx'?all:pages
 
 /* ---------- Logic ---------- */
 const page=()=>pages.find(p=>p.id===pid);
+const mLabel=m=>{const n=(page().names||{})['m'+m];return n?esc(n):'Month '+m};
 function dName(d){const n=page()&&page().names;return (n&&n[d])||(d===1?'Aaj':d===2?'Kal':'')}
 function balAt(d){for(let k=d;k>=1;k--){if(k in closeBal)return closeBal[k]}return null}
 function dayTotals(d){let i=0,e=0;data.forEach(t=>{if(t.day===d){t.type==='inc'?i+=t.amt:e+=t.amt}});return{i,e}}
@@ -326,7 +329,7 @@ function drawChips(){
   $('chips').innerHTML=pages.map(p=>`<button class="chip${p.id===pid?' on':''}" data-p="${p.id}" draggable="true"${p.color?` style="--pc:${p.color};--ac:${p.color}"`:''}>${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
 }
 function drawCal(){
-  const base=mo*31;let h='';$('mt').textContent='Month '+(mo+1)+' (Day '+(base+1)+'–'+(base+31)+')';$('pv').disabled=mo===0;
+  const base=mo*31;let h='';const mn=(page().names||{})['m'+(mo+1)];$('mt').textContent=(mn?mn+' · ':'')+'Month '+(mo+1)+' (Day '+(base+1)+'–'+(base+31)+') ✎';$('mt').title='Month ka naam badlein';$('pv').disabled=mo===0;
   for(let i=1;i<=31;i++){const d=base+i,bl=balAt(d);
     const t=dayTotals(d);
     h+=`<button class="d${d===1?' t':''}${d===sel?' s':''}" data-d="${d}"><b>${i}</b><span class="l">${esc(dName(d)||'Day')}</span>`+
@@ -350,7 +353,7 @@ function rowHTML(t){
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
-  const nm=dName(sel);$('sd').innerHTML='📌 Month '+(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
+  const nm=dName(sel);$('sd').innerHTML='📌 '+mLabel(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
   const items=data.filter(t=>t.day===sel),t=dayTotals(sel);
   $('list').innerHTML=(items.length?`<button type="button" id="spk2" class="btn ba" style="width:100%;margin-bottom:8px">${speaking?'⏹ Roko':'🔊 Is din ki entries sunein'}</button>`:'')+(items.length?items.map(x=>rowHTML(x,true)).join('')+
     `<div class="sum"><span class="g">Income ${money(t.i)}</span><span class="r">Expense ${money(t.e)}</span></div>`
@@ -403,10 +406,12 @@ $('sres').onclick=e=>{const r=e.target.closest('[data-go]');if(!r)return;const t
   pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();
   if(lastD===d&&now-lastDT<500){lastD=null;return openDay(d)}lastD=d;lastDT=now};
-function openDay(d){dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
+function openDay(d){nameMode='day';dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
+function openMonth(){nameMode='month';dEdit=mo+1;$('dtitle').textContent='Month '+dEdit+' ka naam';$('dnm').value=((page().names||{})['m'+dEdit])||'';$('ddlg').showModal();$('dnm').focus()}
+$('mt').onclick=openMonth;
 $('sd').onclick=e=>{if(e.target.id==='dn')openDay(sel);if(e.target.id==='spk')speakDay()};
 $('dcn').onclick=()=>$('ddlg').close();
-$('dsv').onclick=async()=>{const p=page(),v=$('dnm').value.trim();p.names=Object.assign({},p.names);if(v)p.names[dEdit]=v;else delete p.names[dEdit];await put('pages',p);$('ddlg').close();refresh()};
+$('dsv').onclick=async()=>{const p=page(),v=$('dnm').value.trim();p.names=Object.assign({},p.names);const key=nameMode==='month'?'m'+dEdit:dEdit;if(v)p.names[key]=v;else delete p.names[key];await put('pages',p);$('ddlg').close();refresh()};
 $('pv').onclick=()=>{if(mo>0){mo--;drawCal()}};$('nx').onclick=()=>{mo++;drawCal()};
 
 
