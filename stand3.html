@@ -62,12 +62,17 @@ label{font-size:12px;color:var(--mut)}
 .d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
 textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
 .row,.d,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.srch{margin-bottom:8px}
+#sres{max-height:55vh;overflow:auto;margin:6px 0 0}
+#sres .n small{display:block;color:var(--mut);font-size:11px}
 .ck{width:20px;height:20px;padding:0;flex:0 0 auto;accent-color:var(--ac)}
 .ckl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)}
 .rpbox{display:none}.rpbox.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row.done,.row.cp{opacity:.7;filter:saturate(.5)}
 .mv{display:flex;flex-direction:column;gap:2px}
 .mv button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:0 9px;font-size:11px;line-height:17px}
+mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
+.tabs{flex-wrap:wrap}
 .ft{font-size:13px;line-height:1.5}
 .ft summary{font-weight:700;cursor:pointer;font-size:14px;margin-bottom:6px}
 .ft ul{margin:4px 0 10px;padding-left:20px}
@@ -77,8 +82,12 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
 </head>
 <body>
 <div class="wrap">
+  <div class="srch">
+    <input id="q" type="search" placeholder="🔍 Sabhi pages mein entry dhundein (detail, amount, day)" autocomplete="off">
+    <div id="sres" class="card" hidden></div>
+  </div>
   <div class="chips" id="chips"></div>
-  <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button></div>
+  <div class="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button></div>
   <div class="card bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button></span><b id="tb">₹0</b></div>
 
   <div id="v1">
@@ -108,6 +117,10 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
     </div>
   </div>
   <div id="v2" hidden></div>
+  <div id="v3" hidden>
+    <div class="card"><input id="sq" type="search" placeholder="🔍 Saare pages mein dhundhein (detail, amount, page, din)…" autocomplete="off"></div>
+    <div id="sres"></div>
+  </div>
   <footer class="card ft">
     <details open>
       <summary>ℹ️ Features aur Instructions</summary>
@@ -118,6 +131,8 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li>Har entry ke saath running balance, aur upar page ka total balance.</li>
         <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report. Page tab ko move/reorder kar sakte hain, aur har page ka alag rang chun sakte hain.</li>
         <li>Day ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, upar/neeche move kar sakte hain, har page ka background badal sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
+        <li>🔍 Search: saare pages ki entries ek saath dhundhein (detail, amount, page ya din ke naam se).</li>
+        <li>Top par Search: sabhi pages ki entries detail, amount ya day ke naam se dhundh sakte hain; result par tap karke seedha us page aur din par jaa sakte hain.</li>
         <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
         <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
         <li>CSV Import/Export aur Google Sheet (Admin) sync.</li>
@@ -133,6 +148,8 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
         <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
         <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
         <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete ho jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
+        <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
+        <li><b>Search:</b> sabse upar ke box mein detail (jaise "chai"), amount (jaise 500) ya day ka naam likhein. Sabhi pages ki milti entries page aur day ke saath dikhengi; kisi par tap karne se wahi page aur din khul jata hai.</li>
         <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
         <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
         <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 60 sec, aur app khulte hi).</li>
@@ -260,7 +277,7 @@ async function refresh(){
   {const c=page().color;c?document.documentElement.style.setProperty('--ac',c):document.documentElement.style.removeProperty('--ac')}
   {const bg=page().bg;bg?document.documentElement.style.setProperty('--pbg',bg):document.documentElement.style.removeProperty('--pbg')}
   $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
-  drawChips();drawCal();drawList();if(tab===2)drawReport();
+  drawChips();drawCal();drawList();if(tab===2)drawReport();doSearch();if(tab===3)drawSearch();
 }
 
 function drawChips(){
@@ -316,11 +333,32 @@ function arm(btn,fn,label){
   btn.dataset.arm='1';btn.textContent='Pakka?';btn._t=setTimeout(()=>{btn.dataset.arm='';btn.textContent=label},3000);
 }
 function resetArm(b,l){clearTimeout(b._t);b.dataset.arm='';b.textContent=l}
-function setTab(n){tab=n;$('v1').hidden=n!==1;$('v2').hidden=n!==2;$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';if(n===2)drawReport()}
+function setTab(n){tab=n;$('v1').hidden=n!==1;$('v2').hidden=n!==2;$('v3').hidden=n!==3;$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';if(n===2)drawReport();if(n===3){drawSearch();$('sq').focus()}}
 async function addDays(k){const p=page();p.days+=k;await put('pages',p);refresh()}
 
 /* ---------- Events ---------- */
-$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);
+$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);
+function hl(t,q){t=String(t);if(!q)return esc(t);const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig');let o='',i=0,m;
+  while((m=re.exec(t))){o+=esc(t.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length;if(!m[0].length)re.lastIndex++}
+  return o+esc(t.slice(i))}
+function drawSearch(){
+  const q=$('sq').value.trim(),ql=q.toLowerCase();
+  if(!q){$('sres').innerHTML='<div class="card mut">Detail, amount, page ya din ka naam likhein — saare pages mein ek saath dhundhega.</div>';return}
+  const pm={};pages.forEach(p=>pm[p.id]=p);
+  const rows=all.filter(t=>pm[t.page]).map(t=>({t,p:pm[t.page]})).filter(({t,p})=>{
+    const dn=(p.names&&p.names[t.day])||'';
+    return [t.note||'',p.name,String(t.amt),dn,'day '+t.day,t.type==='inc'?'income':'expense'].join(' | ').toLowerCase().includes(ql)});
+  rows.sort((a,b)=>pages.indexOf(a.p)-pages.indexOf(b.p)||a.t.day-b.t.day||(a.t.ord||0)-(b.t.ord||0)||a.t.id-b.t.id);
+  if(!rows.length){$('sres').innerHTML='<div class="card mut">Kuch nahi mila.</div>';return}
+  let ti=0,te=0;rows.forEach(({t})=>t.type==='inc'?ti+=t.amt:te+=t.amt);
+  $('sres').innerHTML='<div class="card"><div class="sum" style="border:0;margin:0 0 8px;padding:0"><span>'+rows.length+' mile</span><span class="g">+'+money(ti)+'</span><span class="r">−'+money(te)+'</span></div>'+
+    rows.slice(0,200).map(({t,p})=>{const dn=(p.names&&p.names[t.day])||(t.day===1?'Aaj':t.day===2?'Kal':'');
+      return `<div class="row ${t.type}" data-go="${t.id}" style="border-left-color:${p.color||'var(--ac)'}"><div class="n"><span class="b" style="display:block;font-size:11px;color:var(--mut)">${esc(p.name)} · Day ${t.day}${dn?' ('+esc(dn)+')':''}${t.done?' · 🔒':''}</span>${hl(t.note||(t.type==='inc'?'Income':'Expense'),q)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
+    (rows.length>200?'<div class="mut">Pehle 200 dikhaye gaye, search aur chhota karein.</div>':'')+'</div>';
+}
+$('sq').oninput=drawSearch;
+$('sres').onclick=e=>{const r=e.target.closest('[data-go]');if(!r)return;const t=all.find(x=>String(x.id)===r.dataset.go);if(!t)return;
+  pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();
   if(lastD===d&&now-lastDT<500){lastD=null;return openDay(d)}lastD=d;lastDT=now};
 function openDay(d){dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
@@ -345,6 +383,31 @@ $('fm').onsubmit=async e=>{
   for(let i=0;i<days.length;i++){const d=days[i],mx=Math.max(0,...data.filter(x=>x.day===d).map(x=>x.ord||0));await put('tx',{page:pid,day:d,type:btnType,amt,note,ord:mx+1,rid,rep:i===0&&repCfg?repCfg:undefined,cp:i>0?true:undefined})}
   if(days.length>1){$('rmsg').textContent='🔁 '+days.length+' entries add hui (Day '+days[0]+' se Day '+days[days.length-1]+').';$('rp').checked=false;$('rpbox').classList.remove('on')}
   $('am').value='';$('nt').value='';refresh();
+};
+
+/* search (sabhi pages) */
+function doSearch(){
+  const q=$('q').value.trim().toLowerCase(),box=$('sres');
+  if(!q){box.hidden=true;box.innerHTML='';return}
+  const qn=q.replace(/[₹,\s]/g,'');
+  const hits=[];
+  for(const t of all){
+    const p=pages.find(x=>x.id===t.page);if(!p)continue;
+    const dn=((p.names&&p.names[t.day])||(t.day===1?'Aaj':t.day===2?'Kal':'')).toLowerCase();
+    if((t.note||'').toLowerCase().includes(q)||String(t.amt).includes(qn)||dn.includes(q)||('day '+t.day)===q){hits.push([t,p,dn])}
+  }
+  hits.sort((a,b)=>a[1].id-b[1].id||a[0].day-b[0].day||(a[0].ord||0)-(b[0].ord||0));
+  box.hidden=false;
+  box.innerHTML=hits.length?`<div class="mut" style="margin-bottom:6px">${hits.length} entries mili${hits.length>100?' (pehli 100 dikh rahi hain)':''}</div>`+
+    hits.slice(0,100).map(([t,p,dn])=>`<div class="row ${t.type}${t.done?' done':''}" data-sp="${p.id}" data-sd="${t.day}"><div class="n"><small><span style="color:${p.color||'var(--ac)'}">●</span> ${esc(p.name)} · Day ${t.day}${dn?' ('+esc(dn)+')':''}</small>${t.done?'🔒 ':(t.rid?'🔁 ':'')}${esc(t.note||(t.type==='inc'?'Income':'Expense'))}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`).join('')
+    :'<div class="mut">Koi entry nahi mili.</div>';
+}
+$('q').oninput=doSearch;
+$('sres').onclick=e=>{
+  const r=e.target.closest('[data-sp]');if(!r)return;
+  pid=+r.dataset.sp;sel=+r.dataset.sd;mo=Math.floor((sel-1)/31);
+  $('q').value='';setTab(1);
+  refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth',block:'center'}));
 };
 
 /* done / move (sirf edit dialog se) */
