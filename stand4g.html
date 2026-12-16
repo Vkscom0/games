@@ -133,7 +133,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
   <div class="card v1f" data-fr="cal">
       <div class="nav"><button id="pv">‹</button><span id="mt"></span><button id="nx">›</button></div>
       <div class="grid" id="cal"></div>
-      <div class="hint" style="margin:8px 0 0">Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
+      <div class="hint" style="margin:8px 0 0">Day 1 = Aaj ki date. Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
     </div>
     <div class="card v1f" data-fr="voice">
       <div class="vbox">
@@ -378,13 +378,26 @@ const bootT=Date.now();
 function isNewCalendarDay(){try{return localStorage.getItem('khata_lastday')!==todayStr()}catch(e){return false}}
 let NEWDAY=isNewCalendarDay();
 const fmtD=(d,y)=>d.getDate()+' '+MON[d.getMonth()]+(y?' '+d.getFullYear():'');
-function startOf(p){const s=p&&p.names&&p.names.s;return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:todayStr()}
-function dateOf(p,d){const [y,m,dd]=startOf(p).split('-').map(Number);return new Date(y,m-1,dd+d-1)}
-function todayDayNo(p){const t=new Date();t.setHours(0,0,0,0);return Math.max(1,Math.round((t-dateOf(p,1))/864e5)+1)}
+function startOf(p){
+  const s=p&&p.names&&p.names.s;
+  return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:todayStr();
+}
+function dateOf(p,d){
+  const [y,m,dd]=startOf(p).split('-').map(Number);
+  return new Date(y,m-1,dd+(d-1));
+}
+function todayDayNo(p){
+  const now=new Date();
+  const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const stD=dateOf(p,1);
+  const s0=new Date(stD.getFullYear(),stD.getMonth(),stD.getDate());
+  return Math.max(1,Math.round((t-s0)/864e5)+1);
+}
 function dayNameP(p,d){
   const n=p&&p.names&&p.names[d];if(n)return n;
-  const k=ymd(dateOf(p,d)),t=new Date();if(k===ymd(t))return 'Aaj';
-  return k===ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1))?'Kal':'';
+  const k=ymd(dateOf(p,d)),t=ymd(new Date());if(k===t)return 'Aaj';
+  const nw=new Date();
+  return k===ymd(new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()+1))?'Kal':'';
 }
 function dName(d){return dayNameP(page(),d)}
 function balAt(d){for(let k=d;k>=1;k--){if(k in closeBal)return closeBal[k]}return null}
@@ -395,16 +408,30 @@ function compute(){
 }
 async function refresh(){
   pages=await getAll('pages');sortP(pages);
-  if(!pages.length){if(cfg.url&&!firstSync){$('pn').textContent='⏳ Sheet se data aa raha hai…';return}pid=await put('pages',{name:'Page 1',days:30,color:COLS[1],names:{s:todayStr()}});pages=await getAll('pages')}
+  if(!pages.length){
+    if(cfg.url&&!firstSync){$('pn').textContent='⏳ Sheet se data aa raha hai…';return}
+    pid=await put('pages',{name:'Page 1',days:30,color:COLS[1],names:{s:todayStr()}});
+    pages=await getAll('pages');
+  }
   if(!pages.find(p=>p.id===pid))pid=pages[0].id;
+  for(const p of pages){
+    if(!(p.names&&/^\d{4}-\d{2}-\d{2}$/.test(p.names.s||''))){
+      p.names=Object.assign({},p.names,{s:todayStr()});
+      await put('pages',p,1);
+    }
+  }
   if(isNewCalendarDay()){NEWDAY=true;selInit=false}
   if(hashPending){
     const h=parseHash(),hp=h&&findByHash(h.key);
     if(hp){hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:todayDayNo(hp);mo=Math.floor((sel-1)/31);hashPending=false}
     else if(!h||!cfg.url||firstSync)hashPending=false;
   }
-  if(!cfg.url||firstSync||Date.now()-bootT>8000){for(const p of pages){if(!(p.names&&p.names.s)){p.names=Object.assign({},p.names,{s:todayStr()});await put('pages',p)}}}
-  if(!selInit){selInit=true;if(!hashApplied||NEWDAY){sel=todayDayNo(page());mo=Math.floor((sel-1)/31)}NEWDAY=false;try{localStorage.setItem('khata_lastday',todayStr())}catch(_){}}
+  if(!selInit){
+    selInit=true;
+    if(!hashApplied||NEWDAY){sel=todayDayNo(page());mo=Math.floor((sel-1)/31)}
+    NEWDAY=false;
+    try{localStorage.setItem('khata_lastday',todayStr())}catch(_){}
+  }
   all=await getAll('tx');data=all.filter(t=>t.page===pid);
   const bal=compute();
   
