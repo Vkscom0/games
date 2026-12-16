@@ -133,7 +133,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
   <div class="card v1f" data-fr="cal">
       <div class="nav"><button id="pv">‹</button><span id="mt"></span><button id="nx">›</button></div>
       <div class="grid" id="cal"></div>
-      <div class="hint" style="margin:8px 0 0">Day 1 = Aaj ki date. Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
+      <div class="hint" style="margin:8px 0 0">Day 1 = Aaj ki date (roz apne aap update hoti hai). Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
     </div>
     <div class="card v1f" data-fr="voice">
       <div class="vbox">
@@ -230,7 +230,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
         <li><b>Saare frames fold (up/down arrow hide/show):</b> Har frame (Search box, Page tabs, Tab buttons, Balance, Weekday/Time/Date, Calendar, Awaaz, Nayi entry, Din ki entries, Report, Search tab aur Footer) ke upar ▾ / ▸ arrow par tap karein, frame band ya khula ho jata hai. Ye setting browser mein save rehti hai.</li>
         <li><b>Din badalna (swipe):</b> <u>Mobile:</u> "Din ki entries" wale frame par ungli se left swipe = agla din, right swipe = pichhla din. <u>Computer:</u> (1) frame par mouse dabakar left ya right kheechein (drag), (2) keyboard ke ← → keys (box ya dialog ke bahar), (3) trackpad ka left/right scroll ya Shift + mouse wheel. Calendar bhi saath badalta hai; title ke ‹ › buttons se bhi yahi hota hai.</li>
-        <li><b>Asli date:</b> har page mein "Day 1" ki ek date hoti hai (page ke ✎ Rename/Delete mein "Day 1 ki date" se badal sakte hain). Calendar ke har din mein usi hisaab se date aur weekday dikhte hain, aur asli "aaj" ka din highlight hota hai aur Aaj/Kal likha aata hai. Roz aaj ka din apne aap aage badhta hai: raat 12 baje ke baad (ya naye din app kholte hi) calendar apne aap naye aaj par chala jata hai. Day 1 ki date ek baar save hoti hai aur sync se bhi nahi mitti.</li>
+        <li><b>Asli date:</b> Day 1 ki date apne aap aaj ki date (`todayStr()`) rehti hai aur roz naye din ke hisaab se update hoti hai. Calendar ke har din mein usi hisaab se date aur weekday dikhte hain, aur asli "aaj" ka din highlight hota hai aur Aaj/Kal likha aata hai.</li>
         <li><b>Settings yaad rehti hain:</b> har frame ka hide/show (☑ Layout aur ▾/▸ up/down arrow), frames ki jagah (▲▼), din ki list ka Left/Right, aur "Features aur Instructions" jaise khule/band hisse isi browser mein save rehte hain. "Default" se frames pehle jaise ho jate hain.</li>
         <li><b>Layout (frame hide/show/move):</b> "🧩 Layout" (tab buttons mein ya neeche-right kone ke 🧩) se khulta hai. Har frame ke aage ☑ se dikhayein/chhupayein aur ▲▼ se upar-neeche karein. Sirf "Din ki entries (list)" ke liye "Poori / Left / Right" menu hai: Left/Right chunne par wo apne theek upar wali frame ke saath side-by-side aati hai (jaise Nayi entry form ke saath). "Default" se sab pehle jaisa. Ye setting isi browser mein save hoti hai.</li>
         <li><b>Page ka hash address:</b> balance card mein 🔗 dabane se current page ka address copy hota hai (jaise <i>khata.html#Dukan/5</i>; /5 = Day 5). Page ke "✎ Rename/Delete" dialog mein bhi address aur "pakka address" (naam badalne par na badalne wala) milta hai. Is address ko bookmark ya share karein; kholne par seedha wahi page aur din khulta hai. Aap address bar mein <i>#PageNaam</i> likh kar bhi page badal sakte hain.</li>
@@ -322,7 +322,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <label>Page ka naam</label><input id="pname">
     <label>Page ka rang (tab, buttons aur calendar is rang mein)</label><div class="sw" id="pcol"></div>
     <label>Page ka background (poore page ka)</label><div class="sw" id="pbg"></div>
-    <label>📅 Day 1 ki date (calendar yahin se shuru hota hai)</label><input id="pstart" type="date">
+    <label>📅 Day 1 ki date (apne aap aaj ki date rehti hai)</label><input id="pstart" type="date" readonly>
     <input id="pdays" type="number" value="30" hidden>
   </div>
   <div id="plinkbox" style="margin-top:8px">
@@ -374,28 +374,20 @@ const mLabel=m=>{const n=(page().names||{})['m'+m];return n?esc(n):'Month '+m};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONF=['January','February','March','April','May','June','July','August','September','October','November','December'],WDS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayStr=()=>ymd(new Date());
-const bootT=Date.now();
 function isNewCalendarDay(){try{return localStorage.getItem('khata_lastday')!==todayStr()}catch(e){return false}}
 let NEWDAY=isNewCalendarDay();
 const fmtD=(d,y)=>d.getDate()+' '+MON[d.getMonth()]+(y?' '+d.getFullYear():'');
-function startOf(p){
-  const s=p&&p.names&&p.names.s;
-  return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:todayStr();
-}
+
+/* Day 1 ki date hamesha aaj ki date rehti hai */
+function startOf(){return todayStr()}
 function dateOf(p,d){
   const [y,m,dd]=startOf(p).split('-').map(Number);
   return new Date(y,m-1,dd+(d-1));
 }
-function todayDayNo(p){
-  const now=new Date();
-  const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const stD=dateOf(p,1);
-  const s0=new Date(stD.getFullYear(),stD.getMonth(),stD.getDate());
-  return Math.max(1,Math.round((t-s0)/864e5)+1);
-}
+function todayDayNo(){return 1}
 function dayNameP(p,d){
   const n=p&&p.names&&p.names[d];if(n)return n;
-  const k=ymd(dateOf(p,d)),t=ymd(new Date());if(k===t)return 'Aaj';
+  const k=ymd(dateOf(p,d)),t=todayStr();if(k===t)return 'Aaj';
   const nw=new Date();
   return k===ymd(new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()+1))?'Kal':'';
 }
@@ -415,7 +407,7 @@ async function refresh(){
   }
   if(!pages.find(p=>p.id===pid))pid=pages[0].id;
   for(const p of pages){
-    if(!(p.names&&/^\d{4}-\d{2}-\d{2}$/.test(p.names.s||''))){
+    if(!p.names||p.names.s!==todayStr()){
       p.names=Object.assign({},p.names,{s:todayStr()});
       await put('pages',p,1);
     }
@@ -423,12 +415,12 @@ async function refresh(){
   if(isNewCalendarDay()){NEWDAY=true;selInit=false}
   if(hashPending){
     const h=parseHash(),hp=h&&findByHash(h.key);
-    if(hp){hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:todayDayNo(hp);mo=Math.floor((sel-1)/31);hashPending=false}
+    if(hp){hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:1;mo=Math.floor((sel-1)/31);hashPending=false}
     else if(!h||!cfg.url||firstSync)hashPending=false;
   }
   if(!selInit){
     selInit=true;
-    if(!hashApplied||NEWDAY){sel=todayDayNo(page());mo=Math.floor((sel-1)/31)}
+    if(!hashApplied||NEWDAY){sel=1;mo=0}
     NEWDAY=false;
     try{localStorage.setItem('khata_lastday',todayStr())}catch(_){}
   }
@@ -832,7 +824,7 @@ $('pcol').onchange=e=>{if(e.target.id==='pcus'){pColor=e.target.value;drawSw()}}
 function openPage(daysOnly){
   const p=pages.find(x=>x.id===pEditId);
   $('ptitle').textContent=p?'Page edit karein':'Naya Page';
-  $('pname').value=p?p.name:'Page '+(pages.length+1);$('pstart').value=p?startOf(p):todayStr();
+  $('pname').value=p?p.name:'Page '+(pages.length+1);$('pstart').value=todayStr();
   $('pdays').value=p?p.days:30;
   $('pdl').style.display=p?'':'none';
   pColor=p?(p.color||''):autoColor();drawSw();pBg=(p&&p.bg)||'';drawBg();
@@ -841,7 +833,7 @@ function openPage(daysOnly){
 }
 $('chips').onclick=e=>{
   if(e.target.id==='addp'){pEditId=null;return openPage()}
-  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid){pid=id;sel=todayDayNo(pages.find(p=>p.id===id));mo=Math.floor((sel-1)/31);refresh()}
+  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid){pid=id;sel=1;mo=0;refresh()}
 };
 $('pe').onclick=()=>{pEditId=pid;openPage()};
 $('pcn').onclick=()=>$('pdlg').close();
@@ -851,8 +843,8 @@ $('psv').onclick=async()=>{
   if(pEditId){
     const p=pages.find(x=>x.id===pEditId);
     const maxD=Math.max(1,...all.filter(t=>t.page===p.id).map(t=>t.day));
-    p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;p.names=Object.assign({},p.names,{s:$('pstart').value||startOf(p)});await put('pages',p);
-  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:$('pstart').value||todayStr()}});sel=1;mo=0}
+    p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;p.names=Object.assign({},p.names,{s:todayStr()});await put('pages',p);
+  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:todayStr()}});sel=1;mo=0}
   $('pdlg').close();refresh();
 };
 $('pdl').onclick=e=>arm(e.target,async()=>{
@@ -1000,9 +992,9 @@ async function syncNow(){
     pages.forEach(p=>lp[p.uid]=p);all.forEach(t=>lt[t.uid]=t);
     for(let i=0;i<j.pages.length;i++){const p=j.pages[i];
       su[p.uid]=1;const o=lp[p.uid],pc=p.color||'',pb=p.bg||'';let pnm={};try{pnm=JSON.parse(p.names||'{}')||{}}catch(e){}
-      const keepS=!!(o&&o.names&&o.names.s&&!pnm.s);if(keepS)pnm.s=o.names.s;
+      pnm.s=todayStr();
       const diff=!o||o.name!==p.name||o.ord!==i||(o.color||'')!==pc||(o.bg||'')!==pb||JSON.stringify(o.names||{})!==JSON.stringify(pnm);
-      if(diff||o.d||keepS){if(diff)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,ord:i,color:pc,bg:pb,names:pnm,d:keepS?1:0}),1)}
+      if(diff||o.d){if(diff)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,ord:i,color:pc,bg:pb,names:pnm,d:0}),1)}
       else idn[p.name]=o.id;
     }
     for(const t of j.tx){
@@ -1107,10 +1099,10 @@ function tickClock(){
     selInit=false;
     try{localStorage.setItem('khata_lastday',k)}catch(_){}
     if(pages.length&&page()){
-      sel=todayDayNo(page());
-      mo=Math.floor((sel-1)/31);
+      sel=1;
+      mo=0;
       refresh();
-      toast('📅 Nayi tarikh — aaj Day '+sel);
+      toast('📅 Nayi tarikh — Day 1 aaj ki date ('+k+') ho gayi');
     }
   }
 }
