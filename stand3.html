@@ -97,9 +97,11 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 .tabs{flex-wrap:wrap}
 .d .dt{display:block;font-size:10px;color:var(--mut);line-height:1.2}
 .d.s .dt{color:#fff}
-.fh{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-weight:700;font-size:13px;color:var(--mut);padding:0 0 8px;text-align:left}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;user-select:none;font-weight:700;font-size:13px;color:var(--mut);padding:0 0 8px;text-align:left;width:100%}
+.fh .arr{font-size:14px;padding:2px 6px;border-radius:6px;background:var(--bg);border:1px solid var(--bd)}
 .fold>*:not(.fh){display:none!important}
 .fold>.fh{padding-bottom:0}
+.bal-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
 .ft{font-size:13px;line-height:1.5}
 .ft summary{font-weight:700;cursor:pointer;font-size:14px;margin-bottom:6px}
 .ft ul{margin:4px 0 10px;padding-left:20px}
@@ -109,13 +111,19 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 </head>
 <body>
 <div class="wrap" id="wrap"><div id="lay">
-  <div class="srch" data-fr="srch">
+  <div class="card srch" data-fr="srch">
     <input id="tq" type="search" placeholder="🔍 Sabhi pages mein entry dhundein (detail, amount, day)" autocomplete="off">
     <div id="tres" class="card" hidden></div>
   </div>
-  <div class="chips" id="chips" data-fr="chips"></div>
-  <div class="tabs" data-fr="tabs"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button></div>
-  <div class="card bal" data-fr="bal"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka hash address copy karein">🔗</button></span><b id="tb">₹0</b></div>
+  <div class="card" data-fr="chips" style="padding:8px 10px">
+    <div class="chips" id="chips" style="margin:0;padding:0"></div>
+  </div>
+  <div class="card" data-fr="tabs" style="padding:8px 10px">
+    <div class="tabs" style="margin:0"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button></div>
+  </div>
+  <div class="card bal" data-fr="bal" style="flex-direction:column;align-items:stretch">
+    <div class="bal-inner"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka hash address copy karein">🔗</button></span><b id="tb">₹0</b></div>
+  </div>
 
   <div class="card" data-fr="clock" style="text-align:center">
     <div id="ckw" style="font-weight:700"></div>
@@ -125,8 +133,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
   <div class="card v1f" data-fr="cal">
       <div class="nav"><button id="pv">‹</button><span id="mt"></span><button id="nx">›</button></div>
       <div class="grid" id="cal"></div>
-      <div class="hint" style="margin:8px 0 0">Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
-    
+      <div class="hint" style="margin:8px 0 0">Day 1 = Aaj ki date (roz apne aap update hoti hai). Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
     </div>
     <div class="card v1f" data-fr="voice">
       <div class="vbox">
@@ -141,7 +148,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <textarea id="vtxt" rows="2" placeholder="Bolo ya yahan likhein: mujhe 500 salary aaye aur 50 chai kharch"></textarea>
         <div class="mut" id="vmsg">Mic na chale to keyboard ke mic 🎤 se bolkar likhein, phir "Analyze" dabayein.</div>
         <div id="vprev"></div>
-        <details open>
+        <details id="det-voice" open>
           <summary style="font-weight:700;color:var(--tx)">⚙ Shabd sudhar aur Keywords</summary>
           <div style="margin:8px 0 0"><b>🔤 शब्द सुधार (galat → sahi)</b></div>
           <div class="mut">Bolte samay jo shabd galat likha aaye (jaise <b>ai</b>) use sahi shabd (<b>aaye</b>) se jod dein.</div>
@@ -187,7 +194,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <div id="sres"></div>
   </div>
   <footer class="card ft" data-fr="foot">
-    <details open>
+    <details id="det-feat" open>
       <summary>ℹ️ Features aur Instructions</summary>
       <b>✨ Features</b>
       <ul>
@@ -199,7 +206,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li>🔍 Search: saare pages ki entries ek saath dhundhein (detail, amount, page ya din ke naam se).</li>
         <li>🔊 Day ki entries awaaz mein sun sakte hain (Sunao button).</li>
         <li>🎤 Awaaz se Entry: bol kar ya likh kar kai entries ek saath jod sakte hain; galat shabd ko sahi karne ki list aur Income/Expense keywords apne hisaab se badal sakte hain.</li>
-        <li>🕒 Weekday / Time / Date ka frame (live time), calendar ke har din par asli date, aur har frame ko ▾/▸ se fold/unfold; din ki list par left/right swipe se pichhla/agla din.</li>
+        <li>🕒 Weekday / Time / Date ka frame (live time), calendar ke har din par asli date, aur har frame ko ▾/▸ (up/down arrow) se fold/unfold; din ki list par left/right swipe se pichhla/agla din.</li>
         <li>🧩 Layout: har frame (Search, Page tabs, Balance, Calendar, Awaaz, Nayi entry, Entries list, Report, Footer...) ko dikha/chhupa aur upar-neeche hila sakte hain. Sirf Din ki entries (list) ko Left/Right rakh sakte hain; setting save rehti hai.</li>
         <li>Har page ka apna hash address hai (link kholne par seedha wahi page khulta hai).</li>
         <li>Top par Search: sabhi pages ki entries detail, amount ya day ke naam se dhundh sakte hain; result par tap karke seedha us page aur din par jaa sakte hain.</li>
@@ -219,11 +226,12 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
         <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
         <li><b>Link (URL):</b> entry ke Detail mein http://… ya https://… ya www.… likhein to wo link ban jata hai; tap karne par naye tab mein khulta hai. Entry edit karne ke liye link ke bajaye amount ya row ke khaali hisse par double tap karein.</li>
         <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
-        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete ho jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
+        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
         <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
-        <li><b>Frame fold (hide/show):</b> Calendar, Weekday/Time/Date, Awaaz, Nayi entry, Din ki entries, Report aur Search tab ke upar ▾ title par tap karein, frame band (▸) ho jata hai; dobara tap par khulta hai. Ye bhi yaad rehta hai. Baaki frames (Search box, Page tabs, Balance) 🧩 Layout se chhupa sakte hain.</li>
+        <li><b>Saare frames fold (up/down arrow hide/show):</b> Har frame (Search box, Page tabs, Tab buttons, Balance, Weekday/Time/Date, Calendar, Awaaz, Nayi entry, Din ki entries, Report, Search tab aur Footer) ke upar ▾ / ▸ arrow par tap karein, frame band ya khula ho jata hai. Ye setting browser mein save rehti hai.</li>
         <li><b>Din badalna (swipe):</b> <u>Mobile:</u> "Din ki entries" wale frame par ungli se left swipe = agla din, right swipe = pichhla din. <u>Computer:</u> (1) frame par mouse dabakar left ya right kheechein (drag), (2) keyboard ke ← → keys (box ya dialog ke bahar), (3) trackpad ka left/right scroll ya Shift + mouse wheel. Calendar bhi saath badalta hai; title ke ‹ › buttons se bhi yahi hota hai.</li>
-        <li><b>Asli date:</b> har page mein "Day 1" ki ek date hoti hai (page ke ✎ Rename/Delete mein "Day 1 ki date" se badal sakte hain). Calendar ke har din mein usi hisaab se date aur weekday dikhte hain, aur asli "aaj" ka din highlight hota hai aur Aaj/Kal likha aata hai. Roz aaj ka din apne aap aage badhta hai.</li>
+        <li><b>Asli date:</b> Day 1 ki date apne aap aaj ki date (`todayStr()`) rehti hai aur roz naye din ke hisaab se update hoti hai. Calendar ke har din mein usi hisaab se date aur weekday dikhte hain, aur asli "aaj" ka din highlight hota hai aur Aaj/Kal likha aata hai.</li>
+        <li><b>Settings yaad rehti hain:</b> har frame ka hide/show (☑ Layout aur ▾/▸ up/down arrow), frames ki jagah (▲▼), din ki list ka Left/Right, aur "Features aur Instructions" jaise khule/band hisse isi browser mein save rehte hain. "Default" se frames pehle jaise ho jate hain.</li>
         <li><b>Layout (frame hide/show/move):</b> "🧩 Layout" (tab buttons mein ya neeche-right kone ke 🧩) se khulta hai. Har frame ke aage ☑ se dikhayein/chhupayein aur ▲▼ se upar-neeche karein. Sirf "Din ki entries (list)" ke liye "Poori / Left / Right" menu hai: Left/Right chunne par wo apne theek upar wali frame ke saath side-by-side aati hai (jaise Nayi entry form ke saath). "Default" se sab pehle jaisa. Ye setting isi browser mein save hoti hai.</li>
         <li><b>Page ka hash address:</b> balance card mein 🔗 dabane se current page ka address copy hota hai (jaise <i>khata.html#Dukan/5</i>; /5 = Day 5). Page ke "✎ Rename/Delete" dialog mein bhi address aur "pakka address" (naam badalne par na badalne wala) milta hai. Is address ko bookmark ya share karein; kholne par seedha wahi page aur din khulta hai. Aap address bar mein <i>#PageNaam</i> likh kar bhi page badal sakte hain.</li>
         <li><b>Search:</b> sabse upar ke box mein detail (jaise "chai"), amount (jaise 500) ya day ka naam likhein. Sabhi pages ki milti entries page aur day ke saath dikhengi; kisi par tap karne se wahi page aur din khul jata hai.</li>
@@ -314,7 +322,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <label>Page ka naam</label><input id="pname">
     <label>Page ka rang (tab, buttons aur calendar is rang mein)</label><div class="sw" id="pcol"></div>
     <label>Page ka background (poore page ka)</label><div class="sw" id="pbg"></div>
-    <label>📅 Day 1 ki date (calendar yahin se shuru hota hai)</label><input id="pstart" type="date">
+    <label>📅 Day 1 ki date (apne aap aaj ki date rehti hai)</label><input id="pstart" type="date" readonly>
     <input id="pdays" type="number" value="30" hidden>
   </div>
   <div id="plinkbox" style="margin-top:8px">
@@ -366,14 +374,22 @@ const mLabel=m=>{const n=(page().names||{})['m'+m];return n?esc(n):'Month '+m};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONF=['January','February','March','April','May','June','July','August','September','October','November','December'],WDS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayStr=()=>ymd(new Date());
+function isNewCalendarDay(){try{return localStorage.getItem('khata_lastday')!==todayStr()}catch(e){return false}}
+let NEWDAY=isNewCalendarDay();
 const fmtD=(d,y)=>d.getDate()+' '+MON[d.getMonth()]+(y?' '+d.getFullYear():'');
-function startOf(p){const s=p&&p.names&&p.names.s;return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:todayStr()}
-function dateOf(p,d){const [y,m,dd]=startOf(p).split('-').map(Number);return new Date(y,m-1,dd+d-1)}
-function todayDayNo(p){const t=new Date();t.setHours(0,0,0,0);return Math.max(1,Math.round((t-dateOf(p,1))/864e5)+1)}
+
+/* Day 1 ki date hamesha aaj ki date rehti hai */
+function startOf(){return todayStr()}
+function dateOf(p,d){
+  const [y,m,dd]=startOf(p).split('-').map(Number);
+  return new Date(y,m-1,dd+(d-1));
+}
+function todayDayNo(){return 1}
 function dayNameP(p,d){
   const n=p&&p.names&&p.names[d];if(n)return n;
-  const k=ymd(dateOf(p,d)),t=new Date();if(k===ymd(t))return 'Aaj';
-  return k===ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1))?'Kal':'';
+  const k=ymd(dateOf(p,d)),t=todayStr();if(k===t)return 'Aaj';
+  const nw=new Date();
+  return k===ymd(new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()+1))?'Kal':'';
 }
 function dName(d){return dayNameP(page(),d)}
 function balAt(d){for(let k=d;k>=1;k--){if(k in closeBal)return closeBal[k]}return null}
@@ -384,15 +400,30 @@ function compute(){
 }
 async function refresh(){
   pages=await getAll('pages');sortP(pages);
-  if(!pages.length){if(cfg.url&&!firstSync){$('pn').textContent='⏳ Sheet se data aa raha hai…';return}pid=await put('pages',{name:'Page 1',days:30,color:COLS[1],names:{s:todayStr()}});pages=await getAll('pages')}
+  if(!pages.length){
+    if(cfg.url&&!firstSync){$('pn').textContent='⏳ Sheet se data aa raha hai…';return}
+    pid=await put('pages',{name:'Page 1',days:30,color:COLS[1],names:{s:todayStr()}});
+    pages=await getAll('pages');
+  }
   if(!pages.find(p=>p.id===pid))pid=pages[0].id;
+  for(const p of pages){
+    if(!p.names||p.names.s!==todayStr()){
+      p.names=Object.assign({},p.names,{s:todayStr()});
+      await put('pages',p,1);
+    }
+  }
+  if(isNewCalendarDay()){NEWDAY=true;selInit=false}
   if(hashPending){
     const h=parseHash(),hp=h&&findByHash(h.key);
-    if(hp){hashApplied=true;pid=hp.id;if(h.day>=1)sel=h.day;mo=Math.floor((sel-1)/31);hashPending=false}
+    if(hp){hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:1;mo=Math.floor((sel-1)/31);hashPending=false}
     else if(!h||!cfg.url||firstSync)hashPending=false;
   }
-  if(!cfg.url||firstSync){for(const p of pages){if(!(p.names&&p.names.s)){p.names=Object.assign({},p.names,{s:todayStr()});await put('pages',p)}}}
-  if(!selInit){selInit=true;if(!hashApplied){sel=todayDayNo(page());mo=Math.floor((sel-1)/31)}}
+  if(!selInit){
+    selInit=true;
+    if(!hashApplied||NEWDAY){sel=1;mo=0}
+    NEWDAY=false;
+    try{localStorage.setItem('khata_lastday',todayStr())}catch(_){}
+  }
   all=await getAll('tx');data=all.filter(t=>t.page===pid);
   const bal=compute();
   
@@ -476,7 +507,7 @@ function drawSearch(){
   if(!rows.length){$('sres').innerHTML='<div class="card mut">Kuch nahi mila.</div>';return}
   let ti=0,te=0;rows.forEach(({t})=>t.type==='inc'?ti+=t.amt:te+=t.amt);
   $('sres').innerHTML='<div class="card"><div class="sum" style="border:0;margin:0 0 8px;padding:0"><span>'+rows.length+' mile</span><span class="g">+'+money(ti)+'</span><span class="r">−'+money(te)+'</span></div>'+
-    rows.slice(0,200).map(({t,p})=>{const dn=(p.names&&p.names[t.day])||(t.day===1?'Aaj':t.day===2?'Kal':'');
+    rows.slice(0,200).map(({t,p})=>{const dn=(p.names&&p.names[t.day])||dayNameP(p,t.day);
       return `<div class="row ${t.type}" data-go="${t.id}" style="border-left-color:${p.color||'var(--ac)'}"><div class="n"><span class="b" style="display:block;font-size:11px;color:var(--mut)">${esc(p.name)} · Day ${t.day}${dn?' ('+esc(dn)+')':''}${t.done?' · 🔒':''}</span>${hl(t.note||(t.type==='inc'?'Income':'Expense'),q)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
     (rows.length>200?'<div class="mut">Pehle 200 dikhaye gaye, search aur chhota karein.</div>':'')+'</div>';
 }
@@ -657,7 +688,7 @@ function updLink(){
 $('pname').addEventListener('input',updLink);
 $('pcopy').onclick=()=>copyText($('plink').value);
 $('plk').onclick=()=>copyText(pageLink(page()));
-window.addEventListener('hashchange',()=>{hashPending=true;refresh()});
+window.addEventListener('hashchange',()=>{NEWDAY=false;hashPending=true;refresh()});
 
 /* ---------- day list ko sunna (audio) ---------- */
 let speaking=false,toastTm=null;
@@ -793,7 +824,7 @@ $('pcol').onchange=e=>{if(e.target.id==='pcus'){pColor=e.target.value;drawSw()}}
 function openPage(daysOnly){
   const p=pages.find(x=>x.id===pEditId);
   $('ptitle').textContent=p?'Page edit karein':'Naya Page';
-  $('pname').value=p?p.name:'Page '+(pages.length+1);$('pstart').value=p?startOf(p):todayStr();
+  $('pname').value=p?p.name:'Page '+(pages.length+1);$('pstart').value=todayStr();
   $('pdays').value=p?p.days:30;
   $('pdl').style.display=p?'':'none';
   pColor=p?(p.color||''):autoColor();drawSw();pBg=(p&&p.bg)||'';drawBg();
@@ -802,7 +833,7 @@ function openPage(daysOnly){
 }
 $('chips').onclick=e=>{
   if(e.target.id==='addp'){pEditId=null;return openPage()}
-  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid){pid=id;sel=todayDayNo(pages.find(p=>p.id===id));mo=Math.floor((sel-1)/31);refresh()}
+  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid){pid=id;sel=1;mo=0;refresh()}
 };
 $('pe').onclick=()=>{pEditId=pid;openPage()};
 $('pcn').onclick=()=>$('pdlg').close();
@@ -812,8 +843,8 @@ $('psv').onclick=async()=>{
   if(pEditId){
     const p=pages.find(x=>x.id===pEditId);
     const maxD=Math.max(1,...all.filter(t=>t.page===p.id).map(t=>t.day));
-    p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;p.names=Object.assign({},p.names,{s:$('pstart').value||startOf(p)});await put('pages',p);
-  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:$('pstart').value||todayStr()}});sel=1;mo=0}
+    p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;p.names=Object.assign({},p.names,{s:todayStr()});await put('pages',p);
+  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:todayStr()}});sel=1;mo=0}
   $('pdlg').close();refresh();
 };
 $('pdl').onclick=e=>arm(e.target,async()=>{
@@ -961,6 +992,7 @@ async function syncNow(){
     pages.forEach(p=>lp[p.uid]=p);all.forEach(t=>lt[t.uid]=t);
     for(let i=0;i<j.pages.length;i++){const p=j.pages[i];
       su[p.uid]=1;const o=lp[p.uid],pc=p.color||'',pb=p.bg||'';let pnm={};try{pnm=JSON.parse(p.names||'{}')||{}}catch(e){}
+      pnm.s=todayStr();
       const diff=!o||o.name!==p.name||o.ord!==i||(o.color||'')!==pc||(o.bg||'')!==pb||JSON.stringify(o.names||{})!==JSON.stringify(pnm);
       if(diff||o.d){if(diff)ch=true;idn[p.name]=await put('pages',Object.assign({days:30},o||{},{uid:p.uid,name:p.name,ord:i,color:pc,bg:pb,names:pnm,d:0}),1)}
       else idn[p.name]=o.id;
@@ -990,7 +1022,7 @@ $('scopy').onclick=async()=>{
   catch(e){$('scode').select();try{document.execCommand('copy');smsg('📋 Code copy ho gaya.')}catch(_){smsg('Code select ho gaya, manually copy karein.')}}
 };
 setInterval(()=>{if(!document.hidden)syncNow()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();syncNow()}});
 
 /* ---------- Layout: frames hide/show/move/left-right ---------- */
 const FR=[['srch','🔍 Search box'],['chips','📑 Page tabs'],['tabs','🗂 Tab buttons (Calendar / Report / CSV / Sync)'],['bal','💰 Balance'],['clock','🕒 Weekday / Time / Date'],['cal','📅 Calendar'],['voice','🎤 Awaaz se Entry'],['form','➕ Nayi entry form'],['list','📋 Din ki entries (list)'],['rep','📊 Report'],['sch','🔎 Search tab'],['foot','ℹ️ Features aur Instructions']];
@@ -1034,13 +1066,16 @@ $('lbtn').onclick=()=>{drawLay();$('ldlg').showModal()};
 $('lbtn2').onclick=()=>$('lbtn').click();
 $('lcl').onclick=()=>$('ldlg').close();
 $('lrst').onclick=()=>{LY={order:FR.map(x=>x[0]),hide:{},col:{},fold:{}};layChanged()};
-/* ---------- har frame ka fold (▾ / ▸) ---------- */
-const FOLDABLE=['clock','cal','voice','form','list','rep','sch'];
+
+/* ---------- SAARE frames ka fold (up/down arrow hide/show) ---------- */
+const FOLDABLE=FR.map(x=>x[0]);
 function ensureFh(id){
   const el=document.querySelector('[data-fr="'+id+'"]');if(!el)return;
   let h=el.querySelector(':scope>.fh');
   if(!h){h=document.createElement('div');h.className='fh';h.dataset.fh=id;el.insertBefore(h,el.firstChild)}
-  const f=!!LY.fold[id];h.textContent=(f?'▸ ':'▾ ')+FR.find(x=>x[0]===id)[1];el.classList.toggle('fold',f);
+  const f=!!LY.fold[id];
+  h.innerHTML='<span>'+FR.find(x=>x[0]===id)[1]+'</span><span class="arr">'+(f?'▸ Show':'▾ Hide')+'</span>';
+  el.classList.toggle('fold',f);
 }
 function applyFolds(){FOLDABLE.forEach(ensureFh)}
 document.addEventListener('click',e=>{
@@ -1051,13 +1086,25 @@ document.addEventListener('click',e=>{
 
 /* ---------- weekday / time / date frame ---------- */
 const WDF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],WDH=['Raviwar','Somwar','Mangalwar','Budhwar','Guruwar','Shukrawar','Shaniwar'];
-let lastKey='';
+let lastKey=todayStr();
 function tickClock(){
   const d=new Date();
   $('ckw').textContent=WDF[d.getDay()]+' · '+WDH[d.getDay()];
   $('ckt').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
   $('ckd').textContent=d.getDate()+' '+MONF[d.getMonth()]+' '+d.getFullYear();
-  const k=ymd(d);if(lastKey&&k!==lastKey&&pages.length){drawCal();drawList()}lastKey=k;
+  const k=ymd(d);
+  if(k!==lastKey||isNewCalendarDay()){
+    lastKey=k;
+    NEWDAY=true;
+    selInit=false;
+    try{localStorage.setItem('khata_lastday',k)}catch(_){}
+    if(pages.length&&page()){
+      sel=1;
+      mo=0;
+      refresh();
+      toast('📅 Nayi tarikh — Day 1 aaj ki date ('+k+') ho gayi');
+    }
+  }
 }
 setInterval(tickClock,1000);tickClock();
 
@@ -1088,6 +1135,22 @@ function stepDay(k){const n=sel+k;if(n<1){toast('Day 1 se pehle koi din nahi');r
 }
 
 applyLayout();applyFolds();
+setTimeout(()=>refresh(),8500);
+
+/* ---------- Features aur Instructions (aur baaki <details>) ka khula/band yaad rakhna ---------- */
+const DK='khata_details';
+let DS={};
+try{DS=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){}
+document.querySelectorAll('details').forEach((d,i)=>{
+  const key=d.id||('d'+i);
+  d.dataset.dk=key;
+  if(DS[key]===0)d.open=false;
+  else if(DS[key]===1)d.open=true;
+  d.addEventListener('toggle',()=>{
+    DS[key]=d.open?1:0;
+    try{localStorage.setItem(DK,JSON.stringify(DS))}catch(_){}
+  });
+});
 
 openDB().then(refresh).then(syncNow);
 </script>
