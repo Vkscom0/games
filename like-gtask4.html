@@ -82,6 +82,9 @@ dialog p{color:var(--sub);margin:0 0 4px;font-size:13px}
 .tot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border-radius:8px;background:var(--sel);color:var(--fg);font-size:13px}
 .tabs small{margin-left:6px;color:var(--sub);font-weight:400}
 .chip{margin-right:4px}
+.task.hl{background:var(--sel)}
+.lk{font-size:16px;opacity:.7}
+.lk:hover{opacity:1}
 
 /* ---------- Login / Signup ---------- */
 #auth{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px}
@@ -273,7 +276,7 @@ function linkify(t){
 }
 function taskHTML(t, showList){
   if (editing === t.id) return formHTML(draft);
-  return `<div class="task ${t.done ? 'done' : ''}" data-id="${t.id}">
+  return `<div class="task ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
     <button class="chk" data-a="toggle" aria-label="Mark complete">${t.done ? '&#10003;' : ''}</button>
     <div class="body" data-a="edit">
       <div class="title">${esc(t.title)}</div>
@@ -284,6 +287,7 @@ function taskHTML(t, showList){
       ${t.due ? `<span class="chip ${!t.done && isLate(t.due) ? 'late' : ''}">${fmtDate(t.due)}${t.auto ? ' &#8635;' : ''}</span>` : ''}
       ${!t.done && isLate(t.due) ? `<div class="snz"><span>Move to today +</span><input class="dd" type="number" min="0" value="${DEFDAYS || 1}" aria-label="Days"><span>days</span><button data-a="snoozen">Move</button></div>` : ''}
     </div>
+    <button class="star lk" data-a="link" aria-label="Copy link" title="Copy link">&#128279;</button>
     <button class="star ${t.starred ? 'on' : ''}" data-a="star" aria-label="Star">${t.starred ? '&#9733;' : '&#9734;'}</button>
   </div>`;
 }
@@ -383,7 +387,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a;
   const row = el.closest('[data-id]');
-  const t = row && state.tasks.find(x => x.id === row.dataset.id);
+  const t = row && state.tasks.find(x => String(x.id) === row.dataset.id);
   if (a === 'dmove' && t) {
     const n = parseInt(row.querySelector('.dd').value, 10);
     if (isNaN(n) || n < 0) return alert('Days ke liye 0 ya usse bada number daalein.');
@@ -400,6 +404,13 @@ document.addEventListener('click', e => {
     t.due = addDays(n); changed();
   }
   else if (a === 'toggle' && t) { t.done = !t.done; changed(); }
+  else if (a === 'link' && t) {
+    const h = '#' + encodeURIComponent(t.id);
+    const u = location.href.split('#')[0] + h;
+    history.replaceState(null, '', h);
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject())
+      .then(() => status('Link copied'), () => prompt('Copy link', u));
+  }
   else if (a === 'star' && t) { t.starred = !t.starred; changed(); }
   else if (a === 'edit' && t) { editing = t.id; adding = false; draft = { ...t, subs: (t.subs || []).map(x => ({ ...x })) }; render(); }
   else if (a === 'add') { adding = true; editing = null; draft = { title: '', details: '', due: '', auto: DEFDAYS, value: DEFVAL, subs: [], list: cur }; render(); }
@@ -467,7 +478,7 @@ function renderDue(){
   $('#duelist').innerHTML = list.map(t => {
     const days = Math.round((new Date(today + 'T12:00:00') - new Date(t.due + 'T12:00:00')) / 864e5);
     const tag = days > 0 ? `<span class="dtag">Overdue ${days} day${days > 1 ? 's' : ''}</span>` : 'Due today';
-    return `<div class="drow" data-id="${t.id}"><div class="dt"><b>${esc(t.title)}</b><div class="det">${esc(t.list)} · ${tag} · ${fmtDate(t.due)}</div></div>
+    return `<div class="drow" data-id="${esc(t.id)}"><div class="dt"><b>${esc(t.title)}</b><div class="det">${esc(t.list)} · ${tag} · ${fmtDate(t.due)}</div></div>
       <div class="dctl"><span class="det">Today +</span><input class="dd" type="number" min="0" value="${DEFDAYS || 1}" aria-label="Days"><span class="det">days</span><button class="btn" data-a="dmove">Move</button><button class="btn red" data-a="ddel">Delete</button></div></div>`;
   }).join('');
 }
@@ -477,6 +488,23 @@ function showDuePopup(){
   if (editing || adding || !dueTasks().length) return;
   renderDue(); $('#due').showModal();
 }
+
+/* ---------- Open task from #hash link ---------- */
+function openHash(){
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch(e){ return false; }
+  if (!id) return false;
+  const t = state.tasks.find(x => String(x.id) === id);
+  if (!t) return false;
+  cur = t.list; store.set('gt-cur', cur);
+  query = ''; $('#q').value = ''; adding = false; editing = null;
+  if (t.done) showDone = true;
+  render();
+  const el = [...document.querySelectorAll('.task')].find(e => e.dataset.id === id);
+  if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'center' }); }
+  return true;
+}
+window.addEventListener('hashchange', openHash);
 
 /* ---------- Settings ---------- */
 $('#gear').onclick = () => { $('#url').value = SCRIPT_URL; $('#auto').value = String(AUTO); $('#defdays').value = String(DEFDAYS); $('#defval').value = String(DEFVAL); $('#pwmsg').textContent = ''; $('#dlg').showModal(); };
@@ -495,7 +523,8 @@ $('#q').oninput = e => { query = e.target.value; adding = false; editing = null;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !dirty && !editing && !adding) pull().then(autoReschedule); });
 
 render();
-pull().then(() => { autoReschedule(); showDuePopup(); });
+openHash();
+pull().then(() => { autoReschedule(); if (!openHash()) showDuePopup(); });
 }
 </script>
 
@@ -567,3 +596,4 @@ if(su&&known[su]) enter(su); else A('auth').hidden=false;
 <div style="text-align: left;"><a href="https://vkscom0.github.io/games/wellet_expense_voicenote.html?m=1" target="_blank">budget plan</a>
 
   
+</div>
