@@ -64,7 +64,7 @@ label{font-size:12px;color:var(--mut)}
 .nav button:disabled{opacity:.3}
 .nav #mt{cursor:pointer;flex:1;text-align:center;padding:4px;border:0;background:none}
 .row,.d,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-.tabhid,.uhid{display:none!important}
+.tabhid,.uhid,.sthid{display:none!important}
 #lay{display:block}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;min-width:0}
@@ -203,11 +203,26 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
       <input id="erevery" type="number" min="1" value="1" placeholder="Har kitne baad">
     </div>
     <div class="mut" id="ermsg" style="color:var(--r)"></div>
+    <div style="display:flex;gap:8px"><button class="btn gray" id="stb" type="button" style="flex:1">⭐ Star karein</button><button class="btn gray" id="pinb" type="button" style="flex:1;display:none">📌 Pin</button></div>
+    <label class="ckl"><input type="checkbox" id="eal" class="ck"> ⏰ Alarm lagayein</label>
+    <div class="rpbox" id="ealbox">
+      <input id="eat" type="datetime-local" style="grid-column:1/-1">
+      <select id="eam" style="grid-column:1/-1"></select>
+      <select id="esn"><option value="1">💤 Snooze 1 min</option><option value="5">💤 Snooze 5 min</option><option value="10">💤 Snooze 10 min</option><option value="15">💤 Snooze 15 min</option><option value="30">💤 Snooze 30 min</option></select>
+      <select id="ealr"><option value="o">🔁 Ek baar</option><option value="d">🔁 Roz</option><option value="w">🔁 Hafte mein</option></select>
+      <button class="btn gray" type="button" id="eatest" style="grid-column:1/-1">🔊 Test</button>
+      <div class="hint" style="grid-column:1/-1">Alarm tab bajta hai jab Khata app/tab khula ho. Pehli baar notification allow karein.</div>
+    </div>
     <div style="display:flex;gap:8px" id="mvrow"><button class="btn gray" id="mup" style="flex:1">▲ Upar</button><button class="btn gray" id="mdn" style="flex:1">▼ Neeche</button></div>
   </div>
   <div class="dg"><button class="btn ba" id="sv">Save</button><button class="btn ba" id="uf" style="display:none">🔓 Unfreeze</button><button class="btn br" id="dl">Delete</button><button class="btn gray" id="cn">Cancel</button></div>
 </dialog>
 
+<dialog id="ringdlg">
+  <b>⏰ Alarm!</b>
+  <div id="ringlist" style="margin:8px 0"></div>
+  <div class="dg"><button class="btn ba" id="rsnz">💤 Snooze</button><button class="btn br" id="rstop">⏹ Stop</button></div>
+</dialog>
 <dialog id="ddlg">
   <b id="dtitle">Day ka naam</b>
   <div style="display:grid;gap:6px;margin-top:10px"><input id="dnm" placeholder="Naam (khaali = default)"></div>
@@ -275,7 +290,7 @@ function linkify(t){
   });
 }
 const noteHTML=t=>t.note?linkify(t.note):(t.type==='inc'?'Income':'Expense');
-let db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day',hashPending=true,hashApplied=false,selInit=false;
+let STAR=false,ringing=[],db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day',hashPending=true,hashApplied=false,selInit=false;
 
 /* ---------- IndexedDB ---------- */
 function openDB(){return new Promise(res=>{
@@ -336,7 +351,8 @@ async function refresh(){
   if(isNewCalendarDay()){NEWDAY=true;selInit=false}
   if(hashPending){
     const h=parseHash(),hp=h&&findByHash(h.key);
-    if(hp){hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:1;mo=Math.floor((sel-1)/31);hashPending=false}
+    if(h&&h.key==='starred'&&!hp){STAR=true;hashApplied=true;hashPending=false}
+    else if(hp){STAR=false;hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:1;mo=Math.floor((sel-1)/31);hashPending=false}
     else if(!h||!cfg.url||firstSync)hashPending=false;
   }
   if(!selInit){
@@ -347,10 +363,13 @@ async function refresh(){
   }
   all=await getAll('tx');data=all.filter(t=>t.page===pid);
   const bal=compute();
-  $('pn').textContent=page().name+' – Balance';
+  $('pn').textContent=STAR?'⭐ Starred – Balance':page().name+' – Balance';
   {const c=page().color;c?document.documentElement.style.setProperty('--ac',c):document.documentElement.style.removeProperty('--ac')}
   {const bg=page().bg;bg?document.documentElement.style.setProperty('--pbg',bg):document.documentElement.style.removeProperty('--pbg')}
-  $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
+  const sb=STAR?starList().reduce((s,t)=>s+(t.type==='inc'?t.amt:-t.amt),0):bal;
+  $('tb').textContent=money(sb);$('tb').className=sb>=0?'g':'r';
+  ['cal','form','voice'].forEach(k=>{const e=document.querySelector('[data-fr="'+k+'"]');if(e)e.classList.toggle('sthid',STAR)});
+  ['pe','pl','pr','plk'].forEach(k=>$(k).style.display=STAR?'none':'');
   drawChips();drawCal();drawList();if(tab===2)drawReport();doSearch();
   if(!hashPending)setHash();if(tab===3)drawSearch();
 }
@@ -358,7 +377,7 @@ async function refresh(){
 {const _r=refresh;let q=Promise.resolve();refresh=()=>q=q.then(_r).catch(console.error)}
 
 function drawChips(){
-  $('chips').innerHTML=pages.map(p=>`<button class="chip${p.id===pid?' on':''}" data-p="${p.id}" draggable="true"${p.color?` style="--pc:${p.color};--ac:${p.color}"`:''}>${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
+  $('chips').innerHTML=`<button class="chip${STAR?' on':''}" id="starp">⭐ Starred (${all.filter(t=>t.star).length})</button>`+pages.map(p=>`<button class="chip${p.id===pid&&!STAR?' on':''}" data-p="${p.id}" draggable="true"${p.color?` style="--pc:${p.color};--ac:${p.color}"`:''}>${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
 }
 function drawCal(){
   const base=mo*31;let h='';const mn=(page().names||{})['m'+(mo+1)];const d1=dateOf(page(),base+1),d2=dateOf(page(),base+31);
@@ -381,11 +400,12 @@ function inferRep(t){
 }
 const getRep=t=>t.rep||inferRep(t);
 function rowHTML(t){
-  const cp=isCopy(t),ic=t.done?'🔒 ':(t.rid?'🔁 ':'');
+  const cp=isCopy(t),ic=(t.star?'⭐ ':'')+(t.alarm&&!t.alarm.x?'⏰ ':'')+(t.done?'🔒 ':(t.rid?'🔁 ':''));
   return `<div class="row ${t.type}${t.done?' done':''}${cp?' cp':''}" data-id="${t.id}"><div class="n">${ic}${noteHTML(t)}</div>`+
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
+  if(STAR)return drawStar();
   const nm=dName(sel),sdt=dateOf(page(),sel);if($('fday'))$('fday').textContent=' — Day '+sel+(nm?' ('+nm+')':'');
   $('sd').innerHTML='<button id="dprev" class="chip" style="padding:2px 9px;font-size:12px">‹</button> <button id="dnext" class="chip" style="padding:2px 9px;font-size:12px">›</button> 📌 '+mLabel(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' · '+WDS[sdt.getDay()]+', '+fmtD(sdt,1)+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
   const items=data.filter(t=>t.day===sel),t=dayTotals(sel);
@@ -436,7 +456,7 @@ function drawSearch(){
 }
 $('sq').oninput=drawSearch;
 $('sres').onclick=e=>{const r=e.target.closest('[data-go]');if(!r)return;const t=all.find(x=>String(x.id)===r.dataset.go);if(!t)return;
-  pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
+  STAR=false;pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();setHash();
   if(lastD===d&&now-lastDT<500){lastD=null;return openDay(d)}lastD=d;lastDT=now};
 function openDay(d){nameMode='day';dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
@@ -593,7 +613,7 @@ function parseHash(){
   return {key:h.trim().toLowerCase(),day};
 }
 const findByHash=k=>pages.find(p=>(p.uid&&p.uid.toLowerCase()===k)||p.name.trim().toLowerCase()===k);
-function setHash(){try{const p=page();if(p)history.replaceState(null,'','#'+encodeURIComponent(p.name)+'/'+sel)}catch(e){}}
+function setHash(){try{const p=page();if(STAR)history.replaceState(null,'','#starred');else if(p)history.replaceState(null,'','#'+encodeURIComponent(p.name)+'/'+sel)}catch(e){}}
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);toast('📋 Copy ho gaya')}
   catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Copy ho gaya')}catch(_){toast('Copy nahi hua')}ta.remove()}
@@ -654,7 +674,7 @@ function doSearch(){
 $('tq').oninput=doSearch;
 $('tres').onclick=e=>{
   if(e.target.closest('a'))return;const r=e.target.closest('[data-sp]');if(!r)return;
-  pid=+r.dataset.sp;sel=+r.dataset.sd;mo=Math.floor((sel-1)/31);
+  STAR=false;pid=+r.dataset.sp;sel=+r.dataset.sd;mo=Math.floor((sel-1)/31);
   $('tq').value='';setTab(1);
   refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth',block:'center'}));
 };
@@ -667,7 +687,37 @@ async function toggleDone(id){
     if((x.ord||0)!==k+1||x.id===id)await put('tx',Object.assign({},x,{ord:k+1,done:x.id===id?!t.done:!!x.done}));}
   await refresh();
 }
+/* ---------- Starred: apna alag order (sord/spin); original entry ka order (ord) nahi badalta ---------- */
+const starList=()=>all.filter(t=>t.star&&pages.some(p=>p.id===t.page)).sort((a,b)=>(b.spin?1:0)-(a.spin?1:0)||(a.sord||0)-(b.sord||0)||a.id-b.id);
+function drawStar(){
+  const L=starList();let ti=0,te=0;L.forEach(t=>t.type==='inc'?ti+=t.amt:te+=t.amt);
+  $('sd').textContent='⭐ Starred entries ('+L.length+')';
+  $('list').innerHTML=L.length?L.map(t=>{const p=pages.find(x=>x.id===t.page);
+    return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${esc(p.name)} · Day ${t.day}</span>${t.spin?'📌 ':''}${t.done?'🔒 ':''}${t.alarm&&!t.alarm.x?'⏰ ':''}${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
+    `<div class="sum"><span class="g">Income ${money(ti)}</span><span class="r">Expense ${money(te)}</span></div>`
+    :'<div class="mut">Koi starred entry nahi. Entry par double tap karke "⭐ Star karein" dabayein.</div>';
+}
+async function toggleStar(id){
+  const t=all.find(x=>x.id===id);if(!t)return;
+  const mx=Math.max(0,...all.filter(x=>x.star).map(x=>x.sord||0));
+  await put('tx',Object.assign({},t,t.star?{star:undefined,sord:undefined,spin:undefined}:{star:true,sord:mx+1}));
+  await refresh();
+}
+async function togglePin(id){
+  const t=all.find(x=>x.id===id);if(!t||!t.star)return;
+  const mn=Math.min(0,...all.filter(x=>x.star&&x.spin).map(x=>x.sord||0));
+  await put('tx',Object.assign({},t,t.spin?{spin:undefined}:{spin:true,sord:mn-1}));
+  await refresh();
+}
+async function moveStar(id,dir){
+  const L=starList(),i=L.findIndex(x=>x.id===id),j=i+dir;
+  if(i<0||j<0||j>=L.length||!!L[j].spin!==!!L[i].spin)return;
+  const a=L.slice();a.splice(j,0,a.splice(i,1)[0]);
+  for(let k=0;k<a.length;k++)if(a[k].sord!==k+1)await put('tx',Object.assign({},a[k],{sord:k+1}));
+  await refresh();
+}
 async function moveEntry(id,dir){
+  if(STAR)return moveStar(id,dir);
   const t=data.find(x=>x.id===id);if(!t||t.done)return;
   const items=data.filter(x=>x.day===t.day),i=items.findIndex(x=>x.id===id),j=i+dir;
   if(j<0||j>=items.length||items[j].done)return;
@@ -677,18 +727,85 @@ async function moveEntry(id,dir){
 }
 $('mup').onclick=()=>moveEntry(editId,-1);
 $('mdn').onclick=()=>moveEntry(editId,1);
+$('stb').onclick=async()=>{await toggleStar(editId);$('dlg').close()};
+$('pinb').onclick=async()=>{await togglePin(editId);$('dlg').close()};
+$('eal').onchange=()=>$('ealbox').classList.toggle('on',$('eal').checked);
+
+/* ---------- Alarm: 10 lambi (loop hoti) dhun, snooze aur repeat ---------- */
+const toLocal=ms=>{const d=new Date(ms);return ymd(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function mk(seed,sc,len){let s=seed,p=3,o=[];const n=sc.length*2;
+  for(let i=0;i<len;i++){s=(s*1103515245+12345)&2147483647;const r=(s>>8)%8;
+    p=Math.max(0,Math.min(n-1,p+(r<3?-1:r<5?1:r<6?2:r<7?-2:0)));
+    o.push(i%8===7&&r>5?null:(p<sc.length?sc[p]:sc[p-sc.length]+12))}
+  return o}
+const PEN=[0,2,4,7,9],MAJ=[0,2,4,5,7,9,11];
+const TUNES=[
+['Subah Raga','sine',380,262,PEN,11,.3],
+['Mandir Ghanti','triangle',520,330,PEN,23,.3],
+['Sitar Dhun','triangle',330,247,[0,1,4,5,7,8,10],37,.3],
+['Piano Calm','sine',450,220,MAJ,41,.3],
+['Digital Beep','square',200,440,[0,3,5,7,10],53,.1],
+['Music Box','triangle',300,523,MAJ,67,.25],
+['Flute Hawa','sine',600,392,[0,2,3,7,8],71,.3],
+['Retro Game','square',160,330,PEN,89,.09],
+['Bell Tower','sine',700,294,[0,4,7,9],97,.3],
+['Night Alarm','sawtooth',250,196,[0,3,5,6,7,10],101,.1]];
+$('eam').innerHTML=TUNES.map((t,i)=>`<option value="${i}">${i+1}. ${t[0]}</option>`).join('');
+let AC=null,tuneTm=null;
+function primeAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+document.addEventListener('pointerdown',primeAudio);
+function stopTune(){clearInterval(tuneTm);tuneTm=null}
+function playTune(i){
+  stopTune();primeAudio();if(!AC)return;
+  const T=TUNES[i]||TUNES[0],ns=T.n||(T.n=mk(T[5],T[4],128));let k=0;
+  const step=()=>{const x=ns[k++%ns.length];if(x==null)return;
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,d=T[2]/1000;
+    o.type=T[1];o.frequency.value=T[3]*Math.pow(2,x/12);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(T[6],t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.6);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d*1.7)};
+  step();tuneTm=setInterval(step,T[2]);
+}
+$('eatest').onclick=()=>{if(tuneTm){stopTune();$('eatest').textContent='🔊 Test'}else{playTune(+$('eam').value);$('eatest').textContent='⏹ Roko'}};
+$('dlg').addEventListener('close',()=>{if(!ringing.length)stopTune();$('eatest').textContent='🔊 Test'});
+function showRing(){
+  $('ringlist').innerHTML=ringing.map(r=>{const t=all.find(x=>x.id===r.id);if(!t)return '';const p=pages.find(x=>x.id===t.page);
+    return `<div class="row ${t.type}" style="cursor:default"><div class="n"><span class="b" style="display:block">${esc(p?p.name:'')} · Day ${t.day}</span>${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${money(t.amt)}</div></div>`}).join('');
+  if(!$('ringdlg').open)$('ringdlg').showModal();
+  playTune(ringing[ringing.length-1].m);
+  try{if(window.Notification&&Notification.permission==='granted'){const t=all.find(x=>x.id===ringing[0].id);new Notification('⏰ Khata Alarm',{body:t?(t.note||'Entry')+' · '+money(t.amt):''})}}catch(e){}
+}
+function alarmTick(){
+  const now=Date.now();let rang=false;
+  for(const t of all){
+    const a=t.alarm;if(!a||a.x||!(a.at<=now))continue;
+    let na;
+    if(a.rp==='d'||a.rp==='w'){let n=a.at;const st=a.rp==='d'?864e5:6048e5;while(n<=now)n+=st;na=Object.assign({},a,{at:n})}
+    else na=Object.assign({},a,{x:1});
+    const late=now-a.at>36e5;
+    t.alarm=na;put('tx',Object.assign({},t));
+    if(!late){ringing.push({id:t.id,sn:a.sn||5,m:a.m||0});rang=true}
+  }
+  if(rang)showRing();
+}
+setInterval(alarmTick,1000);
+$('rstop').onclick=()=>$('ringdlg').close();
+$('rsnz').onclick=()=>{const q=ringing.slice(),sn=Math.min(...q.map(r=>r.sn));$('ringdlg').close();toast('💤 '+sn+' min baad dobara bajega');setTimeout(()=>{ringing=ringing.concat(q);showRing()},sn*6e4)};
+$('ringdlg').addEventListener('close',()=>{stopTune();ringing=[]});
 
 /* ---------- entry edit ---------- */
 function openEdit(e){
   if(e.target.closest('button,input,a'))return;
   const r=e.target.closest('.row');if(!r)return;
-  const t=data.find(x=>String(x.id)===r.dataset.id);if(!t)return;
+  const t=all.find(x=>String(x.id)===r.dataset.id);if(!t)return;
+  if(t.page!==pid){pid=t.page;data=all.filter(x=>x.page===pid);compute()}
   editId=t.id;$('ed').value=t.day;$('et').value=t.type;$('ea').value=t.amt;$('en').value=t.note||'';
-  const fr=!!t.done;['ed','et','ea','en','edone','erp'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';
+  const fr=!!t.done;['ed','et','ea','en','edone','erp','eal','eat','eam','esn','ealr'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';
   const cpy=isCopy(t);$('ermsg').style.color=cpy?'var(--mut)':'var(--r)';
   if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
   else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}
-  $('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
+  $('edone').checked=fr;$('mvrow').style.display=(fr&&!STAR)?'none':'';
+  $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display=STAR&&t.star?'':'none';$('pinb').textContent=t.spin?'📍 Unpin':'📌 Pin';
+  {const al=t.alarm;$('eal').checked=!!(al&&!al.x);$('ealbox').classList.toggle('on',$('eal').checked);$('eat').value=toLocal(al?al.at:Date.now()+36e5);$('eam').value=al?al.m:0;$('esn').value=al?al.sn:5;$('ealr').value=al?al.rp:'o'}
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
   resetArm($('dl'),'Delete');$('dlg').showModal();
 }
@@ -700,6 +817,13 @@ $('cn').onclick=()=>$('dlg').close();
 $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
+  let alarm;
+  if($('eal').checked){
+    const at=new Date($('eat').value).getTime(),rp=$('ealr').value;
+    if(!(at>0)||(rp==='o'&&at<=Date.now())){$('ermsg').style.color='var(--r)';$('ermsg').textContent='Alarm ka time aage ka chunein.';return}
+    alarm={at,m:+$('eam').value,sn:+$('esn').value,rp};
+    try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+  }
   const p=page();if(d>p.days){p.days=d;await put('pages',p)}
   let rdays=[],rid=t.rid,repCfg=isCopy(t)?t.rep:null;
   if($('erp').checked){
@@ -717,7 +841,7 @@ $('sv').onclick=async()=>{
     if(!on&&all.filter(x=>x.page===pid&&x.rid===t.rid&&x.id!==t.id).length===gone.length)rid=undefined;
   }
   const nord=d!==t.day?Math.max(0,...all.filter(x=>x.page===pid&&x.day===d).map(x=>x.ord||0))+1:t.ord;
-  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined}));
+  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined,alarm}));
   if(rdays.length){
     const have=new Set(all.filter(x=>x.page===pid&&x.rid===rid).map(x=>x.day));let n=0;
     for(const x of rdays){if(have.has(x))continue;
@@ -751,7 +875,8 @@ function openPage(){
 }
 $('chips').onclick=e=>{
   if(e.target.id==='addp'){pEditId=null;return openPage()}
-  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid){pid=id;sel=1;mo=0;refresh()}
+  if(e.target.id==='starp'){STAR=true;return refresh()}
+  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid||STAR){STAR=false;pid=id;sel=1;mo=0;refresh()}
 };
 $('pe').onclick=()=>{pEditId=pid;openPage()};
 $('pcn').onclick=()=>$('pdlg').close();
@@ -762,7 +887,7 @@ $('psv').onclick=async()=>{
     const p=pages.find(x=>x.id===pEditId);
     const maxD=Math.max(1,...all.filter(t=>t.page===p.id).map(t=>t.day));
     p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;p.names=Object.assign({},p.names,{s:todayStr()});await put('pages',p);
-  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:todayStr()}});sel=1;mo=0}
+  }else{STAR=false;pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:todayStr()}});sel=1;mo=0}
   $('pdlg').close();refresh();
 };
 $('pdl').onclick=e=>arm(e.target,async()=>{
@@ -869,8 +994,8 @@ function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__'
 const smsg=t=>{$('smsg').textContent=t};
 const badge=t=>{$('syb').textContent='☁ Sync '+t};
 const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Sync sirf download ki hui khata.html mein chalta hai.)';
-const metaOf=t=>(t.rid||t.rep||t.cp)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp}):'';
-const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined}}};
+const metaOf=t=>(t.rid||t.rep||t.cp||t.star||t.alarm)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp,star:t.star?1:0,sord:t.sord||0,spin:t.spin?1:0,alarm:t.alarm||null}):'';
+const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined,star:j.star?true:undefined,sord:j.sord||undefined,spin:j.spin?true:undefined,alarm:j.alarm||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined,star:undefined,sord:undefined,spin:undefined,alarm:undefined}}};
 const pOrd=p=>p.ord!=null?p.ord:1e9+p.id;
 const sortP=a=>a.sort((x,y)=>pOrd(x)-pOrd(y));
 let orderDirty=false,dragId=null;
