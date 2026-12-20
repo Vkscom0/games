@@ -94,6 +94,18 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 .fh .arr{font-size:14px;padding:2px 6px;border-radius:6px;background:var(--bg);border:1px solid var(--bd)}
 .fold>*:not(.fh){display:none!important}
 .fold>.fh{padding-bottom:0}
+dialog{max-height:88dvh;max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+dialog .dg{position:sticky;bottom:0;background:var(--card);padding:8px 0 2px;flex-wrap:wrap}
+input,select,textarea{min-width:0;max-width:100%}
+input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:none;appearance:none}
+@media (max-width:760px){input,select,textarea{font-size:16px}.tabs button{padding:9px 8px}}
+.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols>*,.col>*,.card{min-width:0;max-width:100%}
+.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.tabs button{flex:0 0 auto;white-space:nowrap}
+.chips{max-width:100%}
+.lrow2{flex-wrap:wrap}.lrow2 .ln{flex:1 1 140px}
+#ldlg{max-width:94vw}
 </style>
 </head>
 <body>
@@ -203,6 +215,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
       <input id="erevery" type="number" min="1" value="1" placeholder="Har kitne baad">
     </div>
     <div class="mut" id="ermsg" style="color:var(--r)"></div>
+    <div id="emvrow" style="display:flex;gap:8px"><select id="emv" style="flex:1;min-width:0"></select><button class="btn gray" id="emvb" type="button">📂 Move</button></div>
     <div style="display:flex;gap:8px"><button class="btn gray" id="stb" type="button" style="flex:1">⭐ Star karein</button><button class="btn gray" id="pinb" type="button" style="flex:1;display:none">📌 Pin</button></div>
     <label class="ckl"><input type="checkbox" id="eal" class="ck"> ⏰ Alarm lagayein</label>
     <div class="rpbox" id="ealbox">
@@ -727,6 +740,12 @@ async function moveEntry(id,dir){
 }
 $('mup').onclick=()=>moveEntry(editId,-1);
 $('mdn').onclick=()=>moveEntry(editId,1);
+$('emvb').onclick=async()=>{
+  const t=all.find(x=>x.id===editId),np=+$('emv').value;if(!t||!np||np===t.page||t.done)return;
+  const mx=Math.max(0,...all.filter(x=>x.page===np&&x.day===t.day).map(x=>x.ord||0)),pn=(pages.find(x=>x.id===np)||{}).name||'';
+  await put('tx',Object.assign({},t,{page:np,ord:mx+1,rid:undefined,rep:undefined,cp:undefined}));
+  $('dlg').close();toast('📂 "'+pn+'" page mein move ho gayi');refresh();
+};
 $('stb').onclick=async()=>{await toggleStar(editId);$('dlg').close()};
 $('pinb').onclick=async()=>{await togglePin(editId);$('dlg').close()};
 $('eal').onchange=()=>$('ealbox').classList.toggle('on',$('eal').checked);
@@ -804,6 +823,7 @@ function openEdit(e){
   if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
   else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}
   $('edone').checked=fr;$('mvrow').style.display=(fr&&!STAR)?'none':'';
+  $('emv').innerHTML=pages.filter(x=>x.id!==t.page).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('emvrow').style.display=(fr||pages.length<2)?'none':'';
   $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display=STAR&&t.star?'':'none';$('pinb').textContent=t.spin?'📍 Unpin':'📌 Pin';
   {const al=t.alarm;$('eal').checked=!!(al&&!al.x);$('ealbox').classList.toggle('on',$('eal').checked);$('eat').value=toLocal(al?al.at:Date.now()+36e5);$('eam').value=al?al.m:0;$('esn').value=al?al.sn:5;$('ealr').value=al?al.rp:'o'}
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
