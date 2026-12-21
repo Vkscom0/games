@@ -11,6 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--pbg,var(--bg));color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
 .wrap{max-width:560px;margin:0 auto;padding:12px}
+.wrap.wide{max-width:1100px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
 .chip{flex:0 0 auto;padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;font-weight:600;user-select:none}
 .chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -19,34 +20,36 @@ body{margin:0;background:var(--pbg,var(--bg));color:var(--tx);font-family:system
 .sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .swb{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);padding:0}
 .swb.on{outline:3px solid var(--tx);outline-offset:2px}
-#pbcus{width:34px;height:34px;padding:0;border:0;background:none}
-#pcus{width:34px;height:34px;padding:0;border:0;background:none}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
+#pbcus,#pcus{width:34px;height:34px;padding:0;border:0;background:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600}
 .tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
 .bal{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .bal b{font-size:20px}
+.bal-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
 .g{color:var(--g)}.r{color:var(--r)}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .d{min-height:62px;border:1px solid var(--bd);border-radius:8px;padding:4px;font-size:12px;background:var(--bg);color:var(--tx);text-align:center;overflow:hidden}
 .d b{display:block;font-size:17px}
 .d .l{color:var(--mut);font-size:10px}
+.d .dt{display:block;font-size:10px;color:var(--mut);line-height:1.2}
 .d.t{border-color:var(--ac);border-width:2px}
 .d.s{background:var(--ac);color:#fff}
-.d.s .l,.d.s .g,.d.s .r{color:#fff}
+.d.s .l,.d.s .g,.d.s .r,.d.s .dt{color:#fff}
 .d small{display:block;font-size:10px;line-height:1.25}
-.ext{display:flex;gap:8px;margin-top:10px}
-.ext button{flex:1;padding:9px;border:1px dashed var(--ac);background:transparent;color:var(--ac);border-radius:8px;font-weight:600}
+.d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
 .row{display:flex;gap:8px;align-items:center;padding:8px 6px;border-radius:8px;border-left:4px solid;margin-bottom:6px;cursor:pointer;user-select:none}
 .row.inc{background:var(--gb);border-color:var(--g)}
 .row.exp{background:var(--rb);border-color:var(--r)}
 .row .n{flex:1;min-width:0;overflow-wrap:anywhere}
 .row .a{font-weight:700;text-align:right}
 .row .b{font-size:11px;color:var(--mut);display:block;font-weight:400}
+.row.done,.row.cp{opacity:.7;filter:saturate(.5)}
 form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 form .f{grid-column:1/-1}
 input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
+textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
 .btn{padding:10px;border:0;border-radius:8px;color:#fff;font-weight:700;font-size:15px}
 .bi{background:var(--g)}.br{background:var(--r)}.ba{background:var(--ac)}.gray{background:var(--mut)}
 .mut{color:var(--mut);font-size:13px}
@@ -59,25 +62,21 @@ label{font-size:12px;color:var(--mut)}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
 .nav button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:6px 14px;font-size:16px}
 .nav button:disabled{opacity:.3}
-.d .bl{font-weight:700;border-top:1px dashed var(--bd);margin-top:2px;padding-top:1px}
-textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px}
+.nav #mt{cursor:pointer;flex:1;text-align:center;padding:4px;border:0;background:none}
 .row,.d,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-.tabhid,.uhid{display:none!important}
+.tabhid,.uhid,.sthid{display:none!important}
 #lay{display:block}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;min-width:0}
-.wrap.wide{max-width:1100px}
 @media (max-width:760px){.cols{display:flex;flex-direction:column}.col{display:contents}}
-[data-fr=voice] .vbox{border:0;padding:0;margin:0}
 #lbtn{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .lrow2{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--bd)}
 .lrow2 .ln{flex:1;min-width:0;font-size:14px}
 .lrow2 select{width:auto;padding:5px;font-size:13px}
 .lrow2 .chip{padding:3px 9px}
-.nav #mt{cursor:pointer;flex:1;text-align:center;padding:4px}
 .vrow2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;z-index:50;max-width:90vw;text-align:center}
 .vrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;z-index:50;max-width:90vw;text-align:center}
 .vchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .vchips span{border:1px solid var(--bd);border-radius:14px;padding:2px 9px;font-size:12px}
 .vchips b{margin-left:6px;cursor:pointer;color:var(--mut)}
@@ -90,23 +89,23 @@ textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;bac
 .ck{width:20px;height:20px;padding:0;flex:0 0 auto;accent-color:var(--ac)}
 .ckl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)}
 .rpbox{display:none}.rpbox.on{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row.done,.row.cp{opacity:.7;filter:saturate(.5)}
-.mv{display:flex;flex-direction:column;gap:2px}
-.mv button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:0 9px;font-size:11px;line-height:17px}
 mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
-.tabs{flex-wrap:wrap}
-.d .dt{display:block;font-size:10px;color:var(--mut);line-height:1.2}
-.d.s .dt{color:#fff}
 .fh{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;user-select:none;font-weight:700;font-size:13px;color:var(--mut);padding:0 0 8px;text-align:left;width:100%}
 .fh .arr{font-size:14px;padding:2px 6px;border-radius:6px;background:var(--bg);border:1px solid var(--bd)}
 .fold>*:not(.fh){display:none!important}
 .fold>.fh{padding-bottom:0}
-.bal-inner{display:flex;justify-content:space-between;align-items:center;width:100%}
-.ft{font-size:13px;line-height:1.5}
-.ft summary{font-weight:700;cursor:pointer;font-size:14px;margin-bottom:6px}
-.ft ul{margin:4px 0 10px;padding-left:20px}
-.ft li{margin-bottom:3px;color:var(--mut)}
-.ft b{color:var(--tx)}
+dialog{max-height:88dvh;max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+dialog .dg{position:sticky;bottom:0;background:var(--card);padding:8px 0 2px;flex-wrap:wrap}
+input,select,textarea{min-width:0;max-width:100%}
+input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:none;appearance:none}
+@media (max-width:760px){input,select,textarea{font-size:16px}.tabs button{padding:9px 8px}}
+.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols>*,.col>*,.card{min-width:0;max-width:100%}
+.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.tabs button{flex:0 0 auto;white-space:nowrap}
+.chips{max-width:100%}
+.lrow2{flex-wrap:wrap}.lrow2 .ln{flex:1 1 140px}
+#ldlg{max-width:94vw}
 </style>
 </head>
 <body>
@@ -122,140 +121,81 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <div class="tabs" style="margin:0"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button></div>
   </div>
   <div class="card bal" data-fr="bal" style="flex-direction:column;align-items:stretch">
-    <div class="bal-inner"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka hash address copy karein">🔗</button></span><b id="tb">₹0</b></div>
+    <div class="bal-inner"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka address copy karein">🔗</button></span><b id="tb">₹0</b></div>
   </div>
-
   <div class="card" data-fr="clock" style="text-align:center">
     <div id="ckw" style="font-weight:700"></div>
     <div id="ckt" style="font-size:30px;font-weight:700;letter-spacing:1px"></div>
     <div id="ckd" class="mut"></div>
   </div>
   <div class="card v1f" data-fr="cal">
-      <div class="nav"><button id="pv">‹</button><span id="mt"></span><button id="nx">›</button></div>
-      <div class="grid" id="cal"></div>
-      <div class="hint" style="margin:8px 0 0">Day 1 = Aaj ki date (roz apne aap update hoti hai). Har din mein neeche balance (closing) dikhta hai. › se agla month khulta hai (31 din ka).</div>
-    </div>
-    <div class="card v1f" data-fr="voice">
-      <div class="vbox">
-        <b style="font-size:14px">🎤 आवाज़ से Entry</b>
-        <div style="display:flex;gap:6px;margin:6px 0">
-          <button class="btn ba" type="button" id="vmic" style="flex:1">🎤 Bolo</button>
-          <button class="btn gray" type="button" id="van">🔍 Analyze</button>
-          <button class="btn gray" type="button" id="vpl">🔊 Play</button>
-          <button class="btn gray" type="button" id="vcl">Clear</button>
-        </div>
-        <select id="vlang" style="margin-bottom:6px"><option value="hi-IN">हिन्दी / Hinglish (bolna aur sunna)</option><option value="en-IN">English (India)</option></select>
-        <textarea id="vtxt" rows="2" placeholder="Bolo ya yahan likhein: mujhe 500 salary aaye aur 50 chai kharch"></textarea>
-        <div class="mut" id="vmsg">Mic na chale to keyboard ke mic 🎤 se bolkar likhein, phir "Analyze" dabayein.</div>
-        <div id="vprev"></div>
-        <details id="det-voice" open>
-          <summary style="font-weight:700;color:var(--tx)">⚙ Shabd sudhar aur Keywords</summary>
-          <div style="margin:8px 0 0"><b>🔤 शब्द सुधार (galat → sahi)</b></div>
-          <div class="mut">Bolte samay jo shabd galat likha aaye (jaise <b>ai</b>) use sahi shabd (<b>aaye</b>) se jod dein.</div>
-          <div class="vrow"><input id="vfw" placeholder="galat"><input id="vfr" placeholder="sahi"><button class="btn gray" type="button" id="vfa">Add</button></div>
-          <div class="vchips" id="vfl"></div>
-          <div style="margin:10px 0 0"><b>🏷️ Keywords (Income / Expense tay karne ke liye)</b></div>
-          <div class="mut">Phrase jitna lamba, utni pehle pehchan (mujhe aaye &gt; aaye). Koi keyword na mile to Expense mana jata hai.</div>
-          <div class="g" style="margin-top:8px;font-weight:700">Income keywords</div>
-          <div class="vrow2"><input id="vki" placeholder="jaise: mujhe aaye"><button class="btn gray" type="button" id="vkai">Add</button></div>
-          <div class="vchips" id="vkil"></div>
-          <div class="r" style="font-weight:700">Expense keywords</div>
-          <div class="vrow2"><input id="vke" placeholder="jaise: kharch"><button class="btn gray" type="button" id="vkae">Add</button></div>
-          <div class="vchips" id="vkel"></div>
-          <button class="btn gray" type="button" id="vrst" style="margin-top:4px">Default par wapas</button>
-        </details>
+    <div class="nav"><button id="pv">‹</button><span id="mt"></span><button id="nx">›</button></div>
+    <div class="grid" id="cal"></div>
+    <div class="hint" style="margin:8px 0 0">Day 1 = Aaj ki date (roz apne aap update). Har din mein closing balance dikhta hai.</div>
+  </div>
+  <div class="card v1f" data-fr="voice">
+    <div class="vbox">
+      <b style="font-size:14px">🎤 आवाज़ से Entry</b>
+      <div style="display:flex;gap:6px;margin:6px 0">
+        <button class="btn ba" type="button" id="vmic" style="flex:1">🎤 Bolo</button>
+        <button class="btn gray" type="button" id="van">🔍 Analyze</button>
+        <button class="btn gray" type="button" id="vpl">🔊 Play</button>
+        <button class="btn gray" type="button" id="vcl">Clear</button>
       </div>
+      <select id="vlang" style="margin-bottom:6px"><option value="hi-IN">हिन्दी / Hinglish</option><option value="en-IN">English (India)</option></select>
+      <textarea id="vtxt" rows="2" placeholder="Bolo ya likhein: mujhe 500 salary aaye aur 50 chai kharch"></textarea>
+      <div class="mut" id="vmsg">Mic na chale to keyboard ke mic 🎤 se bolkar likhein, phir "Analyze" dabayein.</div>
+      <div id="vprev"></div>
+      <details id="det-voice" open>
+        <summary style="font-weight:700;color:var(--tx)">⚙ Shabd sudhar aur Keywords</summary>
+        <div style="margin:8px 0 0"><b>🔤 शब्द सुधार (galat → sahi)</b></div>
+        <div class="vrow"><input id="vfw" placeholder="galat"><input id="vfr" placeholder="sahi"><button class="btn gray" type="button" id="vfa">Add</button></div>
+        <div class="vchips" id="vfl"></div>
+        <div style="margin:10px 0 0"><b>🏷️ Keywords</b></div>
+        <div class="mut">Koi keyword na mile to Expense mana jata hai.</div>
+        <div class="g" style="margin-top:8px;font-weight:700">Income keywords</div>
+        <div class="vrow2"><input id="vki" placeholder="jaise: mujhe aaye"><button class="btn gray" type="button" id="vkai">Add</button></div>
+        <div class="vchips" id="vkil"></div>
+        <div class="r" style="font-weight:700">Expense keywords</div>
+        <div class="vrow2"><input id="vke" placeholder="jaise: kharch"><button class="btn gray" type="button" id="vkae">Add</button></div>
+        <div class="vchips" id="vkel"></div>
+        <button class="btn gray" type="button" id="vrst" style="margin-top:4px">Default par wapas</button>
+      </details>
     </div>
-    <div class="card v1f" data-fr="form">
-      <div style="font-weight:700;margin-bottom:8px">➕ Nayi entry<span id="fday" class="mut"></span></div>
-      <form id="fm">
-        <input class="f" id="nt" placeholder="Detail (jaise: Salary, Chai...)">
-        <input class="f" id="am" type="number" min="0" step="any" placeholder="Amount ₹" required>
-        <label class="f ckl"><input type="checkbox" id="rp" class="ck"> 🔁 Repeat karein</label>
-        <div class="f rpbox" id="rpbox">
-          <select class="f" id="rtype"><option value="d">Daily</option><option value="w">Weekly</option><option value="m">Monthly</option></select>
-          <input id="rtill" type="number" min="1" placeholder="Till Day (jaise 60)">
-          <input id="revery" type="number" min="1" value="1" placeholder="Har kitne baad">
-          <div class="hint f">Daily = har N din · Weekly = har N×7 din · Monthly = har N×31 din (app ka month 31 din ka). Entry isi din se shuru hoti hai aur "Till Day" tak jati hai.</div>
-        </div>
-        <div class="f mut" id="rmsg"></div>
-        <button class="btn bi" data-t="inc" type="submit">+ Income</button>
-        <button class="btn br" data-t="exp" type="submit">− Expense</button>
-      </form>
-    </div>
-    <div class="card v1f" data-fr="list">
-      <div id="sd" style="font-weight:700;margin-bottom:8px"></div>
-      <div class="hint">Entry par double click (mobile: double tap) karein: edit, delete, ▲▼ move aur 🔒 Done (freeze) wahin milta hai.</div>
-      <div id="list"></div>
-    </div>
+  </div>
+  <div class="card v1f" data-fr="form">
+    <div style="font-weight:700;margin-bottom:8px">➕ Nayi entry<span id="fday" class="mut"></span></div>
+    <form id="fm">
+      <input class="f" id="nt" placeholder="Detail (jaise: Salary, Chai...)">
+      <input class="f" id="am" type="number" min="0" step="any" placeholder="Amount ₹" required>
+      <label class="f ckl"><input type="checkbox" id="rp" class="ck"> 🔁 Repeat karein</label>
+      <div class="f rpbox" id="rpbox">
+        <select class="f" id="rtype"><option value="d">Daily</option><option value="w">Weekly</option><option value="m">Monthly</option></select>
+        <input id="rtill" type="number" min="1" placeholder="Till Day (jaise 60)">
+        <input id="revery" type="number" min="1" value="1" placeholder="Har kitne baad">
+        <div class="hint f">Daily = har N din · Weekly = N×7 · Monthly = N×31 din.</div>
+      </div>
+      <div class="f mut" id="rmsg"></div>
+      <button class="btn bi" data-t="inc" type="submit">+ Income</button>
+      <button class="btn br" data-t="exp" type="submit">− Expense</button>
+    </form>
+  </div>
+  <div class="card v1f" data-fr="list">
+    <div id="sd" style="font-weight:700;margin-bottom:8px"></div>
+    <div class="hint">Entry par double tap: edit, delete, ▲▼ move aur 🔒 Done.</div>
+    <div id="list"></div>
+  </div>
   <div id="v2" class="tabhid" data-fr="rep"></div>
   <div id="v3" class="tabhid" data-fr="sch">
-    <div class="card"><input id="sq" type="search" placeholder="🔍 Saare pages mein dhundhein (detail, amount, page, din)…" autocomplete="off"></div>
+    <div class="card"><input id="sq" type="search" placeholder="🔍 Saare pages mein dhundhein…" autocomplete="off"></div>
     <div id="sres"></div>
   </div>
-  <footer class="card ft" data-fr="foot">
-    <details id="det-feat" open>
-      <summary>ℹ️ Features aur Instructions</summary>
-      <b>✨ Features</b>
-      <ul>
-        <li>Calendar Day 1 (Aaj), Day 2 (Kal), Day 3… ke hisab se; har month 31 din ka, ‹ › se agla/pichhla month.</li>
-        <li>Har din mein Income (green) aur Expense (red), aur calendar ke box mein us din ka closing balance.</li>
-        <li>Har entry ke saath running balance, aur upar page ka total balance.</li>
-        <li>Multiple Pages (alag-alag khata), har page ka apna balance aur report. Page tab ko move/reorder kar sakte hain, aur har page ka alag rang chun sakte hain.</li>
-        <li>Month aur Day dono ka naam badal sakte hain (jaise "Salary day"). Entry ko Done karke freeze kar sakte hain, upar/neeche move kar sakte hain, har page ka background badal sakte hain, aur Repeat (Daily/Weekly/Monthly) laga sakte hain.</li>
-        <li>🔍 Search: saare pages ki entries ek saath dhundhein (detail, amount, page ya din ke naam se).</li>
-        <li>🔊 Day ki entries awaaz mein sun sakte hain (Sunao button).</li>
-        <li>🎤 Awaaz se Entry: bol kar ya likh kar kai entries ek saath jod sakte hain; galat shabd ko sahi karne ki list aur Income/Expense keywords apne hisaab se badal sakte hain.</li>
-        <li>🕒 Weekday / Time / Date ka frame (live time), calendar ke har din par asli date, aur har frame ko ▾/▸ (up/down arrow) se fold/unfold; din ki list par left/right swipe se pichhla/agla din.</li>
-        <li>🧩 Layout: har frame (Search, Page tabs, Balance, Calendar, Awaaz, Nayi entry, Entries list, Report, Footer...) ko dikha/chhupa aur upar-neeche hila sakte hain. Sirf Din ki entries (list) ko Left/Right rakh sakte hain; setting save rehti hai.</li>
-        <li>Har page ka apna hash address hai (link kholne par seedha wahi page khulta hai).</li>
-        <li>Top par Search: sabhi pages ki entries detail, amount ya day ke naam se dhundh sakte hain; result par tap karke seedha us page aur din par jaa sakte hain.</li>
-        <li>Report tab: saare din ki entries, din ka total aur closing balance.</li>
-        <li>Data aapke browser ke IndexedDB mein save hota hai, sab kuch edit ho sakta hai.</li>
-        <li>CSV Import/Export aur Google Sheet (Admin) sync.</li>
-      </ul>
-      <b>📖 Kaise use karein</b>
-      <ul>
-        <li><b>Entry add:</b> calendar mein din chunein → Detail aur Amount likhein → "+ Income" ya "− Expense" dabayein.</li>
-        <li><b>Entry edit/delete:</b> entry par double click (mobile: double tap) karein. Wahan Day, Type, Amount, Detail badal sakte hain ya Delete (do baar dabayein: "Pakka?").</li>
-        <li><b>Naya page:</b> "+ Naya Page" dabayein. <b>Rename/Delete:</b> page chip par double tap karein ya "✎ Rename/Delete" button dabayein.</li>
-        <li><b>Page ka rang aur background:</b> naya page apne aap alag rang leta hai. Page chip par double tap ya "✎ Rename/Delete" kholein; wahan tab/buttons ka rang aur poore page ka background chun sakte hain. Dono Google Sheet mein bhi save hote hain.</li>
-        <li><b>Page tab move:</b> page chip ko drag karke doosri jagah chhodein (computer), ya page chun kar ◀ ▶ buttons dabayein (mobile). Naya order Google Sheet mein bhi save hota hai.</li>
-        <li><b>Month ka naam:</b> calendar ke upar month ke title (jaise "Month 1 (Day 1–31) ✎") par tap karein, naam likhein (jaise "Janvari") aur Save karein. Khaali chhodne par default "Month N" wapas aata hai. Naam Google Sheet mein bhi save hota hai.</li>
-        <li><b>Day ka naam:</b> calendar ke din par double tap karein ya din ke neeche "✎ Day naam" dabayein. Khaali chhod kar Save karne par default naam (Aaj/Kal) wapas aata hai.</li>
-        <li><b>Entry Done/Freeze:</b> entry par double tap karein → "🔒 Done (freeze karein)" tick karke Save karein. Freeze entry par 🔒 dikhta hai aur wo edit, delete ya move nahi hoti. Kholne ke liye double tap karke "🔓 Unfreeze" dabayein. Entry par koi button nahi hota, isliye touch se kuch hilta nahi.</li>
-        <li><b>Link (URL):</b> entry ke Detail mein http://… ya https://… ya www.… likhein to wo link ban jata hai; tap karne par naye tab mein khulta hai. Entry edit karne ke liye link ke bajaye amount ya row ke khaali hisse par double tap karein.</li>
-        <li><b>Entry move:</b> entry par double tap karein → "▲ Upar" / "▼ Neeche" dabayein (usi din mein; Done entry ke upar se nahi jaati). Doosre din bhejne ke liye wahi Day number badlein.</li>
-        <li><b>Repeat:</b> amount likhne ke baad "🔁 Repeat karein" tick karein → Daily/Weekly/Monthly chunein, "Har kitne baad" (1, 2, 3…) aur "Till Day" likhein, phir Income/Expense dabayein. Har repeat ki alag entry banti hai, jise alag se edit/delete kar sakte hain. Repeat ki settings pehli entry ke edit dialog mein dikhti hain (wahan badal bhi sakte hain). Repeat band karke (tick hata kar) Save karne par copy ki entries delete jati hain, aur Till Day kam karne par us din ke baad ki copies hat jati hain (Done/freeze copies nahi hatti). Baaki copy ki hui entries 🔁 ke saath freeze jaise halke rang mein dikhti hain aur unme repeat option nahi aata.</li>
-        <li><b>Search:</b> "🔍 Search" dabayein aur likhein. Result mein page ka naam, din aur amount dikhta hai; result par tap karne se wahi page aur din khul jata hai.</li>
-        <li><b>Saare frames fold (up/down arrow hide/show):</b> Har frame (Search box, Page tabs, Tab buttons, Balance, Weekday/Time/Date, Calendar, Awaaz, Nayi entry, Din ki entries, Report, Search tab aur Footer) ke upar ▾ / ▸ arrow par tap karein, frame band ya khula ho jata hai. Ye setting browser mein save rehti hai.</li>
-        <li><b>Din badalna (swipe):</b> <u>Mobile:</u> "Din ki entries" wale frame par ungli se left swipe = agla din, right swipe = pichhla din. <u>Computer:</u> (1) frame par mouse dabakar left ya right kheechein (drag), (2) keyboard ke ← → keys (box ya dialog ke bahar), (3) trackpad ka left/right scroll ya Shift + mouse wheel. Calendar bhi saath badalta hai; title ke ‹ › buttons se bhi yahi hota hai.</li>
-        <li><b>Asli date:</b> Day 1 ki date apne aap aaj ki date (`todayStr()`) rehti hai aur roz naye din ke hisaab se update hoti hai. Calendar ke har din mein usi hisaab se date aur weekday dikhte hain, aur asli "aaj" ka din highlight hota hai aur Aaj/Kal likha aata hai.</li>
-        <li><b>Settings yaad rehti hain:</b> har frame ka hide/show (☑ Layout aur ▾/▸ up/down arrow), frames ki jagah (▲▼), din ki list ka Left/Right, aur "Features aur Instructions" jaise khule/band hisse isi browser mein save rehte hain. "Default" se frames pehle jaise ho jate hain.</li>
-        <li><b>Layout (frame hide/show/move):</b> "🧩 Layout" (tab buttons mein ya neeche-right kone ke 🧩) se khulta hai. Har frame ke aage ☑ se dikhayein/chhupayein aur ▲▼ se upar-neeche karein. Sirf "Din ki entries (list)" ke liye "Poori / Left / Right" menu hai: Left/Right chunne par wo apne theek upar wali frame ke saath side-by-side aati hai (jaise Nayi entry form ke saath). "Default" se sab pehle jaisa. Ye setting isi browser mein save hoti hai.</li>
-        <li><b>Page ka hash address:</b> balance card mein 🔗 dabane se current page ka address copy hota hai (jaise <i>khata.html#Dukan/5</i>; /5 = Day 5). Page ke "✎ Rename/Delete" dialog mein bhi address aur "pakka address" (naam badalne par na badalne wala) milta hai. Is address ko bookmark ya share karein; kholne par seedha wahi page aur din khulta hai. Aap address bar mein <i>#PageNaam</i> likh kar bhi page badal sakte hain.</li>
-        <li><b>Search:</b> sabse upar ke box mein detail (jaise "chai"), amount (jaise 500) ya day ka naam likhein. Sabhi pages ki milti entries page aur day ke saath dikhengi; kisi par tap karne se wahi page aur din khul jata hai.</li>
-        <li><b>Entries sunna:</b> kisi din ko chun kar entries ki list ke upar "🔊 Is din ki entries sunein" (ya title ke paas "🔊 Sunao") dabayein. Voice box mein likhe/bole hue text ko "🔊 Play" se sun sakte hain. Wo din ki saari entries, kul income/expense aur balance bolkar sunata hai. Rokne ke liye "⏹ Roko". Bhasha "हिन्दी / English" wale menu se tay hoti hai (wahi jo bolne ke liye hai).</li>
-        <li><b>Awaaz se entry:</b> din chun kar "🎤 Bolo" dabayein aur bolein, jaise <i>"mujhe 500 salary aaye aur 50 chai kharch"</i>. Ruk jane par entries apne aap alag ho kar neeche aati hain (Income/Expense keywords se tay hota hai, koi keyword na mile to Expense). ⇄ se type badlein, ✕ se hatayein, phir "Sab save karein". Doosre din ke liye "day 5" bolein. "2 hazar", "1 lakh" jaise amount bhi samajhta hai. Mic na chale to upar jo laal message aata hai wahi karan batata hai (permission, internet ya browser); tab keyboard ke mic 🎤 se bolkar "Analyze" dabayein. Bolkar likhna Chrome mein sabse achha chalta hai, aur internet chahiye. "⚙ Shabd sudhar aur Keywords" mein galat shabd (jaise ai → aaye) aur keywords badal sakte hain (ye sirf is browser mein save hote hain).</li>
-        <li><b>Agla month:</b> calendar ke upar › dabayein, koi limit nahi.</li>
-        <li><b>CSV:</b> "⇅ CSV" se saare pages export karein. Import ka format: Page,Day,Type,Amount,Detail (Type = Income/Expense); import mein entries judti hain, purani delete nahi hoti.</li>
-        <li><b>Google Sheet sync:</b> "☁ Sync" kholein → Secret key likhein → diya hua Apps Script code Google Sheet ke Apps Script mein paste karke Save karein → Deploy → Web app (Execute as: Me, Access: Anyone) → URL app mein paste karein. Uske baad sync apne aap hota hai (change ke baad, har 60 sec, aur app khulte hi).</li>
-        <li><b>Sheet admin hai:</b> sheet ke "Entries" tab mein row add/edit/delete karein; UID, Balance, Done aur Order column na chhedein (Done mein sirf Yes likhein). Page ka naam app se rename karein.</li>
-      </ul>
-      <b>⚠️ Dhyan rakhein</b>
-      <ul>
-        <li>Browser data clear karne par local data hat sakta hai; backup ke liye CSV export ya Sheet sync rakhein.</li>
-        <li>Google Sheet sync sirf download ki hui khata.html file mein chalta hai, claude.ai ke online page mein nahi.</li>
-        <li>Sheet mein Amount khaali row sync mein hat jati hai, isliye row poori bharein.</li>
-      </ul>
-    </details>
-  </footer>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<button id="lbtn" title="Layout: frames dikhayein / chhupayein / hilayein">🧩</button>
+<button id="lbtn" title="Layout">🧩</button>
 <dialog id="ldlg" style="width:min(94vw,480px)">
   <b>🧩 Layout — frames dikhayein, chhupayein, hilayein</b>
-  <div class="mut" style="margin:6px 0">☑ = frame dikhayein / chhupayein · ▲▼ = frame upar-neeche hilayein. Sirf "📋 Din ki entries (list)" ke aage Left/Right ka menu hai: wo apne theek upar wali frame ke saath side-by-side aati hai (badi screen par; mobile par sab ek ke neeche hi aate hain, order wahi rehta hai). Setting is browser mein save hoti hai.</div>
+  <div class="mut" style="margin:6px 0">☑ = dikhayein/chhupayein · ▲▼ = upar-neeche. "Din ki entries" ko Left/Right rakh sakte hain (badi screen par).</div>
   <div id="llist"></div>
   <div class="dg"><button class="btn gray" id="lrst">Default</button><button class="btn ba" id="lcl">Close</button></div>
 </dialog>
@@ -273,14 +213,29 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
       <select id="ertype" style="grid-column:1/-1"><option value="d">Daily</option><option value="w">Weekly</option><option value="m">Monthly</option></select>
       <input id="ertill" type="number" min="1" placeholder="Till Day (jaise 60)">
       <input id="erevery" type="number" min="1" value="1" placeholder="Har kitne baad">
-      <div class="hint" style="grid-column:1/-1">Daily = har N din · Weekly = har N×7 din · Monthly = har N×31 din. Is entry ke din se aage "Till Day" tak nayi entries banengi (jo din pehle se bani hain wahan dobara nahi).</div>
     </div>
     <div class="mut" id="ermsg" style="color:var(--r)"></div>
+    <div id="emvrow" style="display:flex;gap:8px"><select id="emv" style="flex:1;min-width:0"></select><button class="btn gray" id="emvb" type="button">📂 Move</button></div>
+    <div style="display:flex;gap:8px"><button class="btn gray" id="stb" type="button" style="flex:1">⭐ Star karein</button><button class="btn gray" id="pinb" type="button" style="flex:1;display:none">📌 Pin</button></div>
+    <label class="ckl"><input type="checkbox" id="eal" class="ck"> ⏰ Alarm lagayein</label>
+    <div class="rpbox" id="ealbox">
+      <input id="eat" type="datetime-local" style="grid-column:1/-1">
+      <select id="eam" style="grid-column:1/-1"></select>
+      <select id="esn"><option value="1">💤 Snooze 1 min</option><option value="5">💤 Snooze 5 min</option><option value="10">💤 Snooze 10 min</option><option value="15">💤 Snooze 15 min</option><option value="30">💤 Snooze 30 min</option></select>
+      <select id="ealr"><option value="o">🔁 Ek baar</option><option value="d">🔁 Roz</option><option value="w">🔁 Hafte mein</option></select>
+      <button class="btn gray" type="button" id="eatest" style="grid-column:1/-1">🔊 Test</button>
+      <div class="hint" style="grid-column:1/-1">Alarm tab bajta hai jab Khata app/tab khula ho. Pehli baar notification allow karein.</div>
+    </div>
     <div style="display:flex;gap:8px" id="mvrow"><button class="btn gray" id="mup" style="flex:1">▲ Upar</button><button class="btn gray" id="mdn" style="flex:1">▼ Neeche</button></div>
   </div>
   <div class="dg"><button class="btn ba" id="sv">Save</button><button class="btn ba" id="uf" style="display:none">🔓 Unfreeze</button><button class="btn br" id="dl">Delete</button><button class="btn gray" id="cn">Cancel</button></div>
 </dialog>
 
+<dialog id="ringdlg">
+  <b>⏰ Alarm!</b>
+  <div id="ringlist" style="margin:8px 0"></div>
+  <div class="dg"><button class="btn ba" id="rsnz">💤 Snooze</button><button class="btn br" id="rstop">⏹ Stop</button></div>
+</dialog>
 <dialog id="ddlg">
   <b id="dtitle">Day ka naam</b>
   <div style="display:grid;gap:6px;margin-top:10px"><input id="dnm" placeholder="Naam (khaali = default)"></div>
@@ -290,7 +245,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
 <dialog id="sdlg" style="width:min(94vw,460px)">
   <b>☁ Google Sheet = Admin (Master)</b>
   <div style="display:grid;gap:8px;margin-top:10px">
-    <div class="mut">Sheet hi asli data hai. App apne change sheet mein bhejta hai aur sheet ka data apne aap wapas laata hai (khulte hi, har 60 sec, aur har change ke baad). Push/Pull ki zarurat nahi.<br><br><b>Setup (sirf ek baar):</b><br>1) Google Sheet banayein → Extensions → Apps Script.<br>2) Apni Secret key likhein, neeche ka code copy karke paste karein, Save karein.<br>3) Deploy → New deployment → Web app → Execute as: <b>Me</b>, Who has access: <b>Anyone</b> → Deploy (Allow karein).<br>4) Web app URL (…/exec) neeche paste karein.</div>
+    <div class="mut">Sheet hi asli data hai. App khulte hi, har 60 sec aur har change ke baad sync karta hai.<br><br><b>Setup (ek baar):</b><br>1) Google Sheet → Extensions → Apps Script.<br>2) Secret key likhein, neeche ka code paste karke Save karein.<br>3) Deploy → New deployment → Web app → Execute as: <b>Me</b>, Access: <b>Anyone</b>.<br>4) Web app URL (…/exec) neeche paste karein.<br>Code badalne par: Deploy → Manage deployments → Edit → New version.</div>
     <label>Secret key</label><input id="skey" placeholder="mera-secret">
     <label>Apps Script code (Code.gs)</label>
     <textarea id="scode" rows="7" readonly></textarea>
@@ -298,7 +253,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <label>Web app URL</label><input id="surl" placeholder="https://script.google.com/macros/s/.../exec">
     <button class="btn ba" id="ssync">🔄 Abhi Sync karein</button>
     <div class="mut" id="smsg"></div>
-    <div class="mut"><b>Admin sheet mein:</b> "Entries" tab mein row add/edit/delete kar sakte hain (Page, Day, Type = Income/Expense, Amount, Detail). UID aur Balance ko na chhedein (naye row mein UID khaali chhod dein, balance apne aap bharta hai). Page ka naam app se rename karein.</div>
+    <div class="mut">Sheet ke "Entries" tab mein row add/edit/delete kar sakte hain. UID, Balance, Order column na chhedein. Page ka naam app se rename karein. Sync sirf download ki hui khata.html mein chalta hai.</div>
   </div>
   <div class="dg"><button class="btn gray" id="sc">Close</button></div>
 </dialog>
@@ -311,7 +266,7 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
     <label>Ya CSV text yahan paste karein</label><textarea id="ctxt" rows="5"></textarea>
     <button class="btn bi" id="ci">⬆ Paste se Import</button>
     <div class="mut" id="cmsg"></div>
-    <div class="mut">Format: Page,Day,Type,Amount,Detail (Type = Income/Expense). Import mein entries add hoti hain, purani delete nahi hoti.</div>
+    <div class="mut">Format: Page,Day,Type,Amount,Detail (Type = Income/Expense). Import mein entries judti hain, purani delete nahi hoti.</div>
   </div>
   <div class="dg"><button class="btn gray" id="cc">Close</button></div>
 </dialog>
@@ -320,13 +275,13 @@ mark{background:#fde68a;color:#111;border-radius:3px;padding:0 1px}
   <b id="ptitle">Page</b>
   <div style="display:grid;gap:6px;margin-top:10px">
     <label>Page ka naam</label><input id="pname">
-    <label>Page ka rang (tab, buttons aur calendar is rang mein)</label><div class="sw" id="pcol"></div>
-    <label>Page ka background (poore page ka)</label><div class="sw" id="pbg"></div>
-    <label>📅 Day 1 ki date (apne aap aaj ki date rehti hai)</label><input id="pstart" type="date" readonly>
+    <label>Page ka rang</label><div class="sw" id="pcol"></div>
+    <label>Page ka background</label><div class="sw" id="pbg"></div>
+    <label>📅 Day 1 ki date (apne aap aaj ki)</label><input id="pstart" type="date" readonly>
     <input id="pdays" type="number" value="30" hidden>
   </div>
   <div id="plinkbox" style="margin-top:8px">
-    <label>🔗 Page ka hash address</label>
+    <label>🔗 Page ka address</label>
     <div class="vrow2"><input id="plink" readonly><button class="btn gray" type="button" id="pcopy">📋 Copy</button></div>
     <div class="mut" id="plink2" style="word-break:break-all;margin-top:4px"></div>
   </div>
@@ -348,7 +303,7 @@ function linkify(t){
   });
 }
 const noteHTML=t=>t.note?linkify(t.note):(t.type==='inc'?'Income':'Expense');
-let db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day',hashPending=true,hashApplied=false,selInit=false;
+let STAR=false,ringing=[],db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day',hashPending=true,hashApplied=false,selInit=false;
 
 /* ---------- IndexedDB ---------- */
 function openDB(){return new Promise(res=>{
@@ -377,21 +332,15 @@ const todayStr=()=>ymd(new Date());
 function isNewCalendarDay(){try{return localStorage.getItem('khata_lastday')!==todayStr()}catch(e){return false}}
 let NEWDAY=isNewCalendarDay();
 const fmtD=(d,y)=>d.getDate()+' '+MON[d.getMonth()]+(y?' '+d.getFullYear():'');
-
-/* Day 1 ki date hamesha aaj ki date rehti hai */
-function startOf(){return todayStr()}
-function dateOf(p,d){
-  const [y,m,dd]=startOf(p).split('-').map(Number);
-  return new Date(y,m-1,dd+(d-1));
-}
-function todayDayNo(){return 1}
+const startOf=()=>todayStr();
+function dateOf(p,d){const [y,m,dd]=startOf().split('-').map(Number);return new Date(y,m-1,dd+(d-1))}
 function dayNameP(p,d){
   const n=p&&p.names&&p.names[d];if(n)return n;
   const k=ymd(dateOf(p,d)),t=todayStr();if(k===t)return 'Aaj';
   const nw=new Date();
   return k===ymd(new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()+1))?'Kal':'';
 }
-function dName(d){return dayNameP(page(),d)}
+const dName=d=>dayNameP(page(),d);
 function balAt(d){for(let k=d;k>=1;k--){if(k in closeBal)return closeBal[k]}return null}
 function dayTotals(d){let i=0,e=0;data.forEach(t=>{if(t.day===d){t.type==='inc'?i+=t.amt:e+=t.amt}});return{i,e}}
 function compute(){
@@ -415,7 +364,8 @@ async function refresh(){
   if(isNewCalendarDay()){NEWDAY=true;selInit=false}
   if(hashPending){
     const h=parseHash(),hp=h&&findByHash(h.key);
-    if(hp){hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:1;mo=Math.floor((sel-1)/31);hashPending=false}
+    if(h&&h.key==='starred'&&!hp){STAR=true;hashApplied=true;hashPending=false}
+    else if(hp){STAR=false;hashApplied=true;pid=hp.id;sel=(h.day>=1&&!NEWDAY)?h.day:1;mo=Math.floor((sel-1)/31);hashPending=false}
     else if(!h||!cfg.url||firstSync)hashPending=false;
   }
   if(!selInit){
@@ -426,20 +376,25 @@ async function refresh(){
   }
   all=await getAll('tx');data=all.filter(t=>t.page===pid);
   const bal=compute();
-  
-  $('pn').textContent=page().name+' – Balance';
+  $('pn').textContent=STAR?'⭐ Starred – Balance':page().name+' – Balance';
   {const c=page().color;c?document.documentElement.style.setProperty('--ac',c):document.documentElement.style.removeProperty('--ac')}
   {const bg=page().bg;bg?document.documentElement.style.setProperty('--pbg',bg):document.documentElement.style.removeProperty('--pbg')}
-  $('tb').textContent=money(bal);$('tb').className=bal>=0?'g':'r';
+  const sb=STAR?starList().reduce((s,t)=>s+(t.type==='inc'?t.amt:-t.amt),0):bal;
+  $('tb').textContent=money(sb);$('tb').className=sb>=0?'g':'r';
+  ['cal','form','voice'].forEach(k=>{const e=document.querySelector('[data-fr="'+k+'"]');if(e)e.classList.toggle('sthid',STAR)});
+  ['pe','pl','pr','plk'].forEach(k=>$(k).style.display=STAR?'none':'');
   drawChips();drawCal();drawList();if(tab===2)drawReport();doSearch();
   if(!hashPending)setHash();if(tab===3)drawSearch();
 }
+/* refresh ek ke baad ek chalega (duplicate rokne ke liye) */
+{const _r=refresh;let q=Promise.resolve();refresh=()=>q=q.then(_r).catch(console.error)}
 
 function drawChips(){
-  $('chips').innerHTML=pages.map(p=>`<button class="chip${p.id===pid?' on':''}" data-p="${p.id}" draggable="true"${p.color?` style="--pc:${p.color};--ac:${p.color}"`:''}>${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
+  $('chips').innerHTML=`<button class="chip${STAR?' on':''}" id="starp">⭐ Starred (${all.filter(t=>t.star).length})</button>`+pages.map(p=>`<button class="chip${p.id===pid&&!STAR?' on':''}" data-p="${p.id}" draggable="true"${p.color?` style="--pc:${p.color};--ac:${p.color}"`:''}>${esc(p.name)}</button>`).join('')+'<button class="chip add" id="addp">+ Naya Page</button>';
 }
 function drawCal(){
-  const base=mo*31;let h='';const mn=(page().names||{})['m'+(mo+1)];const d1=dateOf(page(),base+1),d2=dateOf(page(),base+31);$('mt').innerHTML=(mn?esc(mn)+' · ':'')+'Month '+(mo+1)+' (Day '+(base+1)+'–'+(base+31)+') ✎<br><small style="font-weight:400;color:var(--mut)">'+fmtD(d1)+' – '+fmtD(d2,1)+'</small>';$('mt').title='Month ka naam badlein';$('pv').disabled=mo===0;
+  const base=mo*31;let h='';const mn=(page().names||{})['m'+(mo+1)];const d1=dateOf(page(),base+1),d2=dateOf(page(),base+31);
+  $('mt').innerHTML=(mn?esc(mn)+' · ':'')+'Month '+(mo+1)+' (Day '+(base+1)+'–'+(base+31)+') ✎<br><small style="font-weight:400;color:var(--mut)">'+fmtD(d1)+' – '+fmtD(d2,1)+'</small>';$('mt').title='Month ka naam badlein';$('pv').disabled=mo===0;
   for(let i=1;i<=31;i++){const d=base+i,bl=balAt(d),dt=dateOf(page(),d),isT=ymd(dt)===todayStr();
     const t=dayTotals(d);
     h+=`<button class="d${isT?' t':''}${d===sel?' s':''}" data-d="${d}"><b>${i}</b><span class="l">${esc(dName(d)||WDS[dt.getDay()])}</span><span class="dt">${dt.getDate()} ${MON[dt.getMonth()]}</span>`+
@@ -453,19 +408,21 @@ function isCopy(t){return !!t.cp||(!!t.rid&&!t.rep&&repGroup(t).some(x=>x.day<t.
 function inferRep(t){
   if(!t.rid||isCopy(t))return null;
   const g=repGroup(t);if(g.length<2)return null;
-  const st=g[1].day-g[0].day,ty=st%31===0?'m':st%7===0?'w':'d';
-  return {type:ty,every:Math.max(1,Math.round(st/RU[ty])),till:g[g.length-1].day};
+  const s=g[1].day-g[0].day,ty=s%31===0?'m':s%7===0?'w':'d';
+  return {type:ty,every:Math.max(1,Math.round(s/RU[ty])),till:g[g.length-1].day};
 }
 const getRep=t=>t.rep||inferRep(t);
 function rowHTML(t){
-  const cp=isCopy(t),ic=t.done?'🔒 ':(t.rid?'🔁 ':'');
+  const cp=isCopy(t),ic=(t.star?'⭐ ':'')+(t.alarm&&!t.alarm.x?'⏰ ':'')+(t.done?'🔒 ':(t.rid?'🔁 ':''));
   return `<div class="row ${t.type}${t.done?' done':''}${cp?' cp':''}" data-id="${t.id}"><div class="n">${ic}${noteHTML(t)}</div>`+
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
-  const nm=dName(sel),sdt=dateOf(page(),sel);if($('fday'))$('fday').textContent=' — Day '+sel+(nm?' ('+nm+')':'');$('sd').innerHTML='<button id="dprev" class="chip" style="padding:2px 9px;font-size:12px">‹</button> <button id="dnext" class="chip" style="padding:2px 9px;font-size:12px">›</button> 📌 '+mLabel(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' · '+WDS[sdt.getDay()]+', '+fmtD(sdt,1)+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
+  if(STAR)return drawStar();
+  const nm=dName(sel),sdt=dateOf(page(),sel);if($('fday'))$('fday').textContent=' — Day '+sel+(nm?' ('+nm+')':'');
+  $('sd').innerHTML='<button id="dprev" class="chip" style="padding:2px 9px;font-size:12px">‹</button> <button id="dnext" class="chip" style="padding:2px 9px;font-size:12px">›</button> 📌 '+mLabel(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' · '+WDS[sdt.getDay()]+', '+fmtD(sdt,1)+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
   const items=data.filter(t=>t.day===sel),t=dayTotals(sel);
-  $('list').innerHTML=(items.length?`<button type="button" id="spk2" class="btn ba" style="width:100%;margin-bottom:8px">${speaking?'⏹ Roko':'🔊 Is din ki entries sunein'}</button>`:'')+(items.length?items.map(x=>rowHTML(x,true)).join('')+
+  $('list').innerHTML=(items.length?`<button type="button" id="spk2" class="btn ba" style="width:100%;margin-bottom:8px">${speaking?'⏹ Roko':'🔊 Is din ki entries sunein'}</button>`:'')+(items.length?items.map(x=>rowHTML(x)).join('')+
     `<div class="sum"><span class="g">Income ${money(t.i)}</span><span class="r">Expense ${money(t.e)}</span></div>`
     :'<div class="mut">Is din koi entry nahi.</div>');
 }
@@ -489,7 +446,6 @@ function arm(btn,fn,label){
 }
 function resetArm(b,l){clearTimeout(b._t);b.dataset.arm='';b.textContent=l}
 function setTab(n){tab=n;document.querySelectorAll('.v1f').forEach(e=>e.classList.toggle('tabhid',n!==1));$('v2').classList.toggle('tabhid',n!==2);$('v3').classList.toggle('tabhid',n!==3);$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';if(n===2)drawReport();if(n===3){drawSearch();$('sq').focus()}}
-async function addDays(k){const p=page();p.days+=k;await put('pages',p);refresh()}
 
 /* ---------- Events ---------- */
 $('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);
@@ -498,7 +454,7 @@ function hl(t,q){t=String(t);if(!q)return esc(t);const re=new RegExp(q.replace(/
   return o+esc(t.slice(i))}
 function drawSearch(){
   const q=$('sq').value.trim(),ql=q.toLowerCase();
-  if(!q){$('sres').innerHTML='<div class="card mut">Detail, amount, page ya din ka naam likhein — saare pages mein ek saath dhundhega.</div>';return}
+  if(!q){$('sres').innerHTML='<div class="card mut">Detail, amount, page ya din ka naam likhein.</div>';return}
   const pm={};pages.forEach(p=>pm[p.id]=p);
   const rows=all.filter(t=>pm[t.page]).map(t=>({t,p:pm[t.page]})).filter(({t,p})=>{
     const dn=(p.names&&p.names[t.day])||'';
@@ -509,11 +465,11 @@ function drawSearch(){
   $('sres').innerHTML='<div class="card"><div class="sum" style="border:0;margin:0 0 8px;padding:0"><span>'+rows.length+' mile</span><span class="g">+'+money(ti)+'</span><span class="r">−'+money(te)+'</span></div>'+
     rows.slice(0,200).map(({t,p})=>{const dn=(p.names&&p.names[t.day])||dayNameP(p,t.day);
       return `<div class="row ${t.type}" data-go="${t.id}" style="border-left-color:${p.color||'var(--ac)'}"><div class="n"><span class="b" style="display:block;font-size:11px;color:var(--mut)">${esc(p.name)} · Day ${t.day}${dn?' ('+esc(dn)+')':''}${t.done?' · 🔒':''}</span>${hl(t.note||(t.type==='inc'?'Income':'Expense'),q)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
-    (rows.length>200?'<div class="mut">Pehle 200 dikhaye gaye, search aur chhota karein.</div>':'')+'</div>';
+    (rows.length>200?'<div class="mut">Pehle 200 dikhaye gaye.</div>':'')+'</div>';
 }
 $('sq').oninput=drawSearch;
 $('sres').onclick=e=>{const r=e.target.closest('[data-go]');if(!r)return;const t=all.find(x=>String(x.id)===r.dataset.go);if(!t)return;
-  pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
+  STAR=false;pid=t.page;sel=t.day;mo=Math.floor((t.day-1)/31);setTab(1);refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth'}))};
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,now=Date.now();sel=d;drawCal();drawList();setHash();
   if(lastD===d&&now-lastDT<500){lastD=null;return openDay(d)}lastD=d;lastDT=now};
 function openDay(d){nameMode='day';dEdit=d;$('dtitle').textContent='Day '+d+' ka naam';$('dnm').value=((page().names||{})[d])||'';$('ddlg').showModal();$('dnm').focus()}
@@ -524,14 +480,13 @@ $('dcn').onclick=()=>$('ddlg').close();
 $('dsv').onclick=async()=>{const p=page(),v=$('dnm').value.trim();p.names=Object.assign({},p.names);const key=nameMode==='month'?'m'+dEdit:dEdit;if(v)p.names[key]=v;else delete p.names[key];await put('pages',p);$('ddlg').close();refresh()};
 $('pv').onclick=()=>{if(mo>0){mo--;drawCal()}};$('nx').onclick=()=>{mo++;drawCal()};
 
-
 document.querySelectorAll('#fm .btn').forEach(b=>b.onclick=()=>{btnType=b.dataset.t});
 $('rp').onchange=()=>$('rpbox').classList.toggle('on',$('rp').checked);
 $('fm').onsubmit=async e=>{
   e.preventDefault();const amt=parseFloat($('am').value);if(!(amt>0))return;
   const note=$('nt').value.trim(),days=[sel];$('rmsg').textContent='';
   if($('rp').checked){
-    const till=parseInt($('rtill').value),step=Math.max(1,parseInt($('revery').value)||1)*({d:1,w:7,m:31}[$('rtype').value]);
+    const till=parseInt($('rtill').value),step=Math.max(1,parseInt($('revery').value)||1)*RU[$('rtype').value];
     if(!(till>sel)){$('rmsg').textContent='Till Day, abhi ke din (Day '+sel+') se bada hona chahiye.';return}
     for(let d=sel+step;d<=till&&days.length<500;d+=step)days.push(d);
   }
@@ -542,7 +497,7 @@ $('fm').onsubmit=async e=>{
   $('am').value='';$('nt').value='';refresh();
 };
 
-/*VP*/
+/* ---------- Awaaz se entry ---------- */
 const VDEF={fix:[['ai','aaye']],
  inc:['mujhe aaye','aaye','aaya','aayi','mile','mila','mili','salary','income','jama','kamai','credit','received','मुझे आए','आए','आया','मिले','मिला','सैलरी','जमा','कमाई'],
  exp:['kharch','kharcha','kharche','diye','diya','liye','kharida','kharide','bill','recharge','paid','spent','खर्च','खर्चा','दिए','दिया','लिए','खरीदा','खरीदे','बिल','रिचार्ज']};
@@ -591,7 +546,6 @@ function parseVoice(text,defDay){
   }
   return out;
 }
-/*VPEND*/
 let vItems=[],rec=null,listening=false;
 const vmsg=(t,bad)=>{$('vmsg').textContent=t;$('vmsg').style.color=bad?'var(--r)':'var(--mut)';$('vmsg').style.fontWeight=bad?'600':'';if(bad)toast(t.slice(0,90))};
 const vSave=()=>{try{localStorage.setItem('khata_voice',JSON.stringify(VS))}catch(e){}};
@@ -603,7 +557,7 @@ function vAnalyze(){
   const t=$('vtxt').value.trim();
   if(!t){vmsg('Pehle bolein ya likhein.');return}
   vItems=parseVoice(t,sel);drawV();
-  vmsg(vItems.length?'✅ '+vItems.length+' entry mili. Check karke save karein.':'❌ Koi amount nahi mila. Amount ke saath bolein, jaise "50 chai kharch".');
+  vmsg(vItems.length?'✅ '+vItems.length+' entry mili. Check karke save karein.':'❌ Koi amount nahi mila. Jaise "50 chai kharch".');
 }
 $('van').onclick=vAnalyze;
 $('vcl').onclick=()=>{$('vtxt').value='';vItems=[];drawV();vmsg('')};
@@ -621,23 +575,23 @@ $('vprev').onclick=async e=>{
   }
 };
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const micHelp=()=>location.protocol==='file:'?' (File Chrome mein seedha kholein; Files/WhatsApp ke andar ya claude.ai ke page mein mic band hota hai.)':' (claude.ai ya kisi app ke andar ke page mein mic band hota hai; Chrome mein kholein.)';
+const micHelp=()=>location.protocol==='file:'?' (File Chrome mein seedha kholein.)':' (Chrome mein kholein; claude.ai ya kisi app ke andar mic band hota hai.)';
 $('vmic').onclick=async()=>{
-  if(!SR){vmsg('❌ Is browser mein bolkar likhna (voice recognition) available nahi hai. Chrome kholein, ya keyboard ke mic 🎤 se bolein aur "Analyze" dabayein.',1);return}
+  if(!SR){vmsg('❌ Is browser mein voice recognition nahi hai. Chrome kholein, ya keyboard ke mic se bolkar "Analyze" dabayein.',1);return}
   if(listening){rec.stop();return}
-  try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='denied'){vmsg('❌ Is site ke liye mic block hai. Address bar ke 🔒/ⓘ par tap karke Microphone "Allow" karein, phir dobara dabayein.',1);return}}catch(e){}
+  try{const p=await navigator.permissions.query({name:'microphone'});if(p.state==='denied'){vmsg('❌ Mic block hai. Address bar ke 🔒 par Microphone "Allow" karein.',1);return}}catch(e){}
   rec=new SR();rec.lang=$('vlang').value;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   const base=$('vtxt').value.trim();let got=false;
   rec.onstart=()=>vmsg('🎙 Mic chalu — ab bolein…');
   rec.onspeechstart=()=>vmsg('🎙 Awaaz sun raha hoon…');
   rec.onresult=e=>{got=true;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();$('vtxt').value=(base?base+' ':'')+t;vmsg('🎙 '+t)};
   rec.onerror=e=>{
-    const m={'not-allowed':'Mic ki permission nahi mili','service-not-allowed':'Is browser ne voice service band rakhi hai','no-speech':'Awaaz nahi suni — mic ke paas thoda zor se bolein','audio-capture':'Mic nahi mila','network':'Internet chahiye (voice recognition online chalta hai)','language-not-supported':'Ye bhasha supported nahi — menu mein doosri bhasha chunein'}[e.error]||('Voice error: '+e.error);
+    const m={'not-allowed':'Mic ki permission nahi mili','service-not-allowed':'Voice service band hai','no-speech':'Awaaz nahi suni — thoda zor se bolein','audio-capture':'Mic nahi mila','network':'Internet chahiye','language-not-supported':'Ye bhasha supported nahi'}[e.error]||('Voice error: '+e.error);
     vmsg('❌ '+m+(e.error==='not-allowed'||e.error==='service-not-allowed'?micHelp():''),1);
   };
   rec.onend=()=>{listening=false;$('vmic').textContent='🎤 Bolo';
     if(got)vAnalyze();
-    else if(!$('vmsg').textContent.startsWith('❌'))vmsg('❌ Kuch sunai nahi diya. Mic permission check karein ya Chrome mein kholein; ya keyboard ke mic se bolkar "Analyze" dabayein.',1)};
+    else if(!$('vmsg').textContent.startsWith('❌'))vmsg('❌ Kuch sunai nahi diya. Mic permission check karein ya keyboard ke mic se bolkar "Analyze" dabayein.',1)};
   try{rec.start();listening=true;$('vmic').textContent='⏹ Ruko'}catch(e){vmsg('❌ '+e.message,1)}
 };
 function drawVS(){
@@ -652,10 +606,8 @@ const kwDel=e=>{const b=e.target.closest('[data-vk]');if(b){const [ty,i]=b.datas
 $('vkil').onclick=kwDel;$('vkel').onclick=kwDel;
 $('vrst').onclick=()=>{VS=JSON.parse(JSON.stringify(VDEF));vSave();drawVS()};
 drawVS();
-
-/* ---------- likhe hue text ko play karna ---------- */
 $('vpl').onclick=()=>{
-  if(!('speechSynthesis' in window))return toast('Is browser mein awaaz se sunana available nahi hai');
+  if(!('speechSynthesis' in window))return toast('Awaaz se sunana available nahi hai');
   if(speechSynthesis.speaking){speechSynthesis.cancel();$('vpl').textContent='🔊 Play';return}
   const t=$('vtxt').value.trim();if(!t)return toast('Pehle text likhein ya bolein');
   const lang=$('vlang').value,u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=.95;
@@ -674,23 +626,23 @@ function parseHash(){
   return {key:h.trim().toLowerCase(),day};
 }
 const findByHash=k=>pages.find(p=>(p.uid&&p.uid.toLowerCase()===k)||p.name.trim().toLowerCase()===k);
-function setHash(){try{const p=page();if(p)history.replaceState(null,'','#'+encodeURIComponent(p.name)+'/'+sel)}catch(e){}}
+function setHash(){try{const p=page();if(STAR)history.replaceState(null,'','#starred');else if(p)history.replaceState(null,'','#'+encodeURIComponent(p.name)+'/'+sel)}catch(e){}}
 async function copyText(t){
-  try{await navigator.clipboard.writeText(t);toast('📋 Address copy ho gaya')}
-  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Address copy ho gaya')}catch(_){toast('Copy nahi hua — address select karke copy karein')}ta.remove()}
+  try{await navigator.clipboard.writeText(t);toast('📋 Copy ho gaya')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Copy ho gaya')}catch(_){toast('Copy nahi hua')}ta.remove()}
 }
 function updLink(){
   const p=pages.find(x=>x.id===pEditId);$('plinkbox').style.display=p?'':'none';if(!p)return;
   const nm=$('pname').value.trim()||p.name;
   $('plink').value=baseUrl()+'#'+encodeURIComponent(nm);
-  $('plink2').textContent=p.uid?'Pakka address (naam badalne par bhi wahi rehta hai): '+baseUrl()+'#'+p.uid:'';
+  $('plink2').textContent=p.uid?'Pakka address: '+baseUrl()+'#'+p.uid:'';
 }
 $('pname').addEventListener('input',updLink);
 $('pcopy').onclick=()=>copyText($('plink').value);
 $('plk').onclick=()=>copyText(pageLink(page()));
 window.addEventListener('hashchange',()=>{NEWDAY=false;hashPending=true;refresh()});
 
-/* ---------- day list ko sunna (audio) ---------- */
+/* ---------- day list ko sunna ---------- */
 let speaking=false,toastTm=null;
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{el.hidden=true},3000)}
 function dayScript(hi,day,nm,items,close){
@@ -705,7 +657,7 @@ function dayScript(hi,day,nm,items,close){
   return head+(hi?` कुल ${items.length} entries. `:` ${items.length} entries. `)+lines.join(' ')+tail;
 }
 function speakDay(){
-  if(!('speechSynthesis' in window)){toast('Is browser mein awaaz se sunana available nahi hai');return}
+  if(!('speechSynthesis' in window)){toast('Awaaz se sunana available nahi hai');return}
   if(speaking){speechSynthesis.cancel();speaking=false;drawList();return}
   const lang=$('vlang').value,hi=lang.startsWith('hi');
   const text=dayScript(hi,sel,dName(sel),data.filter(x=>x.day===sel),balAt(sel)||0);
@@ -715,7 +667,7 @@ function speakDay(){
   speechSynthesis.cancel();speaking=true;drawList();speechSynthesis.speak(u);
 }
 
-/* search (sabhi pages) */
+/* ---------- search (sabhi pages) ---------- */
 function doSearch(){
   const q=$('tq').value.trim().toLowerCase(),box=$('tres');
   if(!q){box.hidden=true;box.innerHTML='';return}
@@ -728,19 +680,19 @@ function doSearch(){
   }
   hits.sort((a,b)=>a[1].id-b[1].id||a[0].day-b[0].day||(a[0].ord||0)-(b[0].ord||0));
   box.hidden=false;
-  box.innerHTML=hits.length?`<div class="mut" style="margin-bottom:6px">${hits.length} entries mili${hits.length>100?' (pehli 100 dikh rahi hain)':''}</div>`+
+  box.innerHTML=hits.length?`<div class="mut" style="margin-bottom:6px">${hits.length} entries mili${hits.length>100?' (pehli 100)':''}</div>`+
     hits.slice(0,100).map(([t,p,dn])=>`<div class="row ${t.type}${t.done?' done':''}" data-sp="${p.id}" data-sd="${t.day}"><div class="n"><small><span style="color:${p.color||'var(--ac)'}">●</span> ${esc(p.name)} · Day ${t.day}${dn?' ('+esc(dn)+')':''}</small>${t.done?'🔒 ':(t.rid?'🔁 ':'')}${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`).join('')
     :'<div class="mut">Koi entry nahi mili.</div>';
 }
 $('tq').oninput=doSearch;
 $('tres').onclick=e=>{
   if(e.target.closest('a'))return;const r=e.target.closest('[data-sp]');if(!r)return;
-  pid=+r.dataset.sp;sel=+r.dataset.sd;mo=Math.floor((sel-1)/31);
+  STAR=false;pid=+r.dataset.sp;sel=+r.dataset.sd;mo=Math.floor((sel-1)/31);
   $('tq').value='';setTab(1);
   refresh().then(()=>$('sd').scrollIntoView({behavior:'smooth',block:'center'}));
 };
 
-/* done / move (sirf edit dialog se) */
+/* ---------- done / move ---------- */
 async function toggleDone(id){
   const t=data.find(x=>x.id===id);if(!t)return;
   const items=data.filter(x=>x.day===t.day);
@@ -748,7 +700,37 @@ async function toggleDone(id){
     if((x.ord||0)!==k+1||x.id===id)await put('tx',Object.assign({},x,{ord:k+1,done:x.id===id?!t.done:!!x.done}));}
   await refresh();
 }
+/* ---------- Starred: apna alag order (sord/spin); original entry ka order (ord) nahi badalta ---------- */
+const starList=()=>all.filter(t=>t.star&&pages.some(p=>p.id===t.page)).sort((a,b)=>(b.spin?1:0)-(a.spin?1:0)||(a.sord||0)-(b.sord||0)||a.id-b.id);
+function drawStar(){
+  const L=starList();let ti=0,te=0;L.forEach(t=>t.type==='inc'?ti+=t.amt:te+=t.amt);
+  $('sd').textContent='⭐ Starred entries ('+L.length+')';
+  $('list').innerHTML=L.length?L.map(t=>{const p=pages.find(x=>x.id===t.page);
+    return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${esc(p.name)} · Day ${t.day}</span>${t.spin?'📌 ':''}${t.done?'🔒 ':''}${t.alarm&&!t.alarm.x?'⏰ ':''}${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
+    `<div class="sum"><span class="g">Income ${money(ti)}</span><span class="r">Expense ${money(te)}</span></div>`
+    :'<div class="mut">Koi starred entry nahi. Entry par double tap karke "⭐ Star karein" dabayein.</div>';
+}
+async function toggleStar(id){
+  const t=all.find(x=>x.id===id);if(!t)return;
+  const mx=Math.max(0,...all.filter(x=>x.star).map(x=>x.sord||0));
+  await put('tx',Object.assign({},t,t.star?{star:undefined,sord:undefined,spin:undefined}:{star:true,sord:mx+1}));
+  await refresh();
+}
+async function togglePin(id){
+  const t=all.find(x=>x.id===id);if(!t||!t.star)return;
+  const mn=Math.min(0,...all.filter(x=>x.star&&x.spin).map(x=>x.sord||0));
+  await put('tx',Object.assign({},t,t.spin?{spin:undefined}:{spin:true,sord:mn-1}));
+  await refresh();
+}
+async function moveStar(id,dir){
+  const L=starList(),i=L.findIndex(x=>x.id===id),j=i+dir;
+  if(i<0||j<0||j>=L.length||!!L[j].spin!==!!L[i].spin)return;
+  const a=L.slice();a.splice(j,0,a.splice(i,1)[0]);
+  for(let k=0;k<a.length;k++)if(a[k].sord!==k+1)await put('tx',Object.assign({},a[k],{sord:k+1}));
+  await refresh();
+}
 async function moveEntry(id,dir){
+  if(STAR)return moveStar(id,dir);
   const t=data.find(x=>x.id===id);if(!t||t.done)return;
   const items=data.filter(x=>x.day===t.day),i=items.findIndex(x=>x.id===id),j=i+dir;
   if(j<0||j>=items.length||items[j].done)return;
@@ -758,17 +740,92 @@ async function moveEntry(id,dir){
 }
 $('mup').onclick=()=>moveEntry(editId,-1);
 $('mdn').onclick=()=>moveEntry(editId,1);
+$('emvb').onclick=async()=>{
+  const t=all.find(x=>x.id===editId),np=+$('emv').value;if(!t||!np||np===t.page||t.done)return;
+  const mx=Math.max(0,...all.filter(x=>x.page===np&&x.day===t.day).map(x=>x.ord||0)),pn=(pages.find(x=>x.id===np)||{}).name||'';
+  await put('tx',Object.assign({},t,{page:np,ord:mx+1,rid:undefined,rep:undefined,cp:undefined}));
+  $('dlg').close();toast('📂 "'+pn+'" page mein move ho gayi');refresh();
+};
+$('stb').onclick=async()=>{await toggleStar(editId);$('dlg').close()};
+$('pinb').onclick=async()=>{await togglePin(editId);$('dlg').close()};
+$('eal').onchange=()=>$('ealbox').classList.toggle('on',$('eal').checked);
 
-/* entry edit */
+/* ---------- Alarm: 10 lambi (loop hoti) dhun, snooze aur repeat ---------- */
+const toLocal=ms=>{const d=new Date(ms);return ymd(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function mk(seed,sc,len){let s=seed,p=3,o=[];const n=sc.length*2;
+  for(let i=0;i<len;i++){s=(s*1103515245+12345)&2147483647;const r=(s>>8)%8;
+    p=Math.max(0,Math.min(n-1,p+(r<3?-1:r<5?1:r<6?2:r<7?-2:0)));
+    o.push(i%8===7&&r>5?null:(p<sc.length?sc[p]:sc[p-sc.length]+12))}
+  return o}
+const PEN=[0,2,4,7,9],MAJ=[0,2,4,5,7,9,11];
+const TUNES=[
+['Subah Raga','sine',380,262,PEN,11,.3],
+['Mandir Ghanti','triangle',520,330,PEN,23,.3],
+['Sitar Dhun','triangle',330,247,[0,1,4,5,7,8,10],37,.3],
+['Piano Calm','sine',450,220,MAJ,41,.3],
+['Digital Beep','square',200,440,[0,3,5,7,10],53,.1],
+['Music Box','triangle',300,523,MAJ,67,.25],
+['Flute Hawa','sine',600,392,[0,2,3,7,8],71,.3],
+['Retro Game','square',160,330,PEN,89,.09],
+['Bell Tower','sine',700,294,[0,4,7,9],97,.3],
+['Night Alarm','sawtooth',250,196,[0,3,5,6,7,10],101,.1]];
+$('eam').innerHTML=TUNES.map((t,i)=>`<option value="${i}">${i+1}. ${t[0]}</option>`).join('');
+let AC=null,tuneTm=null;
+function primeAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+document.addEventListener('pointerdown',primeAudio);
+function stopTune(){clearInterval(tuneTm);tuneTm=null}
+function playTune(i){
+  stopTune();primeAudio();if(!AC)return;
+  const T=TUNES[i]||TUNES[0],ns=T.n||(T.n=mk(T[5],T[4],128));let k=0;
+  const step=()=>{const x=ns[k++%ns.length];if(x==null)return;
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,d=T[2]/1000;
+    o.type=T[1];o.frequency.value=T[3]*Math.pow(2,x/12);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(T[6],t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.6);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d*1.7)};
+  step();tuneTm=setInterval(step,T[2]);
+}
+$('eatest').onclick=()=>{if(tuneTm){stopTune();$('eatest').textContent='🔊 Test'}else{playTune(+$('eam').value);$('eatest').textContent='⏹ Roko'}};
+$('dlg').addEventListener('close',()=>{if(!ringing.length)stopTune();$('eatest').textContent='🔊 Test'});
+function showRing(){
+  $('ringlist').innerHTML=ringing.map(r=>{const t=all.find(x=>x.id===r.id);if(!t)return '';const p=pages.find(x=>x.id===t.page);
+    return `<div class="row ${t.type}" style="cursor:default"><div class="n"><span class="b" style="display:block">${esc(p?p.name:'')} · Day ${t.day}</span>${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${money(t.amt)}</div></div>`}).join('');
+  if(!$('ringdlg').open)$('ringdlg').showModal();
+  playTune(ringing[ringing.length-1].m);
+  try{if(window.Notification&&Notification.permission==='granted'){const t=all.find(x=>x.id===ringing[0].id);new Notification('⏰ Khata Alarm',{body:t?(t.note||'Entry')+' · '+money(t.amt):''})}}catch(e){}
+}
+function alarmTick(){
+  const now=Date.now();let rang=false;
+  for(const t of all){
+    const a=t.alarm;if(!a||a.x||!(a.at<=now))continue;
+    let na;
+    if(a.rp==='d'||a.rp==='w'){let n=a.at;const st=a.rp==='d'?864e5:6048e5;while(n<=now)n+=st;na=Object.assign({},a,{at:n})}
+    else na=Object.assign({},a,{x:1});
+    const late=now-a.at>36e5;
+    t.alarm=na;put('tx',Object.assign({},t));
+    if(!late){ringing.push({id:t.id,sn:a.sn||5,m:a.m||0});rang=true}
+  }
+  if(rang)showRing();
+}
+setInterval(alarmTick,1000);
+$('rstop').onclick=()=>$('ringdlg').close();
+$('rsnz').onclick=()=>{const q=ringing.slice(),sn=Math.min(...q.map(r=>r.sn));$('ringdlg').close();toast('💤 '+sn+' min baad dobara bajega');setTimeout(()=>{ringing=ringing.concat(q);showRing()},sn*6e4)};
+$('ringdlg').addEventListener('close',()=>{stopTune();ringing=[]});
+
+/* ---------- entry edit ---------- */
 function openEdit(e){
   if(e.target.closest('button,input,a'))return;
   const r=e.target.closest('.row');if(!r)return;
-  const t=data.find(x=>String(x.id)===r.dataset.id);if(!t)return;
+  const t=all.find(x=>String(x.id)===r.dataset.id);if(!t)return;
+  if(t.page!==pid){pid=t.page;data=all.filter(x=>x.page===pid);compute()}
   editId=t.id;$('ed').value=t.day;$('et').value=t.type;$('ea').value=t.amt;$('en').value=t.note||'';
-  const fr=!!t.done;['ed','et','ea','en','edone','erp'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';
+  const fr=!!t.done;['ed','et','ea','en','edone','erp','eal','eat','eam','esn','ealr'].forEach(i=>$(i).disabled=fr);$('erp').checked=false;$('erpbox').classList.remove('on');$('ertill').value='';$('erevery').value=1;$('ermsg').textContent='';$('erl').style.display=fr?'none':'';
   const cpy=isCopy(t);$('ermsg').style.color=cpy?'var(--mut)':'var(--r)';
   if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
-  else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}$('edone').checked=fr;$('mvrow').style.display=fr?'none':'';
+  else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}
+  $('edone').checked=fr;$('mvrow').style.display=(fr&&!STAR)?'none':'';
+  $('emv').innerHTML=pages.filter(x=>x.id!==t.page).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('emvrow').style.display=(fr||pages.length<2)?'none':'';
+  $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display=STAR&&t.star?'':'none';$('pinb').textContent=t.spin?'📍 Unpin':'📌 Pin';
+  {const al=t.alarm;$('eal').checked=!!(al&&!al.x);$('ealbox').classList.toggle('on',$('eal').checked);$('eat').value=toLocal(al?al.at:Date.now()+36e5);$('eam').value=al?al.m:0;$('esn').value=al?al.sn:5;$('ealr').value=al?al.rp:'o'}
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
   resetArm($('dl'),'Delete');$('dlg').showModal();
 }
@@ -780,10 +837,17 @@ $('cn').onclick=()=>$('dlg').close();
 $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
+  let alarm;
+  if($('eal').checked){
+    const at=new Date($('eat').value).getTime(),rp=$('ealr').value;
+    if(!(at>0)||(rp==='o'&&at<=Date.now())){$('ermsg').style.color='var(--r)';$('ermsg').textContent='Alarm ka time aage ka chunein.';return}
+    alarm={at,m:+$('eam').value,sn:+$('esn').value,rp};
+    try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+  }
   const p=page();if(d>p.days){p.days=d;await put('pages',p)}
   let rdays=[],rid=t.rid,repCfg=isCopy(t)?t.rep:null;
   if($('erp').checked){
-    const till=parseInt($('ertill').value),step=Math.max(1,parseInt($('erevery').value)||1)*({d:1,w:7,m:31}[$('ertype').value]);
+    const till=parseInt($('ertill').value),step=Math.max(1,parseInt($('erevery').value)||1)*RU[$('ertype').value];
     if(!(till>d)){$('ermsg').textContent='Till Day, is entry ke din (Day '+d+') se bada hona chahiye.';return}
     for(let x=d+step;x<=till&&rdays.length<500;x+=step)rdays.push(x);
     rid=rid||uid();repCfg={type:$('ertype').value,every:Math.max(1,parseInt($('erevery').value)||1),till};
@@ -797,7 +861,7 @@ $('sv').onclick=async()=>{
     if(!on&&all.filter(x=>x.page===pid&&x.rid===t.rid&&x.id!==t.id).length===gone.length)rid=undefined;
   }
   const nord=d!==t.day?Math.max(0,...all.filter(x=>x.page===pid&&x.day===d).map(x=>x.ord||0))+1:t.ord;
-  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined}));
+  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined,alarm}));
   if(rdays.length){
     const have=new Set(all.filter(x=>x.page===pid&&x.rid===rid).map(x=>x.day));let n=0;
     for(const x of rdays){if(have.has(x))continue;
@@ -809,19 +873,18 @@ $('sv').onclick=async()=>{
 };
 $('dl').onclick=e=>arm(e.target,async()=>{await del('tx',editId);$('dlg').close();refresh()},'Delete');
 
-/* page add/edit/delete */
+/* ---------- page add/edit/delete ---------- */
 const COLS=['','#2563eb','#7c3aed','#db2777','#ea580c','#0d9488','#0891b2','#b45309','#475569','#4338ca'];
 const BGS=['','#fef3c7','#dcfce7','#e0f2fe','#fce7f3','#ede9fe','#f1f5f9','#1e293b','#3b2a14','#0f2e22','#2a1a3a'];
-let pBg='';
+let pBg='',pColor='';
 function drawBg(){$('pbg').innerHTML=BGS.map(c=>`<button type="button" class="swb${c===pBg?' on':''}" data-b="${c}" style="background:${c||'var(--bg)'}" title="${c||'Default'}"></button>`).join('')+`<input type="color" id="pbcus" value="${pBg||'#f5f6f8'}" title="Apna background">`}
 $('pbg').onclick=e=>{const b=e.target.closest('[data-b]');if(b){pBg=b.dataset.b;drawBg()}};
 $('pbg').onchange=e=>{if(e.target.id==='pbcus'){pBg=e.target.value;drawBg()}};
-let pColor='';
 const autoColor=()=>COLS.slice(1).find(c=>!pages.some(p=>p.color===c))||COLS[1+pages.length%(COLS.length-1)];
-function drawSw(){$('pcol').innerHTML=COLS.map(c=>`<button type="button" class="swb${c===pColor?' on':''}" data-c="${c}" style="background:${c||'#2563eb'}" title="${c||'Default'}"></button>`).join('')+`<input type="color" id="pcus" value="${pColor||'#2563eb'}" title="Apna rang chunein">`}
+function drawSw(){$('pcol').innerHTML=COLS.map(c=>`<button type="button" class="swb${c===pColor?' on':''}" data-c="${c}" style="background:${c||'#2563eb'}" title="${c||'Default'}"></button>`).join('')+`<input type="color" id="pcus" value="${pColor||'#2563eb'}" title="Apna rang">`}
 $('pcol').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pColor=b.dataset.c;drawSw()}};
 $('pcol').onchange=e=>{if(e.target.id==='pcus'){pColor=e.target.value;drawSw()}};
-function openPage(daysOnly){
+function openPage(){
   const p=pages.find(x=>x.id===pEditId);
   $('ptitle').textContent=p?'Page edit karein':'Naya Page';
   $('pname').value=p?p.name:'Page '+(pages.length+1);$('pstart').value=todayStr();
@@ -829,11 +892,11 @@ function openPage(daysOnly){
   $('pdl').style.display=p?'':'none';
   pColor=p?(p.color||''):autoColor();drawSw();pBg=(p&&p.bg)||'';drawBg();
   resetArm($('pdl'),'Delete');$('pmsg').textContent='';updLink();$('pdlg').showModal();
-  if(daysOnly)$('pdays').focus();
 }
 $('chips').onclick=e=>{
   if(e.target.id==='addp'){pEditId=null;return openPage()}
-  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid){pid=id;sel=1;mo=0;refresh()}
+  if(e.target.id==='starp'){STAR=true;return refresh()}
+  const b=e.target.closest('[data-p]');if(!b)return;const id=+b.dataset.p,now=Date.now();if(lastP===id&&now-lastT<500){lastP=null;pEditId=id;return openPage()}lastP=id;lastT=now;if(id!==pid||STAR){STAR=false;pid=id;sel=1;mo=0;refresh()}
 };
 $('pe').onclick=()=>{pEditId=pid;openPage()};
 $('pcn').onclick=()=>$('pdlg').close();
@@ -844,7 +907,7 @@ $('psv').onclick=async()=>{
     const p=pages.find(x=>x.id===pEditId);
     const maxD=Math.max(1,...all.filter(t=>t.page===p.id).map(t=>t.day));
     p.name=name;p.days=Math.max(days,maxD);p.color=pColor;p.bg=pBg;p.names=Object.assign({},p.names,{s:todayStr()});await put('pages',p);
-  }else{pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:todayStr()}});sel=1;mo=0}
+  }else{STAR=false;pid=await put('pages',{name,days,color:pColor,bg:pBg,names:{s:todayStr()}});sel=1;mo=0}
   $('pdlg').close();refresh();
 };
 $('pdl').onclick=e=>arm(e.target,async()=>{
@@ -893,7 +956,7 @@ $('cx').onclick=async()=>{
     if(d){await d.save({filename:'khata.csv',data:'\uFEFF'+buildCSV()});$('cmsg').textContent='Export ho gaya.';return}
   }catch(e){if(e&&e.code==='declined'){$('cmsg').textContent='Export cancel kiya.';return}}
   try{const b=new Blob(['\uFEFF'+buildCSV()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='khata.csv';document.body.appendChild(a);a.click();a.remove();$('cmsg').textContent='Export ho gaya (khata.csv).';return}catch(e){}
-  $('ctxt').value=buildCSV();$('cmsg').textContent='Download yahan available nahi hai — neeche ka CSV text copy kar lein.';
+  $('ctxt').value=buildCSV();$('cmsg').textContent='Download yahan available nahi — neeche ka CSV text copy kar lein.';
 };
 $('cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;await importCSV(await f.text());e.target.value=''};
 $('ci').onclick=()=>{if($('ctxt').value.trim())importCSV($('ctxt').value)};
@@ -928,7 +991,7 @@ const SCRIPT_LINES=[
 ' });',
 ' (d.tx||[]).forEach(function(t){',
 '  var n=[t.uid,t.page,Number(t.day),t.type,Number(t.amt),t.note,0,t.done?"Yes":"",Number(t.ord)||0,t.meta||""],r=E.filter(function(x){return x[0]===t.uid;})[0];',
-'  if(r){for(var k=0;k<10;k++)if(k!=6)r[k]=n[k];}else E.push(n);',
+'  if(r){for(var k=0;k<10;k++)if(k!=6)r[k]=n[k];}else if(!(n[8]>0&&E.some(function(x){return x[1]===n[1]&&x[2]===n[2]&&x[3]===n[3]&&x[4]===n[4]&&x[5]===n[5]&&x[8]===n[8];})))E.push(n);',
 ' });',
 ' var names={};P.forEach(function(r){names[r[1]]=1;});',
 ' E.forEach(function(r){if(!names[r[1]]){P.push([uid(),r[1],"","",""]);names[r[1]]=1;}});',
@@ -950,9 +1013,9 @@ function saveCfg(){cfg.url=$('surl').value.trim();cfg.key=$('skey').value.trim()
 function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__',($('skey').value.trim()||'mera-secret').replace(/"/g,''))}
 const smsg=t=>{$('smsg').textContent=t};
 const badge=t=>{$('syb').textContent='☁ Sync '+t};
-const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Ye feature sirf download ki hui khata.html file mein chalta hai, claude.ai ke page mein nahi.)';
-const metaOf=t=>(t.rid||t.rep||t.cp)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp}):'';
-const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined}}};
+const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Sync sirf download ki hui khata.html mein chalta hai.)';
+const metaOf=t=>(t.rid||t.rep||t.cp||t.star||t.alarm)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp,star:t.star?1:0,sord:t.sord||0,spin:t.spin?1:0,alarm:t.alarm||null}):'';
+const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined,star:j.star?true:undefined,sord:j.sord||undefined,spin:j.spin?true:undefined,alarm:j.alarm||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined,star:undefined,sord:undefined,spin:undefined,alarm:undefined}}};
 const pOrd=p=>p.ord!=null?p.ord:1e9+p.id;
 const sortP=a=>a.sort((x,y)=>pOrd(x)-pOrd(y));
 let orderDirty=false,dragId=null;
@@ -988,6 +1051,8 @@ async function syncNow(){
     const j=await r.json();if(!j.ok)throw new Error(j.error);
     if(rev!==r0){syncing=false;schedSync();return}
     orderDirty=false;
+    /* FIX: jawab aane ke baad taaza local data dobara padhein (stale list se duplicate bante the) */
+    pages=sortP(await getAll('pages'));all=await getAll('tx');
     const lp={},lt={},su={},tu={},idn={};let ch=false;
     pages.forEach(p=>lp[p.uid]=p);all.forEach(t=>lt[t.uid]=t);
     for(let i=0;i<j.pages.length;i++){const p=j.pages[i];
@@ -1003,7 +1068,8 @@ async function syncNow(){
       const same=o&&o.page===idn[t.page]&&o.day===day&&o.type===type&&o.amt===amt&&(o.note||'')===note&&!!o.done===done&&(o.ord||0)===ord&&metaOf(o)===metaOf(pm);
       if(!same||o.d){if(!same)ch=true;await put('tx',Object.assign({},o||{},{uid:t.uid,page:idn[t.page],day,type,amt,note,done,ord,d:0},pm),1)}
     }
-    for(const t of all)if(!tu[t.uid]){await del('tx',t.id,1);ch=true}
+    /* FIX: sheet mein na hone wali ya same uid ki double local copy hata dein */
+    const sn={};for(const t of all){if(!tu[t.uid]||sn[t.uid]){await del('tx',t.id,1);ch=true}sn[t.uid]=1}
     for(const p of pages)if(!su[p.uid]){await del('pages',p.id,1);ch=true}
     setTombs(getTombs().filter(u=>!sentDel.includes(u)));
     if(ch)await refresh();
@@ -1025,7 +1091,7 @@ setInterval(()=>{if(!document.hidden)syncNow()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();syncNow()}});
 
 /* ---------- Layout: frames hide/show/move/left-right ---------- */
-const FR=[['srch','🔍 Search box'],['chips','📑 Page tabs'],['tabs','🗂 Tab buttons (Calendar / Report / CSV / Sync)'],['bal','💰 Balance'],['clock','🕒 Weekday / Time / Date'],['cal','📅 Calendar'],['voice','🎤 Awaaz se Entry'],['form','➕ Nayi entry form'],['list','📋 Din ki entries (list)'],['rep','📊 Report'],['sch','🔎 Search tab'],['foot','ℹ️ Features aur Instructions']];
+const FR=[['srch','🔍 Search box'],['chips','📑 Page tabs'],['tabs','🗂 Tab buttons'],['bal','💰 Balance'],['clock','🕒 Weekday / Time / Date'],['cal','📅 Calendar'],['voice','🎤 Awaaz se Entry'],['form','➕ Nayi entry form'],['list','📋 Din ki entries (list)'],['rep','📊 Report'],['sch','🔎 Search tab']];
 let LY={order:FR.map(x=>x[0]),hide:{},col:{},fold:{}};
 try{const x=JSON.parse(localStorage.getItem('khata_layout')||'null');if(x&&Array.isArray(x.order))LY={order:x.order,hide:x.hide||{},col:x.col||{},fold:x.fold||{}}}catch(e){}
 const lySave=()=>{try{localStorage.setItem('khata_layout',JSON.stringify(LY))}catch(e){}};
@@ -1067,8 +1133,7 @@ $('lbtn2').onclick=()=>$('lbtn').click();
 $('lcl').onclick=()=>$('ldlg').close();
 $('lrst').onclick=()=>{LY={order:FR.map(x=>x[0]),hide:{},col:{},fold:{}};layChanged()};
 
-/* ---------- SAARE frames ka fold (up/down arrow hide/show) ---------- */
-const FOLDABLE=FR.map(x=>x[0]);
+/* ---------- frames ka fold (▾/▸) ---------- */
 function ensureFh(id){
   const el=document.querySelector('[data-fr="'+id+'"]');if(!el)return;
   let h=el.querySelector(':scope>.fh');
@@ -1077,7 +1142,7 @@ function ensureFh(id){
   h.innerHTML='<span>'+FR.find(x=>x[0]===id)[1]+'</span><span class="arr">'+(f?'▸ Show':'▾ Hide')+'</span>';
   el.classList.toggle('fold',f);
 }
-function applyFolds(){FOLDABLE.forEach(ensureFh)}
+function applyFolds(){FR.forEach(x=>ensureFh(x[0]))}
 document.addEventListener('click',e=>{
   const h=e.target.closest('.fh');if(!h)return;
   const id=h.dataset.fh;if(LY.fold[id])delete LY.fold[id];else LY.fold[id]=1;lySave();ensureFh(id);
@@ -1094,21 +1159,14 @@ function tickClock(){
   $('ckd').textContent=d.getDate()+' '+MONF[d.getMonth()]+' '+d.getFullYear();
   const k=ymd(d);
   if(k!==lastKey||isNewCalendarDay()){
-    lastKey=k;
-    NEWDAY=true;
-    selInit=false;
+    lastKey=k;NEWDAY=true;selInit=false;
     try{localStorage.setItem('khata_lastday',k)}catch(_){}
-    if(pages.length&&page()){
-      sel=1;
-      mo=0;
-      refresh();
-      toast('📅 Nayi tarikh — Day 1 aaj ki date ('+k+') ho gayi');
-    }
+    if(pages.length&&page()){sel=1;mo=0;refresh();toast('📅 Nayi tarikh — Day 1 aaj ki date ('+k+') ho gayi')}
   }
 }
 setInterval(tickClock,1000);tickClock();
 
-/* ---------- day list par left/right swipe = pichhla / agla din ---------- */
+/* ---------- day list par swipe = pichhla / agla din ---------- */
 function stepDay(k){const n=sel+k;if(n<1){toast('Day 1 se pehle koi din nahi');return}sel=n;mo=Math.floor((sel-1)/31);drawCal();drawList();setHash()}
 {
   const lf=document.querySelector('[data-fr="list"]');let tx=0,ty=0,tt=0,wt=0;
@@ -1118,14 +1176,12 @@ function stepDay(k){const n=sel+k;if(n<1){toast('Day 1 se pehle koi din nahi');r
     const dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;
     if(Math.abs(dx)>25&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))&&Date.now()-wt>450){wt=Date.now();stepDay(dx>0?1:-1)}
   },{passive:true});
-  /* PC: mouse se kheech kar (drag) */
   let mx=0,my=0,md=false;
   lf.addEventListener('mousedown',e=>{if(e.button!==0||e.target.closest('button,input,select,textarea'))return;md=true;mx=e.clientX;my=e.clientY});
   window.addEventListener('mouseup',e=>{
     if(!md)return;md=false;const dx=e.clientX-mx,dy=e.clientY-my;
     if(Math.abs(dx)>80&&Math.abs(dx)>1.6*Math.abs(dy)){stepDay(dx<0?1:-1);try{getSelection().removeAllRanges()}catch(_){}}
   });
-  /* PC: keyboard ← → */
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||tab!==1)return;
     if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
@@ -1137,19 +1193,14 @@ function stepDay(k){const n=sel+k;if(n<1){toast('Day 1 se pehle koi din nahi');r
 applyLayout();applyFolds();
 setTimeout(()=>refresh(),8500);
 
-/* ---------- Features aur Instructions (aur baaki <details>) ka khula/band yaad rakhna ---------- */
+/* ---------- <details> ka khula/band yaad rakhna ---------- */
 const DK='khata_details';
 let DS={};
 try{DS=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch(e){}
 document.querySelectorAll('details').forEach((d,i)=>{
   const key=d.id||('d'+i);
-  d.dataset.dk=key;
-  if(DS[key]===0)d.open=false;
-  else if(DS[key]===1)d.open=true;
-  d.addEventListener('toggle',()=>{
-    DS[key]=d.open?1:0;
-    try{localStorage.setItem(DK,JSON.stringify(DS))}catch(_){}
-  });
+  if(DS[key]===0)d.open=false;else if(DS[key]===1)d.open=true;
+  d.addEventListener('toggle',()=>{DS[key]=d.open?1:0;try{localStorage.setItem(DK,JSON.stringify(DS))}catch(_){}});
 });
 
 openDB().then(refresh).then(syncNow);
