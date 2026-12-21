@@ -106,6 +106,8 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 .chips{max-width:100%}
 .lrow2{flex-wrap:wrap}.lrow2 .ln{flex:1 1 140px}
 #ldlg{max-width:94vw}
+[data-fr="chips"]{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+[data-fr="tabs"]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--chh,0px));z-index:29;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -118,7 +120,7 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <div class="chips" id="chips" style="margin:0;padding:0"></div>
   </div>
   <div class="card" data-fr="tabs" style="padding:8px 10px">
-    <div class="tabs" style="margin:0"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button></div>
+    <div class="tabs" style="margin:0"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="t4" style="flex:0 0 auto">⏰ Alarms</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button></div>
   </div>
   <div class="card bal" data-fr="bal" style="flex-direction:column;align-items:stretch">
     <div class="bal-inner"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka address copy karein">🔗</button></span><b id="tb">₹0</b></div>
@@ -186,6 +188,7 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <div id="list"></div>
   </div>
   <div id="v2" class="tabhid" data-fr="rep"></div>
+  <div id="v4" class="tabhid" data-fr="alr"></div>
   <div id="v3" class="tabhid" data-fr="sch">
     <div class="card"><input id="sq" type="search" placeholder="🔍 Saare pages mein dhundhein…" autocomplete="off"></div>
     <div id="sres"></div>
@@ -384,7 +387,7 @@ async function refresh(){
   ['cal','form','voice'].forEach(k=>{const e=document.querySelector('[data-fr="'+k+'"]');if(e)e.classList.toggle('sthid',STAR)});
   ['pe','pl','pr','plk'].forEach(k=>$(k).style.display=STAR?'none':'');
   drawChips();drawCal();drawList();if(tab===2)drawReport();doSearch();
-  if(!hashPending)setHash();if(tab===3)drawSearch();
+  if(!hashPending)setHash();if(tab===3)drawSearch();if(tab===4)drawAlarms();
 }
 /* refresh ek ke baad ek chalega (duplicate rokne ke liye) */
 {const _r=refresh;let q=Promise.resolve();refresh=()=>q=q.then(_r).catch(console.error)}
@@ -445,10 +448,10 @@ function arm(btn,fn,label){
   btn.dataset.arm='1';btn.textContent='Pakka?';btn._t=setTimeout(()=>{btn.dataset.arm='';btn.textContent=label},3000);
 }
 function resetArm(b,l){clearTimeout(b._t);b.dataset.arm='';b.textContent=l}
-function setTab(n){tab=n;document.querySelectorAll('.v1f').forEach(e=>e.classList.toggle('tabhid',n!==1));$('v2').classList.toggle('tabhid',n!==2);$('v3').classList.toggle('tabhid',n!==3);$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';if(n===2)drawReport();if(n===3){drawSearch();$('sq').focus()}}
+function setTab(n){tab=n;document.querySelectorAll('.v1f').forEach(e=>e.classList.toggle('tabhid',n!==1));$('v2').classList.toggle('tabhid',n!==2);$('v3').classList.toggle('tabhid',n!==3);$('v4').classList.toggle('tabhid',n!==4);$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';$('t3').className=n===3?'on':'';$('t4').className=n===4?'on':'';if(n===2)drawReport();if(n===3){drawSearch();$('sq').focus()}if(n===4)drawAlarms()}
 
 /* ---------- Events ---------- */
-$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);
+$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);$('t4').onclick=()=>setTab(4);
 function hl(t,q){t=String(t);if(!q)return esc(t);const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig');let o='',i=0,m;
   while((m=re.exec(t))){o+=esc(t.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length;if(!m[0].length)re.lastIndex++}
   return o+esc(t.slice(i))}
@@ -706,7 +709,7 @@ function drawStar(){
   const L=starList();let ti=0,te=0;L.forEach(t=>t.type==='inc'?ti+=t.amt:te+=t.amt);
   $('sd').textContent='⭐ Starred entries ('+L.length+')';
   $('list').innerHTML=L.length?L.map(t=>{const p=pages.find(x=>x.id===t.page);
-    return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${esc(p.name)} · Day ${t.day}</span>${t.spin?'📌 ':''}${t.done?'🔒 ':''}${t.alarm&&!t.alarm.x?'⏰ ':''}${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
+    return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${(d=>`${esc(p.name)} · Day ${t.day} · <b>${esc(dayNameP(p,t.day)||WDF[d.getDay()])}</b> · ${WDH[d.getDay()]} · ${fmtD(d,1)}`)(dateOf(p,t.day))}</span>${t.spin?'📌 ':''}${t.done?'🔒 ':''}${t.alarm&&!t.alarm.x?'⏰ ':''}${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
     `<div class="sum"><span class="g">Income ${money(ti)}</span><span class="r">Expense ${money(te)}</span></div>`
     :'<div class="mut">Koi starred entry nahi. Entry par double tap karke "⭐ Star karein" dabayein.</div>';
 }
@@ -1091,9 +1094,10 @@ setInterval(()=>{if(!document.hidden)syncNow()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickClock();syncNow()}});
 
 /* ---------- Layout: frames hide/show/move/left-right ---------- */
-const FR=[['srch','🔍 Search box'],['chips','📑 Page tabs'],['tabs','🗂 Tab buttons'],['bal','💰 Balance'],['clock','🕒 Weekday / Time / Date'],['cal','📅 Calendar'],['voice','🎤 Awaaz se Entry'],['form','➕ Nayi entry form'],['list','📋 Din ki entries (list)'],['rep','📊 Report'],['sch','🔎 Search tab']];
+const FR=[['chips','📑 Page tabs'],['tabs','🗂 Tab buttons'],['srch','🔍 Search box'],['bal','💰 Balance'],['clock','🕒 Weekday / Time / Date'],['cal','📅 Calendar'],['voice','🎤 Awaaz se Entry'],['form','➕ Nayi entry form'],['list','📋 Din ki entries (list)'],['rep','📊 Report'],['sch','🔎 Search tab'],['alr','⏰ Alarms tab']];
 let LY={order:FR.map(x=>x[0]),hide:{},col:{},fold:{}};
 try{const x=JSON.parse(localStorage.getItem('khata_layout')||'null');if(x&&Array.isArray(x.order))LY={order:x.order,hide:x.hide||{},col:x.col||{},fold:x.fold||{}}}catch(e){}
+try{if(!localStorage.getItem('khata_lv2')){LY.order=['chips','tabs'].concat(LY.order.filter(x=>x!=='chips'&&x!=='tabs'));localStorage.setItem('khata_lv2','1');localStorage.setItem('khata_layout',JSON.stringify(LY))}}catch(e){}
 const lySave=()=>{try{localStorage.setItem('khata_layout',JSON.stringify(LY))}catch(e){}};
 function lyNorm(){const ids=FR.map(x=>x[0]);LY.order=LY.order.filter((i,k,a)=>ids.includes(i)&&a.indexOf(i)===k);ids.forEach((i,k)=>{if(!LY.order.includes(i)){const p=k?LY.order.indexOf(ids[k-1]):-1;LY.order.splice(p+1,0,i)}});if(!LY.fold)LY.fold={};Object.keys(LY.col).forEach(k=>{if(k!=='list')delete LY.col[k]})}
 function applyLayout(){
@@ -1191,6 +1195,26 @@ function stepDay(k){const n=sel+k;if(n<1){toast('Day 1 se pehle koi din nahi');r
 }
 
 applyLayout();applyFolds();
+/* ---------- Alarms tab: saare alarm ek jagah ---------- */
+function drawAlarms(){
+  const L=all.filter(t=>t.alarm&&pages.some(p=>p.id===t.page)).sort((a,b)=>a.alarm.at-b.alarm.at),RPL={o:'Ek baar',d:'Roz',w:'Hafte mein'};
+  $('v4').innerHTML='<div class="card"><b>⏰ Saare Alarms ('+L.length+')</b><div class="hint">Entry par double tap: alarm badlein. 🔕/🔔 on-off, ✕ alarm hatayein.</div>'+(L.length?L.map(t=>{const a=t.alarm,p=pages.find(x=>x.id===t.page),on=!a.x;
+    return `<div class="row ${t.type}${on?'':' done'}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${esc(p.name)} · Day ${t.day}</span>${noteHTML(t)}<span class="b" style="display:block">${on?'⏰':'🔕'} ${new Date(a.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})} · ${RPL[a.rp]||''} · 🎵 ${TUNES[a.m]?TUNES[a.m][0]:''} · 💤 ${a.sn}m${on?'':' · band / ho chuka'}</span></div><div style="display:flex;flex-direction:column;gap:4px"><button type="button" class="chip" data-aon="${t.id}" style="padding:3px 9px">${on?'🔕':'🔔'}</button><button type="button" class="chip" data-adel="${t.id}" style="padding:3px 9px">✕</button></div></div>`}).join(''):'<div class="mut">Koi alarm nahi. Entry par double tap → ⏰ Alarm lagayein.</div>')+'</div>';
+}
+{const _da=drawAlarms;drawAlarms=function(){_da();ensureFh('alr')}}
+$('v4').ondblclick=openEdit;
+$('v4').onclick=async e=>{
+  const on=e.target.closest('[data-aon]'),dx=e.target.closest('[data-adel]'),id=+(on?on.dataset.aon:dx?dx.dataset.adel:0);if(!id)return;
+  const t=all.find(x=>x.id===id);if(!t||!t.alarm)return;
+  if(on){const a=t.alarm;let na;
+    if(a.x){let at=a.at;if(at<=Date.now()){if(a.rp==='d'||a.rp==='w'){const st=a.rp==='d'?864e5:6048e5;while(at<=Date.now())at+=st}else at=Date.now()+6e4*(a.sn||5)}na=Object.assign({},a,{at,x:undefined})}
+    else na=Object.assign({},a,{x:1});
+    await put('tx',Object.assign({},t,{alarm:na}))}
+  else await put('tx',Object.assign({},t,{alarm:undefined}));
+  refresh();
+};
+/* tab frames top par chipke rehte hain (chips ki unchai ke neeche tabs) */
+{const c=document.querySelector('[data-fr="chips"]'),f=()=>document.documentElement.style.setProperty('--chh',c.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(f).observe(c);f();addEventListener('resize',f)}
 setTimeout(()=>refresh(),8500);
 
 /* ---------- <details> ka khula/band yaad rakhna ---------- */
