@@ -108,6 +108,8 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 #ldlg{max-width:94vw}
 [data-fr="chips"]{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 [data-fr="tabs"]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--chh,0px));z-index:29;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.sprow{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:6px;margin-bottom:6px;align-items:start}
+.chip.spb{padding:3px 10px;font-size:13px;color:var(--ac);font-weight:700}
 </style>
 </head>
 <body>
@@ -210,6 +212,9 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <label>Type</label><select id="et"><option value="inc">Income</option><option value="exp">Expense</option></select>
     <label>Amount</label><input id="ea" type="number" min="0" step="any">
     <label>Detail</label><input id="en">
+    <label>✂ Split detail (long text / link + amount)</label>
+    <div id="esp"></div>
+    <button type="button" class="btn gray" id="espadd">+ Split detail add</button>
     <label class="ckl" style="margin-top:4px"><input type="checkbox" id="edone" class="ck"> 🔒 Done (freeze karein)</label>
     <label class="ckl" id="erl"><input type="checkbox" id="erp" class="ck"> 🔁 Repeat karein</label>
     <div class="rpbox" id="erpbox">
@@ -238,6 +243,11 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
   <b>⏰ Alarm!</b>
   <div id="ringlist" style="margin:8px 0"></div>
   <div class="dg"><button class="btn ba" id="rsnz">💤 Snooze</button><button class="btn br" id="rstop">⏹ Stop</button></div>
+</dialog>
+<dialog id="spdlg">
+  <b id="sptitle">Split detail</b>
+  <div id="spview" style="margin:8px 0"></div>
+  <div class="dg"><button class="btn gray" id="spcl">Close</button></div>
 </dialog>
 <dialog id="ddlg">
   <b id="dtitle">Day ka naam</b>
@@ -306,6 +316,7 @@ function linkify(t){
   });
 }
 const noteHTML=t=>t.note?linkify(t.note):(t.type==='inc'?'Income':'Expense');
+const spBtn=t=>t.split&&t.split.length?`<button type="button" class="chip spb" data-spv="${t.id}" title="Split detail">▸ ${t.split.length}</button>`:'';
 let STAR=false,ringing=[],db=null,mem={pages:[],tx:[]},pages=[],all=[],data=[],pid=null,sel=1,tab=1,editId=null,pEditId=null,btnType='inc',mo=0,closeBal={},lastP=null,lastT=0,lastD=null,lastDT=0,dEdit=1,nameMode='day',hashPending=true,hashApplied=false,selInit=false;
 
 /* ---------- IndexedDB ---------- */
@@ -417,7 +428,7 @@ function inferRep(t){
 const getRep=t=>t.rep||inferRep(t);
 function rowHTML(t){
   const cp=isCopy(t),ic=(t.star?'⭐ ':'')+(t.alarm&&!t.alarm.x?'⏰ ':'')+(t.done?'🔒 ':(t.rid?'🔁 ':''));
-  return `<div class="row ${t.type}${t.done?' done':''}${cp?' cp':''}" data-id="${t.id}"><div class="n">${ic}${noteHTML(t)}</div>`+
+  return `<div class="row ${t.type}${t.done?' done':''}${cp?' cp':''}" data-id="${t.id}"><div class="n">${ic}${noteHTML(t)}</div>${spBtn(t)}`+
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
 function drawList(){
@@ -709,7 +720,7 @@ function drawStar(){
   const L=starList();let ti=0,te=0;L.forEach(t=>t.type==='inc'?ti+=t.amt:te+=t.amt);
   $('sd').textContent='⭐ Starred entries ('+L.length+')';
   $('list').innerHTML=L.length?L.map(t=>{const p=pages.find(x=>x.id===t.page);
-    return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${(d=>`${esc(p.name)} · Day ${t.day} · <b>${esc(dayNameP(p,t.day)||WDF[d.getDay()])}</b> · ${WDH[d.getDay()]} · ${fmtD(d,1)}`)(dateOf(p,t.day))}</span>${t.spin?'📌 ':''}${t.done?'🔒 ':''}${t.alarm&&!t.alarm.x?'⏰ ':''}${noteHTML(t)}</div><div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
+    return `<div class="row ${t.type}${t.done?' done':''}" data-id="${t.id}"><div class="n"><span class="b" style="display:block">${(d=>`${esc(p.name)} · Day ${t.day} · <b>${esc(dayNameP(p,t.day)||WDF[d.getDay()])}</b> · ${WDH[d.getDay()]} · ${fmtD(d,1)}`)(dateOf(p,t.day))}</span>${t.spin?'📌 ':''}${t.done?'🔒 ':''}${t.alarm&&!t.alarm.x?'⏰ ':''}${noteHTML(t)}</div>${spBtn(t)}<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}</div></div>`}).join('')+
     `<div class="sum"><span class="g">Income ${money(ti)}</span><span class="r">Expense ${money(te)}</span></div>`
     :'<div class="mut">Koi starred entry nahi. Entry par double tap karke "⭐ Star karein" dabayein.</div>';
 }
@@ -743,6 +754,20 @@ async function moveEntry(id,dir){
 }
 $('mup').onclick=()=>moveEntry(editId,-1);
 $('mdn').onclick=()=>moveEntry(editId,1);
+/* ---------- Split detail (sirf is device mein; Google Sheet mein save nahi hota) ---------- */
+const spRow=x=>`<div class="sprow"><textarea class="spt" rows="2" placeholder="Split detail (long text / link)">${esc(x.t||'')}</textarea><input class="spa" type="number" step="any" placeholder="Amount ₹" value="${x.a||''}"><button type="button" class="chip spx">✕</button></div>`;
+const spRows=arr=>{$('esp').innerHTML=(arr||[]).map(spRow).join('')};
+$('espadd').onclick=()=>$('esp').insertAdjacentHTML('beforeend',spRow({}));
+$('esp').onclick=e=>{const x=e.target.closest('.spx');if(x)x.closest('.sprow').remove()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-spv]');if(!b)return;
+  const t=all.find(x=>String(x.id)===b.dataset.spv);if(!t||!t.split)return;
+  let tot=0;t.split.forEach(x=>tot+=x.a||0);
+  $('sptitle').innerHTML='✂ Split detail — '+noteHTML(t)+' <span class="'+(t.type==='inc'?'g':'r')+'">'+money(t.amt)+'</span>';
+  $('spview').innerHTML=t.split.map(x=>`<div class="row ${t.type}" style="cursor:default"><div class="n" style="white-space:pre-wrap">${linkify(x.t||'')}</div><div class="a">${x.a?money(x.a):''}</div></div>`).join('')+`<div class="sum"><span>${t.split.length} split</span><b>Total ${money(tot)}</b></div>`;
+  $('spdlg').showModal();
+});
+$('spcl').onclick=()=>$('spdlg').close();
 $('emvb').onclick=async()=>{
   const t=all.find(x=>x.id===editId),np=+$('emv').value;if(!t||!np||np===t.page||t.done)return;
   const mx=Math.max(0,...all.filter(x=>x.page===np&&x.day===t.day).map(x=>x.ord||0)),pn=(pages.find(x=>x.id===np)||{}).name||'';
@@ -826,6 +851,7 @@ function openEdit(e){
   if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
   else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}
   $('edone').checked=fr;$('mvrow').style.display=(fr&&!STAR)?'none':'';
+  spRows(t.split);document.querySelectorAll('#esp textarea,#esp input,#esp button').forEach(x=>x.disabled=fr);$('espadd').style.display=fr?'none':'';
   $('emv').innerHTML=pages.filter(x=>x.id!==t.page).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('emvrow').style.display=(fr||pages.length<2)?'none':'';
   $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display=STAR&&t.star?'':'none';$('pinb').textContent=t.spin?'📍 Unpin':'📌 Pin';
   {const al=t.alarm;$('eal').checked=!!(al&&!al.x);$('ealbox').classList.toggle('on',$('eal').checked);$('eat').value=toLocal(al?al.at:Date.now()+36e5);$('eam').value=al?al.m:0;$('esn').value=al?al.sn:5;$('ealr').value=al?al.rp:'o'}
@@ -840,6 +866,7 @@ $('cn').onclick=()=>$('dlg').close();
 $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
+  const split=[...document.querySelectorAll('#esp .sprow')].map(r=>({t:r.querySelector('.spt').value.trim(),a:parseFloat(r.querySelector('.spa').value)||0})).filter(x=>x.t||x.a);
   let alarm;
   if($('eal').checked){
     const at=new Date($('eat').value).getTime(),rp=$('ealr').value;
@@ -864,7 +891,7 @@ $('sv').onclick=async()=>{
     if(!on&&all.filter(x=>x.page===pid&&x.rid===t.rid&&x.id!==t.id).length===gone.length)rid=undefined;
   }
   const nord=d!==t.day?Math.max(0,...all.filter(x=>x.page===pid&&x.day===d).map(x=>x.ord||0))+1:t.ord;
-  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined,alarm}));
+  await put('tx',Object.assign({},t,{day:d,ord:nord,type:$('et').value,amt,note:$('en').value.trim(),done:$('edone').checked,rid,rep:repCfg||undefined,alarm,split:split.length?split:undefined}));
   if(rdays.length){
     const have=new Set(all.filter(x=>x.page===pid&&x.rid===rid).map(x=>x.day));let n=0;
     for(const x of rdays){if(have.has(x))continue;
