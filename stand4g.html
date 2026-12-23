@@ -110,6 +110,10 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 [data-fr="tabs"]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--chh,0px));z-index:29;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .sprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:8px;align-items:start}
 .sprow .spt,.sprow .splk{grid-column:1/-1}
+.sprow{padding:6px;border-radius:8px;border-left:4px solid var(--bd)}
+.sprow.inc{background:var(--gb);border-color:var(--g)}
+.sprow.exp{background:var(--rb);border-color:var(--r)}
+.sprow.inc .spa{color:var(--g);font-weight:700}.sprow.exp .spa{color:var(--r);font-weight:700}
 .splk{font-size:12px;word-break:break-all;margin:0}.splk:empty{display:none}
 .chip.spb{padding:3px 10px;font-size:13px;color:var(--ac);font-weight:700}
 </style>
@@ -214,6 +218,7 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <label>Type</label><select id="et"><option value="inc">Income</option><option value="exp">Expense</option></select>
     <label>Amount</label><input id="ea" type="number" min="0" step="any">
     <label>Detail</label><input id="en">
+    <div style="display:flex;gap:8px"><button class="btn gray" id="stb" type="button" style="flex:1">⭐ Star karein</button><button class="btn gray" id="pinb" type="button" style="flex:1;display:none">📌 Pin</button></div>
     <label>✂ Split detail (long text / link + amount)</label>
     <div id="esp"></div>
     <div id="espsum"></div>
@@ -227,7 +232,6 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     </div>
     <div class="mut" id="ermsg" style="color:var(--r)"></div>
     <div id="emvrow" style="display:flex;gap:8px"><select id="emv" style="flex:1;min-width:0"></select><button class="btn gray" id="emvb" type="button">📂 Move</button></div>
-    <div style="display:flex;gap:8px"><button class="btn gray" id="stb" type="button" style="flex:1">⭐ Star karein</button><button class="btn gray" id="pinb" type="button" style="flex:1;display:none">📌 Pin</button></div>
     <label class="ckl"><input type="checkbox" id="eal" class="ck"> ⏰ Alarm lagayein</label>
     <div class="rpbox" id="ealbox">
       <input id="eat" type="datetime-local" style="grid-column:1/-1">
@@ -761,7 +765,7 @@ $('mup').onclick=()=>moveEntry(editId,-1);
 $('mdn').onclick=()=>moveEntry(editId,1);
 /* ---------- Split detail (sirf is device mein; Google Sheet mein save nahi hota) ---------- */
 const spLk=t=>(String(t).match(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi)||[]).map(u=>'🔗 '+linkify(u)).join(' · ');
-const spRow=(x,ty)=>{const y=x.y||ty;return `<div class="sprow"><textarea class="spt" rows="2" placeholder="Split detail (long text / link)">${esc(x.t||'')}</textarea><div class="splk">${spLk(x.t||'')}</div><input class="spa" type="number" min="0" step="any" placeholder="Amount ₹" value="${x.a||''}"><select class="spy"><option value="inc"${y==='inc'?' selected':''}>Income</option><option value="exp"${y==='exp'?' selected':''}>Expense</option></select><button type="button" class="chip spx">✕</button></div>`};
+const spRow=(x,ty)=>{const y=x.y||ty;return `<div class="sprow ${y}"><textarea class="spt" rows="2" placeholder="Split detail (long text / link)">${esc(x.t||'')}</textarea><div class="splk">${spLk(x.t||'')}</div><input class="spa" type="number" min="0" step="any" placeholder="Amount ₹" value="${x.a||''}"><select class="spy"><option value="inc"${y==='inc'?' selected':''}>Income</option><option value="exp"${y==='exp'?' selected':''}>Expense</option></select><button type="button" class="chip spx">✕</button></div>`};
 const spRead=box=>[...box.querySelectorAll('.sprow')].map(r=>({t:r.querySelector('.spt').value.trim(),a:parseFloat(r.querySelector('.spa').value)||0,y:r.querySelector('.spy').value})).filter(x=>x.t||x.a);
 const spIn=e=>{const t=e.target;if(t.classList&&t.classList.contains('spt'))t.closest('.sprow').querySelector('.splk').innerHTML=spLk(t.value)};
 function spSum(arr,ty,amt){
@@ -769,14 +773,15 @@ function spSum(arr,ty,amt){
   const tot=ty==='inc'?i-e:e-i,df=amt-tot,ok=Math.abs(df)<.005;
   return `<div class="sum"><span class="g">Split Income ${money(i)}</span><span class="r">Split Expense ${money(e)}</span></div><div class="sum"><span>Split total ${money(tot)}</span><span>Entry ${money(amt)}</span><b class="${ok?'g':'r'}">${ok?'✓ Difference 0':'Difference '+money(df)}</b></div>`;
 }
-const spUpd=()=>{const a=spRead($('esp'));$('espsum').innerHTML=a.length?spSum(a,$('et').value,parseFloat($('ea').value)||0):''};
+const spPaint=box=>box.querySelectorAll('.sprow').forEach(r=>{const y=r.querySelector('.spy').value;r.classList.toggle('inc',y==='inc');r.classList.toggle('exp',y==='exp')});
+const spUpd=()=>{spPaint($('esp'));const a=spRead($('esp'));$('espsum').innerHTML=a.length?spSum(a,$('et').value,parseFloat($('ea').value)||0):''};
 const spRows=(arr,ty)=>{$('esp').innerHTML=(arr||[]).map(x=>spRow(x,ty)).join('');spUpd()};
 $('espadd').onclick=()=>{$('esp').insertAdjacentHTML('beforeend',spRow({},$('et').value));spUpd()};
 $('esp').onclick=e=>{const x=e.target.closest('.spx');if(x){x.closest('.sprow').remove();spUpd()}};
 $('esp').oninput=e=>{spIn(e);spUpd()};$('esp').onchange=spUpd;$('ea').oninput=spUpd;$('et').onchange=spUpd;
 /* split view: yahin se add / edit / delete */
 let spId=null;
-function svUpd(){const t=all.find(x=>x.id===spId);if(!t)return;const a=spRead($('svrows'));$('svsum').innerHTML=a.length?spSum(a,t.type,t.amt):''}
+function svUpd(){spPaint($('svrows'));const t=all.find(x=>x.id===spId);if(!t)return;const a=spRead($('svrows'));$('svsum').innerHTML=a.length?spSum(a,t.type,t.amt):''}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-spv]');if(!b)return;
   const t=all.find(x=>String(x.id)===b.dataset.spv);if(!t||!t.split)return;
