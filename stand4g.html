@@ -108,7 +108,9 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 #ldlg{max-width:94vw}
 [data-fr="chips"]{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 [data-fr="tabs"]{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--chh,0px));z-index:29;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.sprow{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:6px;margin-bottom:6px;align-items:start}
+.sprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:8px;align-items:start}
+.sprow .spt,.sprow .splk{grid-column:1/-1}
+.splk{font-size:12px;word-break:break-all;margin:0}.splk:empty{display:none}
 .chip.spb{padding:3px 10px;font-size:13px;color:var(--ac);font-weight:700}
 </style>
 </head>
@@ -214,6 +216,7 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <label>Detail</label><input id="en">
     <label>✂ Split detail (long text / link + amount)</label>
     <div id="esp"></div>
+    <div id="espsum"></div>
     <button type="button" class="btn gray" id="espadd">+ Split detail add</button>
     <label class="ckl" style="margin-top:4px"><input type="checkbox" id="edone" class="ck"> 🔒 Done (freeze karein)</label>
     <label class="ckl" id="erl"><input type="checkbox" id="erp" class="ck"> 🔁 Repeat karein</label>
@@ -246,8 +249,8 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 </dialog>
 <dialog id="spdlg">
   <b id="sptitle">Split detail</b>
-  <div id="spview" style="margin:8px 0"></div>
-  <div class="dg"><button class="btn gray" id="spcl">Close</button></div>
+  <div id="spview" style="margin:8px 0"><div id="svrows"></div><button type="button" class="btn gray" id="svadd" style="width:100%">+ Split add</button><div id="svsum"></div></div>
+  <div class="dg"><button class="btn ba" id="svsave">Save</button><button class="btn gray" id="spcl">Close</button></div>
 </dialog>
 <dialog id="ddlg">
   <b id="dtitle">Day ka naam</b>
@@ -427,7 +430,7 @@ function inferRep(t){
 }
 const getRep=t=>t.rep||inferRep(t);
 function rowHTML(t){
-  const cp=isCopy(t),ic=(t.star?'⭐ ':'')+(t.alarm&&!t.alarm.x?'⏰ ':'')+(t.done?'🔒 ':(t.rid?'🔁 ':''));
+  const cp=isCopy(t),ic=(t.ptop?'📌 ':'')+(t.star?'⭐ ':'')+(t.alarm&&!t.alarm.x?'⏰ ':'')+(t.done?'🔒 ':(t.rid?'🔁 ':''));
   return `<div class="row ${t.type}${t.done?' done':''}${cp?' cp':''}" data-id="${t.id}"><div class="n">${ic}${noteHTML(t)}</div>${spBtn(t)}`+
     `<div class="a ${t.type==='inc'?'g':'r'}">${t.type==='inc'?'+':'−'}${money(t.amt)}<span class="b">Bal: ${money(t.bal)}</span></div></div>`;
 }
@@ -436,7 +439,8 @@ function drawList(){
   const nm=dName(sel),sdt=dateOf(page(),sel);if($('fday'))$('fday').textContent=' — Day '+sel+(nm?' ('+nm+')':'');
   $('sd').innerHTML='<button id="dprev" class="chip" style="padding:2px 9px;font-size:12px">‹</button> <button id="dnext" class="chip" style="padding:2px 9px;font-size:12px">›</button> 📌 '+mLabel(Math.floor((sel-1)/31)+1)+' · Day '+sel+(nm?' ('+esc(nm)+')':'')+' · '+WDS[sdt.getDay()]+', '+fmtD(sdt,1)+' <button id="dn" class="chip" style="padding:2px 9px;font-size:12px">✎ Day naam</button> <button id="spk" class="chip" style="padding:2px 9px;font-size:12px">'+(speaking?'⏹ Roko':'🔊 Sunao')+'</button>';
   const items=data.filter(t=>t.day===sel),t=dayTotals(sel);
-  $('list').innerHTML=(items.length?`<button type="button" id="spk2" class="btn ba" style="width:100%;margin-bottom:8px">${speaking?'⏹ Roko':'🔊 Is din ki entries sunein'}</button>`:'')+(items.length?items.map(x=>rowHTML(x)).join('')+
+  const pins=data.filter(x=>x.ptop),pinH=pins.length?'<div style="font-weight:700;margin-bottom:6px">📌 Pinned</div>'+pins.map(x=>rowHTML(x).replace('<div class="n">','<div class="n"><span class="b" style="display:block">Day '+x.day+'</span>')).join('')+'<hr style="border:0;border-top:1px dashed var(--bd);margin:8px 0">':'';
+  $('list').innerHTML=pinH+(items.length?`<button type="button" id="spk2" class="btn ba" style="width:100%;margin-bottom:8px">${speaking?'⏹ Roko':'🔊 Is din ki entries sunein'}</button>`:'')+(items.length?items.map(x=>rowHTML(x)).join('')+
     `<div class="sum"><span class="g">Income ${money(t.i)}</span><span class="r">Expense ${money(t.e)}</span></div>`
     :'<div class="mut">Is din koi entry nahi.</div>');
 }
@@ -731,7 +735,8 @@ async function toggleStar(id){
   await refresh();
 }
 async function togglePin(id){
-  const t=all.find(x=>x.id===id);if(!t||!t.star)return;
+  const t=all.find(x=>x.id===id);if(!t)return;
+  if(!(STAR&&t.star)){await put('tx',Object.assign({},t,{ptop:t.ptop?undefined:true}));return refresh()}
   const mn=Math.min(0,...all.filter(x=>x.star&&x.spin).map(x=>x.sord||0));
   await put('tx',Object.assign({},t,t.spin?{spin:undefined}:{spin:true,sord:mn-1}));
   await refresh();
@@ -755,18 +760,37 @@ async function moveEntry(id,dir){
 $('mup').onclick=()=>moveEntry(editId,-1);
 $('mdn').onclick=()=>moveEntry(editId,1);
 /* ---------- Split detail (sirf is device mein; Google Sheet mein save nahi hota) ---------- */
-const spRow=x=>`<div class="sprow"><textarea class="spt" rows="2" placeholder="Split detail (long text / link)">${esc(x.t||'')}</textarea><input class="spa" type="number" step="any" placeholder="Amount ₹" value="${x.a||''}"><button type="button" class="chip spx">✕</button></div>`;
-const spRows=arr=>{$('esp').innerHTML=(arr||[]).map(spRow).join('')};
-$('espadd').onclick=()=>$('esp').insertAdjacentHTML('beforeend',spRow({}));
-$('esp').onclick=e=>{const x=e.target.closest('.spx');if(x)x.closest('.sprow').remove()};
+const spLk=t=>(String(t).match(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi)||[]).map(u=>'🔗 '+linkify(u)).join(' · ');
+const spRow=(x,ty)=>{const y=x.y||ty;return `<div class="sprow"><textarea class="spt" rows="2" placeholder="Split detail (long text / link)">${esc(x.t||'')}</textarea><div class="splk">${spLk(x.t||'')}</div><input class="spa" type="number" min="0" step="any" placeholder="Amount ₹" value="${x.a||''}"><select class="spy"><option value="inc"${y==='inc'?' selected':''}>Income</option><option value="exp"${y==='exp'?' selected':''}>Expense</option></select><button type="button" class="chip spx">✕</button></div>`};
+const spRead=box=>[...box.querySelectorAll('.sprow')].map(r=>({t:r.querySelector('.spt').value.trim(),a:parseFloat(r.querySelector('.spa').value)||0,y:r.querySelector('.spy').value})).filter(x=>x.t||x.a);
+const spIn=e=>{const t=e.target;if(t.classList&&t.classList.contains('spt'))t.closest('.sprow').querySelector('.splk').innerHTML=spLk(t.value)};
+function spSum(arr,ty,amt){
+  let i=0,e=0;arr.forEach(x=>(x.y||ty)==='inc'?i+=x.a:e+=x.a);
+  const tot=ty==='inc'?i-e:e-i,df=amt-tot,ok=Math.abs(df)<.005;
+  return `<div class="sum"><span class="g">Split Income ${money(i)}</span><span class="r">Split Expense ${money(e)}</span></div><div class="sum"><span>Split total ${money(tot)}</span><span>Entry ${money(amt)}</span><b class="${ok?'g':'r'}">${ok?'✓ Difference 0':'Difference '+money(df)}</b></div>`;
+}
+const spUpd=()=>{const a=spRead($('esp'));$('espsum').innerHTML=a.length?spSum(a,$('et').value,parseFloat($('ea').value)||0):''};
+const spRows=(arr,ty)=>{$('esp').innerHTML=(arr||[]).map(x=>spRow(x,ty)).join('');spUpd()};
+$('espadd').onclick=()=>{$('esp').insertAdjacentHTML('beforeend',spRow({},$('et').value));spUpd()};
+$('esp').onclick=e=>{const x=e.target.closest('.spx');if(x){x.closest('.sprow').remove();spUpd()}};
+$('esp').oninput=e=>{spIn(e);spUpd()};$('esp').onchange=spUpd;$('ea').oninput=spUpd;$('et').onchange=spUpd;
+/* split view: yahin se add / edit / delete */
+let spId=null;
+function svUpd(){const t=all.find(x=>x.id===spId);if(!t)return;const a=spRead($('svrows'));$('svsum').innerHTML=a.length?spSum(a,t.type,t.amt):''}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-spv]');if(!b)return;
   const t=all.find(x=>String(x.id)===b.dataset.spv);if(!t||!t.split)return;
-  let tot=0;t.split.forEach(x=>tot+=x.a||0);
+  spId=t.id;const fr=!!t.done;
   $('sptitle').innerHTML='✂ Split detail — '+noteHTML(t)+' <span class="'+(t.type==='inc'?'g':'r')+'">'+money(t.amt)+'</span>';
-  $('spview').innerHTML=t.split.map(x=>`<div class="row ${t.type}" style="cursor:default"><div class="n" style="white-space:pre-wrap">${linkify(x.t||'')}</div><div class="a">${x.a?money(x.a):''}</div></div>`).join('')+`<div class="sum"><span>${t.split.length} split</span><b>Total ${money(tot)}</b></div>`;
-  $('spdlg').showModal();
+  $('svrows').innerHTML=t.split.map(x=>spRow(x,t.type)).join('');
+  $('svadd').style.display=fr?'none':'';$('svsave').style.display=fr?'none':'';
+  $('svrows').querySelectorAll('textarea,input,select,button').forEach(x=>x.disabled=fr);
+  svUpd();$('spdlg').showModal();
 });
+$('svrows').oninput=e=>{spIn(e);svUpd()};$('svrows').onchange=svUpd;
+$('svrows').onclick=e=>{const x=e.target.closest('.spx');if(x){x.closest('.sprow').remove();svUpd()}};
+$('svadd').onclick=()=>{const t=all.find(x=>x.id===spId);$('svrows').insertAdjacentHTML('beforeend',spRow({},t?t.type:'exp'));svUpd()};
+$('svsave').onclick=async()=>{const t=all.find(x=>x.id===spId);if(!t)return;const a=spRead($('svrows'));await put('tx',Object.assign({},t,{split:a.length?a:undefined}));$('spdlg').close();refresh()};
 $('spcl').onclick=()=>$('spdlg').close();
 $('emvb').onclick=async()=>{
   const t=all.find(x=>x.id===editId),np=+$('emv').value;if(!t||!np||np===t.page||t.done)return;
@@ -851,9 +875,9 @@ function openEdit(e){
   if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
   else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}
   $('edone').checked=fr;$('mvrow').style.display=(fr&&!STAR)?'none':'';
-  spRows(t.split);document.querySelectorAll('#esp textarea,#esp input,#esp button').forEach(x=>x.disabled=fr);$('espadd').style.display=fr?'none':'';
+  spRows(t.split,t.type);document.querySelectorAll('#esp textarea,#esp input,#esp select,#esp button').forEach(x=>x.disabled=fr);$('espadd').style.display=fr?'none':'';
   $('emv').innerHTML=pages.filter(x=>x.id!==t.page).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('emvrow').style.display=(fr||pages.length<2)?'none':'';
-  $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display=STAR&&t.star?'':'none';$('pinb').textContent=t.spin?'📍 Unpin':'📌 Pin';
+  $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display='';$('pinb').textContent=((STAR&&t.star)?t.spin:t.ptop)?'📍 Unpin':'📌 Pin to top';
   {const al=t.alarm;$('eal').checked=!!(al&&!al.x);$('ealbox').classList.toggle('on',$('eal').checked);$('eat').value=toLocal(al?al.at:Date.now()+36e5);$('eam').value=al?al.m:0;$('esn').value=al?al.sn:5;$('ealr').value=al?al.rp:'o'}
   $('sv').style.display=fr?'none':'';$('dl').style.display=fr?'none':'';$('uf').style.display=fr?'':'none';
   resetArm($('dl'),'Delete');$('dlg').showModal();
@@ -866,7 +890,7 @@ $('cn').onclick=()=>$('dlg').close();
 $('sv').onclick=async()=>{
   const t=data.find(x=>x.id===editId),amt=parseFloat($('ea').value);let d=parseInt($('ed').value);
   if(!t||t.done||!(amt>0)||!(d>=1))return;
-  const split=[...document.querySelectorAll('#esp .sprow')].map(r=>({t:r.querySelector('.spt').value.trim(),a:parseFloat(r.querySelector('.spa').value)||0})).filter(x=>x.t||x.a);
+  const split=spRead($('esp'));
   let alarm;
   if($('eal').checked){
     const at=new Date($('eat').value).getTime(),rp=$('ealr').value;
@@ -1044,8 +1068,8 @@ function showScript(){$('scode').value=SCRIPT_LINES.join('\n').replace('__KEY__'
 const smsg=t=>{$('smsg').textContent=t};
 const badge=t=>{$('syb').textContent='☁ Sync '+t};
 const netErr=e=>'❌ Sync fail: '+e.message+' — internet, URL, key aur "Anyone" access check karein. (Sync sirf download ki hui khata.html mein chalta hai.)';
-const metaOf=t=>(t.rid||t.rep||t.cp||t.star||t.alarm)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp,star:t.star?1:0,sord:t.sord||0,spin:t.spin?1:0,alarm:t.alarm||null}):'';
-const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined,star:j.star?true:undefined,sord:j.sord||undefined,spin:j.spin?true:undefined,alarm:j.alarm||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined,star:undefined,sord:undefined,spin:undefined,alarm:undefined}}};
+const metaOf=t=>(t.rid||t.rep||t.cp||t.star||t.alarm||t.ptop)?JSON.stringify({rid:t.rid||'',rep:t.rep||null,cp:!!t.cp,pin:t.ptop?1:0,star:t.star?1:0,sord:t.sord||0,spin:t.spin?1:0,alarm:t.alarm||null}):'';
+const parseMeta=m=>{try{const j=JSON.parse(m||'{}')||{};return {rid:j.rid||undefined,rep:j.rep||undefined,cp:j.cp||undefined,ptop:j.pin?true:undefined,star:j.star?true:undefined,sord:j.sord||undefined,spin:j.spin?true:undefined,alarm:j.alarm||undefined}}catch(e){return {rid:undefined,rep:undefined,cp:undefined,ptop:undefined,star:undefined,sord:undefined,spin:undefined,alarm:undefined}}};
 const pOrd=p=>p.ord!=null?p.ord:1e9+p.id;
 const sortP=a=>a.sort((x,y)=>pOrd(x)-pOrd(y));
 let orderDirty=false,dragId=null;
