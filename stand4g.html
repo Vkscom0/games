@@ -116,6 +116,8 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 .sprow.inc .spa{color:var(--g);font-weight:700}.sprow.exp .spa{color:var(--r);font-weight:700}
 .splk{font-size:12px;word-break:break-all;margin:0}.splk:empty{display:none}
 .chip.spb{padding:3px 10px;font-size:13px;color:var(--ac);font-weight:700}
+#nt,#am,#en,#ea{font-size:18px!important;padding:12px}
+.spt,.spa{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -128,7 +130,7 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <div class="chips" id="chips" style="margin:0;padding:0"></div>
   </div>
   <div class="card" data-fr="tabs" style="padding:8px 10px">
-    <div class="tabs" style="margin:0"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="t4" style="flex:0 0 auto">⏰ Alarms</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button></div>
+    <div class="tabs" style="margin:0"><button id="t1" class="on">📅 Calendar</button><button id="t2">📊 Report</button><button id="t3" style="flex:0 0 auto">🔍 Search</button><button id="t4" style="flex:0 0 auto">⏰ Alarms</button><button id="csvb" style="flex:0 0 auto">⇅ CSV</button><button id="syb" style="flex:0 0 auto">☁ Sync</button><button id="lbtn2" style="flex:0 0 auto">🧩 Layout</button><button id="ub" style="flex:0 0 auto">👤 Login</button></div>
   </div>
   <div class="card bal" data-fr="bal" style="flex-direction:column;align-items:stretch">
     <div class="bal-inner"><span><span id="pn">Balance</span> <button id="pe" class="chip" style="padding:3px 9px;font-size:12px">✎ Rename/Delete</button> <button id="pl" class="chip" style="padding:3px 9px;font-size:12px" title="Page left">◀</button><button id="pr" class="chip" style="padding:3px 9px;font-size:12px" title="Page right">▶</button><button id="plk" class="chip" style="padding:3px 9px;font-size:12px" title="Page ka address copy karein">🔗</button></span><b id="tb">₹0</b></div>
@@ -202,6 +204,43 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
     <div id="sres"></div>
   </div>
 </div></div>
+<div id="auth" hidden style="position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:16px">
+  <div class="card" style="max-width:380px;margin:6vh auto 0">
+    <div style="font-size:20px;font-weight:700;margin-bottom:8px">📒 Daily Khata</div>
+    <div id="aform">
+      <div class="tabs" style="margin-bottom:8px"><button id="am1" class="on">Login</button><button id="am2">Sign up</button><button id="am3">Forgot</button></div>
+      <div style="display:grid;gap:6px">
+        <label>Username</label><input id="au" autocomplete="username" autocapitalize="none">
+        <div id="af_p"><label>Password</label><input id="ap" type="password" autocomplete="current-password"></div>
+        <div id="af_p2"><label>Password dobara</label><input id="ap2" type="password" autocomplete="new-password"></div>
+        <div id="af_rc"><label>Recovery code (signup par mila tha)</label><input id="arc" autocapitalize="characters"></div>
+        <div id="af_np"><label>Naya password</label><input id="anp" type="password" autocomplete="new-password"></div>
+        <div class="mut" id="amsg" style="color:var(--r)"></div>
+        <button class="btn ba" id="ago">Login</button>
+        <button class="btn gray" id="asrv" type="button">☁ Server (URL / Secret key)</button>
+      </div>
+    </div>
+    <div id="arec" hidden>
+      <b>🔑 Aapka Recovery code</b>
+      <div id="acode" style="font-size:26px;font-weight:700;letter-spacing:3px;margin:10px 0;text-align:center;user-select:all"></div>
+      <div class="mut">Ise abhi kahin likh lein. Password bhoolne par yahi kaam aayega aur ye dobara nahi dikhega.</div>
+      <div class="dg"><button class="btn gray" id="arcp">📋 Copy</button><button class="btn ba" id="arok">Maine likh liya ✔</button></div>
+    </div>
+  </div>
+</div>
+<dialog id="udlg">
+  <b>👤 Profile</b>
+  <div id="uname" style="margin:8px 0;font-size:17px;font-weight:700"></div>
+  <div style="display:grid;gap:6px">
+    <label>Password badlein</label>
+    <input id="uop" type="password" placeholder="Purana password" autocomplete="current-password">
+    <input id="unp" type="password" placeholder="Naya password (6+ akshar)" autocomplete="new-password">
+    <input id="unp2" type="password" placeholder="Naya password dobara" autocomplete="new-password">
+    <div class="mut" id="umsg"></div>
+    <button class="btn ba" id="ucp">Password badlein</button>
+  </div>
+  <div class="dg"><button class="btn br" id="ulo">Logout</button><button class="btn gray" id="ucl">Close</button></div>
+</dialog>
 <div class="toast" id="toast" hidden></div>
 <button id="lbtn" title="Layout">🧩</button>
 <dialog id="ldlg" style="width:min(94vw,480px)">
@@ -214,10 +253,10 @@ input[type=datetime-local],input[type=date]{min-height:42px;-webkit-appearance:n
 <dialog id="dlg">
   <b>Entry edit karein</b>
   <div style="display:grid;gap:6px;margin-top:10px">
-    <label>Day number (Month 1 = 1–31, Month 2 = 32–62…)</label><input id="ed" type="number" min="1">
+    <label>Detail</label><input id="en">
     <label>Type</label><select id="et"><option value="inc">Income</option><option value="exp">Expense</option></select>
     <label>Amount</label><input id="ea" type="number" min="0" step="any">
-    <label>Detail</label><input id="en">
+    <label>Day number (Month 1 = 1–31, Month 2 = 32–62…)</label><input id="ed" type="number" min="1">
     <div style="display:flex;gap:8px"><button class="btn gray" id="stb" type="button" style="flex:1">⭐ Star karein</button><button class="btn gray" id="pinb" type="button" style="flex:1;display:none">📌 Pin</button></div>
     <label>✂ Split detail (long text / link + amount)</label>
     <div id="esp"></div>
@@ -880,7 +919,7 @@ function openEdit(e){
   if(cpy){$('erl').style.display='none';$('ermsg').textContent='🔁 Ye repeat ki copy hai — repeat option sirf pehli entry mein hota hai.'}
   else if(!fr){const rp=getRep(t);if(rp){$('erp').checked=true;$('erpbox').classList.add('on');$('ertype').value=rp.type;$('erevery').value=rp.every;$('ertill').value=rp.till}}
   $('edone').checked=fr;$('mvrow').style.display=(fr&&!STAR)?'none':'';
-  spRows(t.split,t.type);document.querySelectorAll('#esp textarea,#esp input,#esp select,#esp button').forEach(x=>x.disabled=fr);$('espadd').style.display=fr?'none':'';
+  paintAmt();spRows(t.split,t.type);document.querySelectorAll('#esp textarea,#esp input,#esp select,#esp button').forEach(x=>x.disabled=fr);$('espadd').style.display=fr?'none':'';
   $('emv').innerHTML=pages.filter(x=>x.id!==t.page).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('emvrow').style.display=(fr||pages.length<2)?'none':'';
   $('stb').textContent=t.star?'☆ Star hatayein':'⭐ Star karein';$('pinb').style.display='';$('pinb').textContent=((STAR&&t.star)?t.spin:t.ptop)?'📍 Unpin':'📌 Pin to top';
   {const al=t.alarm;$('eal').checked=!!(al&&!al.x);$('ealbox').classList.toggle('on',$('eal').checked);$('eat').value=toLocal(al?al.at:Date.now()+36e5);$('eam').value=al?al.m:0;$('esn').value=al?al.sn:5;$('ealr').value=al?al.rp:'o'}
@@ -1030,11 +1069,44 @@ const SCRIPT_LINES=[
 'function dn(v){return v===true||/^(y|yes|true|1)$/i.test(String(v));}',
 'function doGet(){return ContentService.createTextOutput("Khata Sync OK");}',
 'function put(x,h,v){x.clearContents();x.getRange("A:A").setNumberFormat("@");x.getRange(1,1,1,h.length).setValues([h]);if(v.length)x.getRange(2,1,v.length,h.length).setValues(v.map(function(r){return r.slice(0,h.length);}));}',
+'var UH=["Username","PassHash","Salt","RecHash","Created"];',
+'function hx(b){return b.map(function(c){return ("0"+(c&255).toString(16)).slice(-2);}).join("");}',
+'function hh(s,t){var h=t+"|"+s,i;for(i=0;i<300;i++)h=hx(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,h));return h;}',
+'function auth(d){',
+' var x=sh("Users",UH),v,u=String(d.u||"").trim(),k=-1,r,i,bad=function(m){Utilities.sleep(400);return {ok:false,error:m};};',
+' x.getRange("A:E").setNumberFormat("@");v=rows(x);',
+' for(i=0;i<v.length;i++)if(String(v[i][0]).toLowerCase()===u.toLowerCase()){k=i;r=v[i];break;}',
+' if(d.act==="signup"){',
+'  if(!/^[A-Za-z0-9_.@-]{3,30}$/.test(u))return bad("Username 3-30 akshar ka ho (a-z, 0-9, _ . @ -)");',
+'  if(String(d.p||"").length<6)return bad("Password kam se kam 6 akshar ka ho");',
+'  if(k>=0)return bad("Ye username pehle se hai");',
+'  var s=uid(),rc=Utilities.getUuid().replace(/-/g,"").slice(0,10).toUpperCase();',
+'  x.appendRow([u,hh(String(d.p),s),s,hh(rc,s),new Date().toISOString()]);',
+'  return {ok:true,u:u,rec:rc};',
+' }',
+' if(k<0)return bad("Username ya password galat hai");',
+' if(d.act==="login"){return hh(String(d.p||""),r[2])===r[1]?{ok:true,u:String(r[0])}:bad("Username ya password galat hai");}',
+' if(d.act==="forgot"){',
+'  if(hh(String(d.rc||"").trim().toUpperCase(),r[2])!==r[3])return bad("Recovery code galat hai");',
+'  if(String(d.np||"").length<6)return bad("Naya password kam se kam 6 akshar ka ho");',
+'  var s2=uid(),rc2=Utilities.getUuid().replace(/-/g,"").slice(0,10).toUpperCase();',
+'  x.getRange(k+2,1,1,5).setValues([[r[0],hh(String(d.np),s2),s2,hh(rc2,s2),r[4]]]);',
+'  return {ok:true,u:String(r[0]),rec:rc2};',
+' }',
+' if(d.act==="change"){',
+'  if(hh(String(d.p||""),r[2])!==r[1])return bad("Purana password galat hai");',
+'  if(String(d.np||"").length<6)return bad("Naya password kam se kam 6 akshar ka ho");',
+'  x.getRange(k+2,2).setValue(hh(String(d.np),r[2]));',
+'  return {ok:true,u:String(r[0])};',
+' }',
+' return bad("Unknown action");',
+'}',
 'function doPost(e){',
 ' var d=JSON.parse(e.postData.contents);',
 ' if(d.key!==KEY)return out({ok:false,error:"wrong key"});',
 ' var L=LockService.getScriptLock();L.waitLock(20000);',
 ' try{',
+' if(d.act)return out(auth(d));',
 ' var sn={},su={};',
 ' var P=rows(sh("Pages",PH)).filter(function(r){return r[1]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),String(r[2]||""),String(r[3]||""),String(r[4]||"")];}).filter(function(r){if(sn[r[1]])return false;sn[r[1]]=1;return true;});',
 ' var E=rows(sh("Entries",EH)).filter(function(r){return r[1]!==""&&r[4]!=="";}).map(function(r){return [String(r[0]||uid()),String(r[1]),Number(r[2]),/^i/i.test(r[3])?"Income":"Expense",Number(r[4]),String(r[5]),Number(r[6])||0,dn(r[7])?"Yes":"",Number(r[8])||0,String(r[9]||"")];}).filter(function(r){if(su[r[0]])return false;su[r[0]]=1;return true;});',
@@ -1104,7 +1176,7 @@ async function stamp(){
   for(const t of await getAll('tx'))if(!t.uid){t.uid=uid();t.d=1;await put('tx',t,1)}
 }
 async function syncNow(){
-  if(!cfg.url||syncing)return;
+  if(!cfg.url||syncing||needAuth())return;
   syncing=true;badge('⏳');
   try{
     await stamp();
@@ -1279,6 +1351,65 @@ $('v4').onclick=async e=>{
 };
 /* tab frames top par chipke rehte hain (chips ki unchai ke neeche tabs) */
 {const c=document.querySelector('[data-fr="chips"]'),f=()=>document.documentElement.style.setProperty('--chh',c.offsetHeight+'px');if(window.ResizeObserver)new ResizeObserver(f).observe(c);f();addEventListener('resize',f)}
+/* ---------- Login / Sign up / Forgot / Change password (users Google Sheet ke "Users" tab mein) ---------- */
+let SESS=null;try{SESS=JSON.parse(localStorage.getItem('khata_sess')||'null')}catch(e){}
+const needAuth=()=>!!cfg.url&&!(SESS&&SESS.u);
+let amode=1,pendU=null;
+const updUB=()=>{$('ub').textContent=SESS&&SESS.u?'👤 '+SESS.u:'👤 Login'};
+function setMode(m){amode=m;['am1','am2','am3'].forEach((id,i)=>$(id).className=(i+1===m)?'on':'');
+  $('af_p').style.display=m<3?'':'none';$('af_p2').style.display=m===2?'':'none';$('af_rc').style.display=m===3?'':'none';$('af_np').style.display=m===3?'':'none';
+  $('ago').textContent=['Login','Sign up','Password reset karein'][m-1];$('amsg').textContent='';$('arec').hidden=true;$('aform').hidden=false}
+function authShow(){$('auth').hidden=false;setMode(1);$('au').focus()}
+function setSess(u){SESS={u};try{localStorage.setItem('khata_sess',JSON.stringify(SESS))}catch(e){}
+  ['ap','ap2','arc','anp'].forEach(i=>$(i).value='');$('auth').hidden=true;updUB();syncNow()}
+async function authCall(b){
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:cfg.key},b))});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'Error');
+  if(!j.u)throw new Error('Apps Script purana hai — ☁ Sync mein naya code paste karke New version deploy karein.');
+  return j;
+}
+const showRec=j=>{pendU=j.u;$('aform').hidden=true;$('arec').hidden=false;$('acode').textContent=j.rec};
+['am1','am2','am3'].forEach((id,i)=>$(id).onclick=()=>setMode(i+1));
+$('ago').onclick=async()=>{
+  const u=$('au').value.trim(),p=$('ap').value,m=$('amsg'),b=$('ago');m.textContent='';
+  if(!u||(amode<3&&!p)){m.textContent='Username aur password bharein.';return}
+  b.disabled=true;
+  try{
+    if(amode===1){const j=await authCall({act:'login',u,p});setSess(j.u)}
+    else if(amode===2){
+      if(p.length<6)throw new Error('Password kam se kam 6 akshar ka ho');
+      if(p!==$('ap2').value)throw new Error('Dono password match nahi karte');
+      showRec(await authCall({act:'signup',u,p}));
+    }else{
+      if($('anp').value.length<6)throw new Error('Naya password kam se kam 6 akshar ka ho');
+      showRec(await authCall({act:'forgot',u,rc:$('arc').value,np:$('anp').value}));
+    }
+  }catch(e){m.textContent='❌ '+e.message+(e.message==='Failed to fetch'?' (internet / server URL check karein)':'')}
+  b.disabled=false;
+};
+$('auth').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!$('aform').hidden)$('ago').click()});
+$('arok').onclick=()=>setSess(pendU);
+$('arcp').onclick=()=>copyText($('acode').textContent);
+$('asrv').onclick=()=>$('syb').click();
+$('ub').onclick=()=>{
+  if(SESS&&SESS.u){$('uname').textContent='👤 '+SESS.u;$('umsg').textContent='';['uop','unp','unp2'].forEach(i=>$(i).value='');$('udlg').showModal()}
+  else if(cfg.url)authShow();else toast('Pehle ☁ Sync mein Web app URL daalein');
+};
+$('ucl').onclick=()=>$('udlg').close();
+$('ucp').onclick=async()=>{
+  const m=$('umsg'),o=$('uop').value,n=$('unp').value;m.style.color='var(--r)';m.textContent='';
+  if(!o||n.length<6){m.textContent='Purana password aur naya (6+ akshar) bharein.';return}
+  if(n!==$('unp2').value){m.textContent='Naya password match nahi karta.';return}
+  try{await authCall({act:'change',u:SESS.u,p:o,np:n});m.style.color='var(--g)';m.textContent='✅ Password badal gaya.';['uop','unp','unp2'].forEach(i=>$(i).value='')}
+  catch(e){m.textContent='❌ '+e.message}
+};
+$('ulo').onclick=()=>{SESS=null;try{localStorage.removeItem('khata_sess')}catch(e){}$('udlg').close();updUB();if(cfg.url)authShow()};
+updUB();if(needAuth())authShow();
+
+/* amount ka rang: Income = green, Expense = red */
+function paintAmt(){const c=$('et').value==='inc'?'var(--g)':'var(--r)';$('ea').style.color=c;$('ea').style.borderColor=c;$('ea').style.fontWeight='700'}
+$('et').addEventListener('change',paintAmt);
 setTimeout(()=>refresh(),8500);
 
 /* ---------- <details> ka khula/band yaad rakhna ---------- */
